@@ -1,0 +1,10 @@
+# Science (unchanged from the batch prototype)
+numpy
+scipy
+matplotlib   # only used by the batch phase scripts (phase1-3), not by the live services
+# Live services
+fastapi>=0.110
+uvicorn[standard]>=0.29
+psycopg[binary,pool]>=3.1
+redis>=5.0
+PyJWT>=2.8

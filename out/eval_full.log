@@ -1,0 +1,18 @@
+Running set A: scenario_weighted_main_matrix  (20 runs x 4 scenarios x 4 configs, 6 days/run)
+  [scenario_weighted_main_matrix] 10/80 units, 38s
+  [scenario_weighted_main_matrix] 20/80 units, 59s
+  [scenario_weighted_main_matrix] 30/80 units, 80s
+  [scenario_weighted_main_matrix] 40/80 units, 101s
+  [scenario_weighted_main_matrix] 50/80 units, 140s
+  [scenario_weighted_main_matrix] 60/80 units, 162s
+  [scenario_weighted_main_matrix] 70/80 units, 185s
+  [scenario_weighted_main_matrix] 80/80 units, 207s
+Running set B: pooled_battery_size_sweep  (20 runs x 4 scenarios x 8 configs, 6 days/run)
+  [pooled_battery_size_sweep] 10/80 units, 100s
+  [pooled_battery_size_sweep] 20/80 units, 150s
+  [pooled_battery_size_sweep] 30/80 units, 201s
+  [pooled_battery_size_sweep] 40/80 units, 251s
+  [pooled_battery_size_sweep] 50/80 units, 358s
+  [pooled_battery_size_sweep] 60/80 units, 418s
+  [pooled_battery_size_sweep] 70/80 units, 484s
+  [pooled_battery_size_sweep] 80/80 units, 540s

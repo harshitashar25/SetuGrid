@@ -1,0 +1,4 @@
+Running set A: scenario_weighted_main_matrix  (3 runs x 4 scenarios x 4 configs, 4 days/run)
+  [scenario_weighted_main_matrix] 10/12 units, 23s
+Running set B: pooled_battery_size_sweep  (3 runs x 4 scenarios x 11 configs, 4 days/run)
+  [pooled_battery_size_sweep] 10/12 units, 85s

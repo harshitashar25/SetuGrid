@@ -1,0 +1,28 @@
+# Fly.io: single app, ROLE=all. Needs a Postgres (fly mpg / fly postgres attach) and a Redis (Upstash via `fly redis create`).
+# Set secrets:  fly secrets set DATABASE_URL=... REDIS_URL=... JWT_SECRET=$(openssl rand -hex 32) PW_DISCOM=... PW_COMMUNITY=...
+# Simulator, not hardware: see README.
+app = "setugrid-demo"          # change: app names are global
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ROLE = "all"
+  PORT = "8000"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"    # keep the simulated feeders running
+  min_machines_running = 1
+  [[http_service.checks]]
+    path = "/api/health"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "40s"
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1

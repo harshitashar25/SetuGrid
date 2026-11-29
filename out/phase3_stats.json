@@ -1,0 +1,73 @@
+{
+ "walkthrough_evening": {
+  "B0_unserved_kwh": 154.05060041710055,
+  "SG30_unserved_kwh": 114.88453591242093,
+  "SG90_unserved_kwh": 65.65185721354234,
+  "B0_critical_outage_min": 120.0,
+  "SG30_critical_outage_min": 0.0,
+  "SG90_critical_outage_min": 0.0,
+  "ledger_rows": 96,
+  "ledger_chain_verified": true
+ },
+ "lp": {
+  "mean_solve_ms": 12.578647978936411,
+  "horizon_h": 18,
+  "periods": 36,
+  "variables": 758
+ },
+ "fallback_ladder_S4": {
+  "normal": {
+   "unserved_kwh_day": 71.22785192605788,
+   "crit_outage_min_day": 0.0,
+   "steps_optimiser": 576,
+   "steps_rules": 0,
+   "steps_safe_defaults": 0,
+   "battery_guard_overrides": 4,
+   "soc_always_in_window": true
+  },
+  "optimiser_down_20pct": {
+   "unserved_kwh_day": 71.41739350407308,
+   "crit_outage_min_day": 0.0,
+   "steps_optimiser": 453,
+   "steps_rules": 123,
+   "steps_safe_defaults": 0,
+   "battery_guard_overrides": 2,
+   "soc_always_in_window": true
+  },
+  "optimiser_down_always": {
+   "unserved_kwh_day": 75.54796967087448,
+   "crit_outage_min_day": 0.0,
+   "steps_optimiser": 0,
+   "steps_rules": 576,
+   "steps_safe_defaults": 0,
+   "battery_guard_overrides": 0,
+   "soc_always_in_window": true
+  },
+  "rules_also_fail": {
+   "unserved_kwh_day": 85.48397601463034,
+   "crit_outage_min_day": 0.0,
+   "steps_optimiser": 0,
+   "steps_rules": 0,
+   "steps_safe_defaults": 576,
+   "battery_guard_overrides": 0,
+   "soc_always_in_window": true
+  },
+  "unsafe_plans_30pct": {
+   "unserved_kwh_day": 71.54366689555911,
+   "crit_outage_min_day": 2.5,
+   "steps_optimiser": 576,
+   "steps_rules": 0,
+   "steps_safe_defaults": 0,
+   "battery_guard_overrides": 169,
+   "soc_always_in_window": true
+  },
+  "B0_do_nothing_unserved_kwh_day": 101.61254470235305
+ },
+ "stress_S3": {
+  "lowest_voltage_pu": 0.9704568384823312,
+  "voltage_limit_pu": 0.94,
+  "peak_dt_import_kw": 115.20000000000002,
+  "dt_limit_kw": 129.6,
+  "max_energy_balance_error_kw": 7.105427357601002e-15
+ }
+}

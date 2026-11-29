@@ -1,0 +1,9 @@
+.venv
+.git
+**/__pycache__
+*.pyc
+out/*
+!out/evaluation.json
+!out/mv_ledger_demo_30kwh.jsonl
+README.md
+SUMMARY.md

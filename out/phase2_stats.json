@@ -1,0 +1,91 @@
+{
+ "forecast_eval": {
+  "n_test_days": 245,
+  "train_window_days": 120,
+  "interval_q10_q90_coverage_nominal_0.80": {
+   "load": 0.797874149659864,
+   "solar": 0.7879183586481473
+  },
+  "q80_coverage_nominal_0.80": {
+   "load": 0.8149659863945578,
+   "solar": 0.7951213939339729
+  },
+  "evening_load_interval_coverage": 0.8180272108843537,
+  "pinball_loss_kw": {
+   "load": {
+    "q10": 0.5609673593966572,
+    "q50": 1.1574450486727872,
+    "q80": 0.9295791643188142,
+    "q90": 0.647459630386604
+   },
+   "solar": {
+    "q10": 0.8681945474998455,
+    "q50": 1.9375209706003604,
+    "q80": 1.366279910161074,
+    "q90": 0.8760616342606811
+   }
+  },
+  "mae_kw": {
+   "load_fc": 2.294254458795773,
+   "solar_fc": 3.8227320250730394,
+   "load_persist": 2.2471594789595217,
+   "solar_persist": 4.304394540893289
+  },
+  "label": "Tested on SYNTHETIC data only. Seasonal-naive/persistence + empirical-residual bootstrap."
+ },
+ "gar_worked_example": {
+  "day_index": 222,
+  "regime_forecast": "poor",
+  "risk_params_poor": {
+   "trip_rate": 0.5240963855421686,
+   "trip_dur": 56.89655172413793,
+   "curtail_p": 0.06626506024096386,
+   "curtail_dur": 74.31818181818181
+  },
+  "S=80": {
+   "gross_kwh": {
+    "likely": 0.0,
+    "p80": 39.32955364985374,
+    "p90": 89.83624356158269
+   },
+   "net_of_battery_kwh": {
+    "likely": 0.0,
+    "p80": 15.104553649853747,
+    "p90": 65.6112435615827
+   },
+   "prob_any_gap": 0.2625,
+   "n_samples": 80,
+   "battery_available_kwh": 24.224999999999998
+  },
+  "S=400": {
+   "gross_kwh": {
+    "likely": 0.0,
+    "p80": 43.86177106812532,
+    "p90": 80.67070607576713
+   },
+   "net_of_battery_kwh": {
+    "likely": 0.0,
+    "p80": 19.63677106812532,
+    "p90": 56.44570607576713
+   },
+   "prob_any_gap": 0.2475,
+   "n_samples": 400,
+   "battery_available_kwh": 24.224999999999998
+  },
+  "S=4000": {
+   "gross_kwh": {
+    "likely": 0.0,
+    "p80": 33.13649557907195,
+    "p90": 77.11144229470398
+   },
+   "net_of_battery_kwh": {
+    "likely": 0.0,
+    "p80": 8.911495579071953,
+    "p90": 52.88644229470398
+   },
+   "prob_any_gap": 0.23425,
+   "n_samples": 4000,
+   "battery_available_kwh": 24.224999999999998
+  }
+ }
+}

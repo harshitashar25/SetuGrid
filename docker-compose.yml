@@ -1,0 +1,77 @@
+# SetuGrid live stack.
+#   Dev (infra only, python on the host):   docker compose up -d postgres redis
+#   Full stack (everything in containers):  docker compose --profile app up --build
+#
+# NOTE: the "telemetry" service is a SIMULATOR standing in for the DT meter / edge gateway that would be
+# installed during the pilot phase. Nothing in this stack talks to real hardware or to a DISCOM system.
+name: setugrid
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql://setugrid:setugrid@postgres:5432/setugrid
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+  TICK_SECONDS: ${TICK_SECONDS:-5}
+  OFFPEAK_TICK_SECONDS: ${OFFPEAK_TICK_SECONDS:-1}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: setugrid
+      POSTGRES_PASSWORD: setugrid
+      POSTGRES_DB: setugrid
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5433}:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U setugrid -d setugrid"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:            # one-shot: create schema + load the batch prototype's outputs (results.json, ledger, ...)
+    profiles: ["app"]
+    build: .
+    command: ["python", "-m", "live.migrate_static"]
+    environment: *app-env
+    depends_on: {postgres: {condition: service_healthy}}
+    restart: "no"
+
+  telemetry:          # SIMULATED DT-meter feed (stand-in for pilot-phase hardware)
+    profiles: ["app"]
+    build: .
+    command: ["python", "-m", "live.telemetry"]
+    environment: *app-env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  worker:             # Sense -> Forecast & Risk -> Decide -> Check -> Act -> Report loop
+    profiles: ["app"]
+    build: .
+    command: ["python", "-m", "live.worker"]
+    environment: *app-env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  api:                # REST + WebSocket + the dashboard's static files
+    profiles: ["app"]
+    build: .
+    command: ["uvicorn", "live.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *app-env
+    ports: ["${API_PORT:-8000}:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+volumes:
+  pgdata:

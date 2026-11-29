@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SetuGrid · DISCOM & community operator console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.5v6c0 4.7 3.1 8.5 7.5 10 4.4-1.5 7.5-5.3 7.5-10v-6L12 2.5Z" fill="currentColor" opacity=".18"/><path d="M12 2.5 4.5 5.5v6c0 4.7 3.1 8.5 7.5 10 4.4-1.5 7.5-5.3 7.5-10v-6L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.6 12.2 2.4 2.4 4.4-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor" opacity=".18"/><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="6" fill="#16385a" stroke="#5fd0c8"/><path d="M5 22c4-9 8-9 12 0s8 9 12 0" fill="none" stroke="#5fd0c8" stroke-width="2.4" stroke-linecap="round"/><path d="M5 12h24" stroke="#e8eef5" stroke-width="1.6" stroke-dasharray="2 3"/></svg>
+      <div><b>SetuGrid</b><small>Neighbourhood grid-flexibility · operator console</small></div>
+    </div>
+    <div class="bsel" id="bsel"><span>Shared battery</span><span class="seg" id="bseg" role="group" aria-label="Battery size"></span></div>
+    <div class="syn-chip" title="The DT-meter feed is a faithful simulator standing in for pilot-phase hardware. No real feeder, meter or DISCOM system is connected.">Simulated DT-meter feed · not real hardware</div>
+  </div>
+  <div class="livebar" id="livebar"></div>
+  <div class="prot" id="prot" aria-live="polite"></div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="walk" aria-selected="false">Evening Walkthrough</button>
+    <button role="tab" data-tab="discom" aria-selected="false">DISCOM View</button>
+    <button role="tab" data-tab="house" aria-selected="false">Household View</button>
+    <button role="tab" data-tab="econ" aria-selected="false">Economics</button>
+  </nav>
+</header>
+
+<main>
+  <section id="v-overview" class="view on"></section>
+  <section id="v-walk" class="view"></section>
+  <section id="v-discom" class="view"></section>
+  <section id="v-house" class="view"></section>
+  <section id="v-econ" class="view"></section>
+</main>
+<footer id="foot"></footer>
+
+<div id="boot" class="boot"><div class="card"><b>SetuGrid</b><p id="boot-msg" class="small muted">Starting …</p></div></div>
+<script src="live.js"></script>
+</body>
+</html>

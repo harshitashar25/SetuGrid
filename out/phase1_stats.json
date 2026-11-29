@@ -1,0 +1,53 @@
+{
+ "days": 365,
+ "slots": 35040,
+ "mean_load_kw": 43.17351361900853,
+ "peak_load_kw": 129.14423809928167,
+ "evening_peak_median_kw": 85.34555294380792,
+ "solar_kwh_day_mean": 210.11217418799,
+ "solar_kwh_day_clear_median": 251.46814899693192,
+ "solar_kwh_day_monsoon_mean": 130.74667219284464,
+ "hh_kwh_month": 94.18887789220186,
+ "critical_evening_kw": 8.820094870021649,
+ "evening_solar_1730_kw": 2.6028858534341044,
+ "evening_solar_1900_kw": 0.0,
+ "outage_min_per_day": 33.57534246575342,
+ "n_poor_solar_days(kc<0.45)": 63,
+ "n_clear_days(kc>0.75)": 218,
+ "dt_limit_kw": 129.6,
+ "hours_above_80pct_dt_per_day": 0.024657534246575342,
+ "scenario_preview_60d": {
+  "S1": {
+   "evening_peak_kw": 90.51510020279221,
+   "daily_kwh": 1063.174086733842,
+   "b0_outage_min": 32.0,
+   "b0_unserved_kwh": 31.843480404913393,
+   "solar_kwh": 298.7505325585466,
+   "hrs_above_80": 0.0
+  },
+  "S2": {
+   "evening_peak_kw": 80.63706051925327,
+   "daily_kwh": 941.0262225848845,
+   "b0_outage_min": 28.75,
+   "b0_unserved_kwh": 26.114710919191694,
+   "solar_kwh": 111.68987808219642,
+   "hrs_above_80": 0.0
+  },
+  "S3": {
+   "evening_peak_kw": 127.53101533023278,
+   "daily_kwh": 1510.3955541104467,
+   "b0_outage_min": 71.0,
+   "b0_unserved_kwh": 95.03060669909499,
+   "solar_kwh": 263.01121324635807,
+   "hrs_above_80": 1.8458333333333334
+  },
+  "S4": {
+   "evening_peak_kw": 88.80619143493193,
+   "daily_kwh": 1040.263707974412,
+   "b0_outage_min": 96.75,
+   "b0_unserved_kwh": 75.62630787920766,
+   "solar_kwh": 220.36556232957543,
+   "hrs_above_80": 0.0
+  }
+ }
+}

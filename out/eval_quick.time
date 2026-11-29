@@ -1,0 +1,1 @@
+python3 -m setugrid.evaluate --runs 3 --eval-days 4 > out/eval_quick.log 2>&1  614.07s user 8.88s system 562% cpu 1:50.65 total

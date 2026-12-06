@@ -2,7 +2,7 @@
 
 Yuva Yodha Energy Tech Hackathon 2026, Challenge 03 (grid reliability and renewable intermittency).
 A synthetic-data simulation of a 160 kVA rural distribution transformer ("RN-1") with a shared battery, flexible
-loads and a protected critical lane, plus a five-tab operator console. It now also runs as a **continuously running, persisted, real-time application** (below).
+loads and a protected critical lane, plus a six-tab operator console including the synthetic SetuShare view. It now also runs as a **continuously running, persisted, real-time application** (below).
 
 **All data is synthetic. Every result is simulated. Nothing here is validated on a real feeder.**
 
@@ -14,7 +14,7 @@ loads and a protected critical lane, plus a five-tab operator console. It now al
                          worker (consumer group)   Sense -> Forecast & Risk -> Decide -> Check -> Act -> Report
                                    |   reuses setugrid/ unchanged: forecaster, Gap-at-Risk, LP, LinDistFlow, ledger
                                    v
-        PostgreSQL: dts, readings, forecasts, gap_at_risk, optimizer_decisions, battery_state, mv_ledger (hash-chained, append-only)
+        PostgreSQL: dts, readings, forecasts, gap_at_risk, optimizer_decisions, battery_state, mv_ledger + share_* simulation records
                                    |  + Redis pub/sub events:{dt}
                                    v
               FastAPI: REST history/bundles + WebSocket per DT + static console  <--  browser (JWT login)
@@ -64,6 +64,45 @@ docker compose --profile app up --build             # console at http://localhos
 
 Override with `PW_DISCOM`, `PW_COMMUNITY`, `PW_VIEWER`; set `JWT_SECRET` to a long random value in any deployment.
 
+### SetuShare simulation
+
+The **Sharing** tab and household wireframe read persisted data from PostgreSQL; every household ID and household-level usage value is deterministic synthetic data apportioned from aggregate simulator tiers. These records are not household meters, real identities, or payments. The viewer can inspect data but only an authorized community/DISCOM operator can submit a settlement.
+
+The current versioned demo assumptions are deliberately visible in the API and UI:
+
+* The daily entitlement budget is 75% of forecast q50 feeder energy (`sum(q50 kW × slot hours)`); each synthetic household receives a 1.0 kWh essential floor first. Essential top-ups and comfort allowances use a seeded fuzzy need score; comfort is distributed only from the remaining budget.
+* Under-used comfort allowance is disaggregated from simulator readings, recorded separately from physical supply, and routed up to the following day’s p80 forecast gap. The accounting record explicitly reports zero added physical supply.
+* `λ(t)` is the HiGHS power-balance dual normalized to Rs/kWh. A settlement uses only valid, authoritative optimizer intervals in the target-day 17:30–23:30 window; missing/fallback prices are unpriced.
+* Evidence multipliers are E0=0.5, E1=0.8, E2=1.0. The value proxy uses the existing comfort VOLL; the payout guard is `credits ≤ 0.50 × Value`, with a Rs 50 per-household/per-period cap. Holdouts are deterministically seeded at 10%; claims above 110% of persisted routed energy are flagged and accepted energy remains capped at the persisted amount.
+* Hardship is a protective flag for average essential use below 80% of the essential floor over at least three observed days in a seven-day window; it is not treated as misconduct. The hybrid allocation reserves a 40% need-weighted Nash floor and distributes the remaining pool by exact Shapley values. Current coalition values are additive routed comfort value (cross-archetype synergies are not modeled). VNM allocates simulated community PV/battery value pro-rata by synthetic entitlement kWh, using valid λ intervals only; it is not real meter netting.
+
+Read a target day’s records with `GET /api/dts/{dt_id}/entitlements?target_day=YYYY-MM-DD`. Settle a completed source day with `POST /api/dts/{dt_id}/share/settle`, for example:
+
+```json
+{
+  "settlement_period": "2026-06-16",
+  "idempotency_key": "demo-RN1-2026-06-16",
+  "evidence": [
+    {"household_id": "hh-pseudonymous-id", "evidence_tier": "E1"}
+  ]
+}
+```
+
+The same key and payload return the original result; a second key cannot settle the same DT/day, and changing a payload under an existing key is rejected. The journal is separate from the M&V ledger and blocks update/delete/truncate. The dashboard’s operator button uses the default E0 tier; no payment rail is connected.
+
+Run the focused deterministic domain/access tests with:
+
+```bash
+python -m unittest discover -s tests
+```
+
+With the Compose stack running, the optional PostgreSQL/API test can be run in a disposable API container; its test fixture is transactionally rolled back:
+
+```powershell
+$tests = (Get-Location).Path + '\tests'
+docker compose --profile app run --rm --build --no-deps --volume "${tests}:/app/tests:ro" -e SETUSHARE_DB_TESTS=1 api python -m unittest discover -s tests -p test_share_api_postgres.py
+```
+
 ### Environment variables
 
 `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PW_*`, `TICK_SECONDS` (default 5), `OFFPEAK_TICK_SECONDS` (default 1), `PORT`, `ROLE` (launcher only).
@@ -99,11 +138,11 @@ After deploying, open `/api/health` (should list all three DTs with small `secon
 
 | Path | What it is |
 |---|---|
-| `live/schema.sql`, `db.py`, `migrate_static.py` | Step 1: PostgreSQL schema, one-off migration of the batch output |
+| `live/schema.sql`, `db.py`, `migrate_static.py`, `setushare.py` | PostgreSQL schema, synthetic SetuShare domain, one-off migration of the batch output |
 | `live/telemetry.py` | Step 2: async simulated DT meters, demo clock, DB + Redis stream |
 | `live/worker.py`, `common.py`, `ledger.py`, `bundle.py` | Step 3: control-loop worker, Postgres-backed hash-chained ledger, dashboard bundle assembly |
-| `live/api.py`, `auth.py` | Steps 4 and 6: REST, WebSocket per DT, JWT roles |
-| `dashboard/live.js` | Step 5: login, REST load, WebSocket updates, REST polling fallback, cached last-known state |
+| `live/api.py`, `auth.py` | REST, WebSocket per DT, JWT roles, DT-scoped SetuShare read/settlement routes |
+| `dashboard/live.js`, `dashboard/v_share.js` | Login, REST/WebSocket updates, persisted Sharing view, REST polling fallback, cached last-known state |
 | `Dockerfile`, `docker-compose.yml`, `live/launcher.py`, `render.yaml`, `fly.toml` | Step 7: packaging and deployment |
 
 The old `serve_dashboard.py` / double-click-`index.html` static snapshot no longer works: the console now reads from the API.
@@ -136,7 +175,7 @@ Requirements: Python 3.9+, `numpy`, `scipy` (HiGHS LP), `matplotlib`. Everything
 | `setugrid/evaluate.py` | Scenarios S1-S4, baselines B0 and B2H, 20 paired runs, 90% CIs (Phase 4) |
 | `setugrid/economics.py` | Battery sweep, cost model, benefit-cost ratio, funding stack (Phase 5) |
 | `setugrid/export.py` | Writes `results.json` and `dashboard/data.js` |
-| `dashboard/` | Offline five-tab console (vanilla JS, inline SVG) |
+| `dashboard/` | Offline six-tab console (vanilla JS, inline SVG) |
 | `out/` | Checkpoint plots, per-phase stats, evaluation output, M&V ledger |
 | `results.json` | All headline numbers with units and run-set labels |
 | `SUMMARY.md` | Honest write-up: what this does and does not show |

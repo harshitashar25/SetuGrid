@@ -52,6 +52,14 @@ def require_dt(dt_id: str, user: dict = Depends(current_user)) -> dict:
     return user
 
 
+def require_operator_dt(dt_id: str, user: dict = Depends(current_user)) -> dict:
+    if user["role"] not in ("community_operator", "discom_operator"):
+        raise HTTPException(403, "operator role required")
+    if not can_see(user, dt_id):
+        raise HTTPException(403, f"role {user['role']} has no access to {dt_id}")
+    return user
+
+
 def require_discom(user: dict = Depends(current_user)) -> dict:
     if user["role"] != "discom_operator":
         raise HTTPException(403, "DISCOM operator role required")

@@ -24,7 +24,7 @@ const shield = cls => `<svg class="shield ${cls || ''}" width="15" height="15" a
 const lock = () => `<svg class="shield" width="15" height="15" aria-hidden="true"><use href="#i-lock"/></svg>`;
 
 const HOME = (D.dt_ids && D.dt_ids[0]) || 'RN-1';          // the DT shown on non-DISCOM tabs (first DT this role may see)
-const state = { tab: 'overview', size: D.sizes_list[0], dt: HOME, home: HOME, step: 0, slot: 80, follow: true, conf: 0.9, lang: 'hi', ledgerAll: false, playing: null, showActual: true, wish: 'pooled' };
+const state = { tab: 'overview', size: D.sizes_list[0], dt: HOME, home: HOME, step: 0, slot: 80, follow: true, conf: 0.9, lang: 'hi', ledgerAll: false, playing: null, showActual: true, wish: 'pooled', shareDay: null, shareHousehold: null };
 const SZ = () => D.sizes[String(state.size)];
 const DTX = id => D.dts[id || state.dt];
 const SD = id => DTX(id).sizes[String(state.size)];

@@ -23,7 +23,7 @@ import json, signal, sys, time, traceback
 from datetime import timedelta
 import numpy as np
 import redis
-from . import settings, db, common, bundle
+from . import settings, db, common, bundle, setushare
 from .db import J
 from .ledger import PgLedger
 from setugrid import sim, export
@@ -71,6 +71,9 @@ class DtRunner:
         self.dt, self.kn = dt, kn
         self.epoch = None
         self.engines = {}
+        self.share_households = setushare.synthetic_households(dt["dt_id"], dt["feeder"].n_households, dt["seed"])
+        self.share_entitlements = {}
+        self.share_daily_usage = {}
         self.day_load, self.day_pv, self.day_up = [], [], []   # for B0 running totals
         self.day_idx = None
         self.expected = None                                    # next (day, slot) expected from the stream
@@ -88,6 +91,8 @@ class DtRunner:
         self.data, self.epoch, self.origin = data, ep, origin
         caches = dict(fc={}, bank={})
         self.engines = {s: SizeEngine(conn, self.dt, ep, origin, data, self.kn, s, caches, primary=(s == self.dt["battery_kwh"])) for s in SIZES}
+        self.share_entitlements = {}
+        self.share_daily_usage = {}
         self.day_load, self.day_pv, self.day_up, self.day_idx = [], [], [], None
         target = msg["day"] * N + msg["slot"]
         self.expected = (0, 0)
@@ -125,6 +130,45 @@ class DtRunner:
             "insert into gap_at_risk(dt_id,ts,kind,likely_kwh,p80_kwh,p90_kwh,net_of_battery,prob_any_gap,n_samples) values (%s,%s,'day_ahead',%s,%s,%s,%s,%s,%s) "
             "on conflict (dt_id,ts,kind) do nothing",
             (dt["dt_id"], issued_ts, g["likely"], g["p80"], g["p90"], J(f["gar_window_net_of_battery_kwh"]), f["prob_any_gap"], f["n_samples"]))
+        budget_kwh = setushare.forecast_household_budget_kwh(
+            f["load"]["q50"], slot_hours=settings.SLOT_MIN / 60
+        )
+        installed_gap = f["gar_window_net_of_battery_kwh"].get(str(dt["battery_kwh"]), {})
+        eligible_gap_kwh = max(0.0, float(installed_gap.get("p80", 0.0)))
+        allocation = setushare.generate_entitlements(
+            self.share_households, tday, budget_kwh, eligible_forecast_gap_kwh=eligible_gap_kwh
+        )
+        summary = allocation["summary"]
+        self.share_entitlements[tday] = allocation
+        with conn.transaction():
+            db.executemany(conn,
+                "insert into share_households(dt_id,household_id,archetype,cohort,need_score,need_weight,profile_seed,holdout,is_synthetic) "
+                "values (%s,%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,household_id) do update set "
+                "archetype=excluded.archetype,cohort=excluded.cohort,need_score=excluded.need_score,need_weight=excluded.need_weight,"
+                "profile_seed=excluded.profile_seed,holdout=excluded.holdout",
+                [(dt["dt_id"], p["household_id"], p["archetype"], p["cohort"], p["need_score"], p["need_weight"], p["profile_seed"], p["holdout"])
+                 for p in self.share_households],
+            )
+            conn.execute(
+                "insert into share_entitlement_days(dt_id,target_day,household_count,available_budget_kwh,eligible_forecast_gap_kwh,routed_released_kwh,"
+                "essential_allocated_kwh,comfort_allocated_kwh,unallocated_budget_kwh,assumptions,calculation_version,is_synthetic) "
+                "values (%s,%s,%s,%s,%s,0,%s,%s,%s,%s,%s,true) "
+                "on conflict (dt_id,target_day) do update set household_count=excluded.household_count,available_budget_kwh=excluded.available_budget_kwh,"
+                "eligible_forecast_gap_kwh=excluded.eligible_forecast_gap_kwh,routed_released_kwh=0,"
+                "essential_allocated_kwh=excluded.essential_allocated_kwh,comfort_allocated_kwh=excluded.comfort_allocated_kwh,"
+                "unallocated_budget_kwh=excluded.unallocated_budget_kwh,assumptions=excluded.assumptions,calculation_version=excluded.calculation_version",
+                (dt["dt_id"], tday, summary["household_count"], summary["available_budget_kwh"], summary["eligible_forecast_gap_kwh"],
+                 summary["essential_allocated_kwh"], summary["comfort_allocated_kwh"], summary["unallocated_budget_kwh"],
+                 J(summary["assumptions"]), summary["calculation_version"]),
+            )
+            db.executemany(conn,
+                "insert into share_entitlements(dt_id,target_day,household_id,essential_floor_kwh,essential_kwh,comfort_kwh,calculation_version,is_synthetic) "
+                "values (%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,target_day,household_id) do update set "
+                "essential_floor_kwh=excluded.essential_floor_kwh,essential_kwh=excluded.essential_kwh,comfort_kwh=excluded.comfort_kwh,"
+                "calculation_version=excluded.calculation_version",
+                [(dt["dt_id"], tday, e["household_id"], e["essential_floor_kwh"], e["essential_kwh"], e["comfort_kwh"], e["calculation_version"])
+                 for e in allocation["entitlements"]],
+            )
         if publish and r is not None:
             r.publish(common.EVENTS.format(dt=dt["dt_id"]), db.dumps(dict(type="forecast", dt_id=dt["dt_id"], epoch=self.epoch, target_day=target_d,
                       target_date=str(tday), issued_ts=issued_ts.isoformat(), forecast=f)))
@@ -140,11 +184,14 @@ class DtRunner:
         self.day_load.append(msg["load_kw"]); self.day_pv.append(msg["solar_kw"]); self.day_up.append(msg["grid_up"])
         reading = dict(loads=msg["components"], pv=msg["solar_kw"], up=msg["grid_up"], tamb=msg["tamb"])
         sizes_out, gar_row = {}, None
+        primary_rec = None
         wo = common.b0_summary(self.dt['feeder'], self.day_load, self.day_pv, self.day_up)
         fdict = self.dt['feeder'].to_dict()
         with conn.transaction():
             for size, eng in self.engines.items():
                 rec = eng.step(reading, ts)
+                if eng.primary:
+                    primary_rec = rec
                 assert rec["live"] and rec["d"] * 0 + rec["g"] == (settings.N_WARM + d) * N + s, "controller out of step with the stream"
                 led = eng.ledger.last
                 dm = {k: (rec["day_metrics"][k] if k in rec["day_metrics"] else None) for k in DM_KEYS}
@@ -160,6 +207,13 @@ class DtRunner:
                     "insert into optimizer_decisions(dt_id,battery_kwh,ts,source,fallback,overrides,planned,executed,solve_ms,reserve_kwh) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
                     "on conflict (dt_id,battery_kwh,ts) do nothing",
                     (self.dt["dt_id"], size, ts, rec["source"], rec["fallback"], J(rec["overrides"]), J(led["planned"]), J(led["executed"]), rec["solve_ms"], rec["reserve"]))
+                conn.execute(
+                    "insert into share_price_intervals(dt_id,battery_kwh,ts,shadow_price_rs_per_kwh,status,source,is_authoritative,is_synthetic) "
+                    "values (%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,battery_kwh,ts) do update set "
+                    "shadow_price_rs_per_kwh=excluded.shadow_price_rs_per_kwh,status=excluded.status,source=excluded.source,"
+                    "is_authoritative=excluded.is_authoritative",
+                    (self.dt["dt_id"], size, ts, rec["shadow_price_rs_per_kwh"], rec["shadow_price_status"], rec["source"], eng.primary),
+                )
                 if eng.primary and rec["gar"] is not None and W0 - 22 <= s < W1:
                     gar_row = dict(likely=rec["gar"]["0.5"], p80=rec["gar"]["0.8"], p90=rec["gar"]["0.9"])
                     conn.execute(
@@ -176,7 +230,13 @@ class DtRunner:
                     reserve=round(rec["reserve"], 1), grid_kw=round(rec["grid_kw"], 1), served_kw=round(rec["served_kw"], 1), unserved_kw=round(rec["unserved_kw"], 2),
                     crit_un=round(rec["crit_unserved_kw"], 2), pv_used=round(rec["pv_used"], 1), dt_load=round(loading, 3), vmin=round(fl["v_min"], 4), shed=shed,
                     source=rec["source"], fallback=rec["fallback"], overrides=rec["overrides"], solve_ms=round(rec["solve_ms"], 1), day_metrics=dm,
+                    shadow_price_rs_per_kwh=rec["shadow_price_rs_per_kwh"], shadow_price_status=rec["shadow_price_status"],
                     ledger=export._compact_row(led))
+            if primary_rec is not None:
+                current_day = (self.origin + timedelta(days=d)).astimezone(settings.IST).date()
+                self._record_share_usage(conn, current_day, ts, primary_rec)
+                if s == N - 1:
+                    self._route_released_comfort(conn, current_day)
             # forecast for tomorrow is issued at 12:00 (slot 48) of each live day
             if s == 48 and msg["day"] + 1 < settings.EPOCH_DAYS:
                 self.issue_forecast(conn, msg["day"] + 1, ts, publish=publish, r=r)
@@ -189,6 +249,66 @@ class DtRunner:
             r.set(common.LATEST.format(dt=self.dt["dt_id"]), payload)
             r.publish(common.EVENTS.format(dt=self.dt["dt_id"]), payload)
         return sizes_out
+
+    def _record_share_usage(self, conn, target_day, ts, rec):
+        allocation = self.share_entitlements.get(target_day)
+        if allocation is None:
+            return
+        loads = rec["loads"]
+        usage = setushare.disaggregate_household_usage(
+            self.share_households,
+            allocation["entitlements"],
+            essential_kwh=max(0.0, float(loads["ess"])) * settings.SLOT_MIN / 60,
+            comfort_kwh=max(0.0, float(loads["comf"])) * settings.SLOT_MIN / 60,
+            flex_kwh=max(0.0, float(loads["flex"])) * settings.SLOT_MIN / 60,
+        )
+        db.executemany(conn,
+            "insert into share_usage(dt_id,ts,target_day,household_id,essential_kwh,comfort_kwh,flex_kwh,is_synthetic) "
+            "values (%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,ts,household_id) do update set "
+            "essential_kwh=excluded.essential_kwh,comfort_kwh=excluded.comfort_kwh,flex_kwh=excluded.flex_kwh,is_synthetic=true",
+            [(self.dt["dt_id"], ts, target_day, row["household_id"], row["essential_kwh"], row["comfort_kwh"], row["flex_kwh"])
+             for row in usage],
+        )
+        daily = self.share_daily_usage.setdefault(target_day, {})
+        for row in usage:
+            totals = daily.setdefault(row["household_id"], {"comfort_kwh": 0.0})
+            totals["comfort_kwh"] += row["comfort_kwh"]
+
+    def _route_released_comfort(self, conn, source_day):
+        allocation = self.share_entitlements.get(source_day)
+        if allocation is None:
+            return
+        target_day = source_day + timedelta(days=1)
+        target = self.share_entitlements.get(target_day)
+        eligible_gap = target["summary"]["eligible_forecast_gap_kwh"] if target else 0.0
+        route = setushare.route_released_comfort(
+            allocation["entitlements"], self.share_daily_usage.pop(source_day, {}), eligible_gap,
+            target_day=target_day if target else None,
+        )
+        route["source_day"] = source_day.isoformat()
+        conn.execute(
+            "insert into share_release_days(dt_id,source_day,target_day,eligible_gap_kwh,released_kwh,routed_kwh,unrouted_kwh,"
+            "physical_supply_added_kwh,calculation_version,is_synthetic) values (%s,%s,%s,%s,%s,%s,%s,0,%s,true) "
+            "on conflict (dt_id,source_day) do update set target_day=excluded.target_day,eligible_gap_kwh=excluded.eligible_gap_kwh,"
+            "released_kwh=excluded.released_kwh,routed_kwh=excluded.routed_kwh,unrouted_kwh=excluded.unrouted_kwh,"
+            "physical_supply_added_kwh=0,calculation_version=excluded.calculation_version,is_synthetic=true",
+            (self.dt["dt_id"], source_day, target_day if target else None, route["eligible_gap_kwh"], route["released_kwh"],
+             route["routed_kwh"], route["unrouted_kwh"], route["calculation_version"]),
+        )
+        db.executemany(conn,
+            "insert into share_released_energy(dt_id,source_day,target_day,household_id,released_kwh,routed_kwh,calculation_version,is_synthetic) "
+            "values (%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,source_day,household_id) do update set "
+            "target_day=excluded.target_day,released_kwh=excluded.released_kwh,routed_kwh=excluded.routed_kwh,"
+            "calculation_version=excluded.calculation_version,is_synthetic=true",
+            [(self.dt["dt_id"], source_day, target_day if target else None, row["household_id"], row["released_kwh"],
+              row["routed_kwh"], route["calculation_version"])
+             for row in route["households"]],
+        )
+        if target:
+            conn.execute(
+                "update share_entitlement_days set routed_released_kwh=%s where dt_id=%s and target_day=%s",
+                (route["routed_kwh"], self.dt["dt_id"], target_day),
+            )
 
 
 def _parse(iso):

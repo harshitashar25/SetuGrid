@@ -5,12 +5,26 @@ const h12 = s => { let h = Math.floor(s / 4) % 24; h = h % 12 || 12; return Stri
 
 R.house = function () {
   const dt = DTX(SG.state.home), S = SD(SG.state.home), sm = S.summary, F = dt.forecast, cur = F.curtailment, size = state.size;
-  const rate = D.assumptions.setushare;
+  const day = dt.day_start && dt.day_start.slice(0, 10), share = D.shareData && D.shareData[SG.state.home];
+  if (!share || share.target_day !== day) {
+    $('#v-house').innerHTML = `<h1>Household view · simulated SetuShare record</h1><div class="card"><p class="muted">Loading persisted synthetic entitlements and credit balance…</p></div>`;
+    if (day) LIVE.fetchShare(SG.state.home, day, false).then(() => { if (state.tab === 'house') R.house(); }).catch(error => {
+      $('#v-house').innerHTML = `<h1>Household view · simulated SetuShare record</h1><div class="card"><p class="muted">${esc(error.message)}</p></div>`;
+    });
+    return;
+  }
+  const household = share.households.find(h => h.household_id === state.shareHousehold) || share.households[0];
+  if (!household) { $('#v-house').innerHTML = '<div class="card">No synthetic household records are available for this day.</div>'; return; }
+  state.shareHousehold = household.household_id;
+  const priced = share.shadow_price_intervals.filter(x => x.status === 'valid' && x.rs_per_kwh != null && Number.isFinite(Number(x.rs_per_kwh)));
+  const currentRate = priced.length ? Number(priced[priced.length - 1].rs_per_kwh) : null;
+  const balance = Number(household.credit_balance_rs || 0);
   const w0 = cur.announced ? cur.start_slot : 76, w1 = cur.announced ? cur.start_slot + cur.dur_slots : 84;
-  const shift = sm.flex_shifted_kwh_per_household, earn = shift * rate.rs_per_kwh_shifted;
-  const earnTxt = earn < 0.05 ? '0.1' : earn.toFixed(earn < 10 ? 1 : 0);
-  const hi = `आज रात ${h12(w0)}-${h12(w1)} बजे बिजली आपूर्ति सीमित हो सकती है।<br>क्लिनिक, पंप और स्ट्रीटलाइट सुरक्षित हैं।<br>कृपया iron/geyser और पंप/चार्जर जैसे ज़्यादा लोड टालें।<br>बदले में ₹${earnTxt} कमाएँ।`;
-  const en = `“Tonight ${h12(w0)}–${h12(w1)} PM supply may be limited. Clinic, pump and streetlights are protected. Please delay heavy loads such as iron, geyser, pump and charger. Earn ₹${earnTxt}.”`;
+  const shift = sm.flex_shifted_kwh_per_household, balanceTxt = balance.toFixed(2);
+  const rateMessageHi = currentRate == null ? 'इस समय कोई वैध simulated दर उपलब्ध नहीं है।' : `आज की simulated दर ₹${currentRate.toFixed(2)}/kWh है।`;
+  const rateMessageEn = currentRate == null ? 'No valid simulated rate is available now.' : `The current simulated rate is ₹${currentRate.toFixed(2)}/kWh.`;
+  const hi = `आज रात ${h12(w0)}-${h12(w1)} बजे बिजली आपूर्ति सीमित हो सकती है।<br>क्लिनिक, पंप और स्ट्रीटलाइट सुरक्षित हैं।<br>${rateMessageHi}<br>आपका दर्ज simulated credit balance ₹${balanceTxt} है।`;
+  const en = `“Tonight ${h12(w0)}–${h12(w1)} PM supply may be limited. Clinic, pump and streetlights are protected. ${rateMessageEn} Persisted simulated credit balance: ₹${balanceTxt}.”`;
   const lang = state.lang;
   const mins = sm.lanes_shed_steps.map(v => v * 15), mx = Math.max(...mins, 1);
   $('#v-house').innerHTML = `
@@ -20,7 +34,7 @@ R.house = function () {
       <div>
         <div class="ribbon"><b>Illustrative wireframe</b> · not a tested user interface · untested with users</div>
         <div class="phone"><div class="screen">
-          <div class="wa-h"><div class="av">S</div><div>SetuGrid<small>online · business account</small></div></div>
+          <div class="wa-h"><div class="av">S</div><div>SetuGrid<small>illustrative · synthetic profile</small></div></div>
           <div class="wa-body">
             <div class="bub">${lang !== 'en' ? hi : ''}${lang === 'both' ? '<span class="en">' + en + '</span>' : ''}${lang === 'en' ? en : ''}<span class="tm">18:30</span>
               <div class="qr"><button type="button" id="hh-ok">OK</button><button type="button" id="hh-stop">STOP</button></div></div>
@@ -32,15 +46,19 @@ R.house = function () {
           ${[['hi', 'हिन्दी'], ['both', 'Hindi + English'], ['en', 'English']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${lang === k}" style="color:#13202d">${l}</button>`).join('')}</span></div>
       </div>
       <div>
-        <div class="card"><h3>Where the numbers in the message come from</h3>
+        <div class="card"><h3>API-backed synthetic household record</h3>
+          <label class="small">Pseudonymous household <select id="hh-select" class="inp">${share.households.map(h => `<option value="${esc(h.household_id)}" ${h.household_id === household.household_id ? 'selected' : ''}>${esc(h.household_id)} · ${esc(h.archetype)}</option>`).join('')}</select></label>
           <table><tbody>
-            <tr><td>Window named in the message</td><td class="num">${hh(w0)} – ${hh(w1)}</td><td>${cur.announced ? 'DISCOM curtailment announced day-ahead' : 'evening risk window'} ${tag('SIM')}</td></tr>
-            <tr><td>Flexible load shifted out of the evening</td><td class="num">${f1(sm.flex_shifted_kwh)} kWh</td><td>${f0(D.feeder.n_households)} households → ${f2(shift)} kWh each ${tag('SIM')}</td></tr>
-            <tr><td>Incentive rate for shifted energy</td><td class="num">₹${f1(rate.rs_per_kwh_shifted)}/kWh</td><td>SetuShare credit, above an essential-use floor ${tag('ASM')}</td></tr>
-            <tr><td><b>Credit shown in the message</b></td><td class="num"><b>₹${earnTxt}</b></td><td>= ${f2(shift)} kWh × ₹${f1(rate.rs_per_kwh_shifted)}; the deck’s example shows ₹3 ${tag('ASM')}</td></tr>
+            <tr><td>Target day and pseudonymous profile</td><td class="num">${esc(day)}</td><td>${esc(household.household_id)} · ${esc(household.archetype)} ${tag('SYN')}</td></tr>
+            <tr><td>Essential floor / entitlement</td><td class="num">${f2(household.essential_floor_kwh)} / ${f2(household.essential_entitlement_kwh)} kWh</td><td>Persisted day-ahead allocation ${tag('SIM')}</td></tr>
+            <tr><td>Comfort entitlement / synthetic use</td><td class="num">${f2(household.comfort_entitlement_kwh)} / ${f2(household.comfort_used_kwh)} kWh</td><td>Released ${f2(household.released_comfort_kwh)} · routed ${f2(household.routed_comfort_kwh)} kWh ${tag('SIM')}</td></tr>
+            <tr><td>Current valid dynamic λ(t)</td><td class="num">${currentRate == null ? 'Unpriced' : `₹${f2(currentRate)}/kWh`}</td><td>${priced.length} valid authoritative intervals ${tag('SIM')}</td></tr>
+            <tr><td><b>Persisted simulated credit balance</b></td><td class="num"><b>₹${balanceTxt}</b></td><td>Not a payment; journal balance ${tag('SIM')}</td></tr>
+            <tr><td>Evidence / safeguards</td><td class="num">${household.evidence_tier || 'Not settled'}</td><td>${household.holdout ? 'Holdout' : 'Not holdout'} · ${household.hardship ? 'Hardship flagged' : 'No hardship flag'} · ${household.anomaly_flags.length ? 'Anomaly flagged' : 'No anomaly'} ${tag('ASM')}</td></tr>
+            <tr><td>Flexible load shifted in feeder simulation</td><td class="num">${f1(sm.flex_shifted_kwh)} kWh</td><td>${f0(D.feeder.n_households)} synthetic households · ${f2(shift)} kWh/household ${tag('SIM')}</td></tr>
             <tr><td>Critical lane status tonight</td><td class="num">${sm.critical_protected ? 'Protected' : f0(sm.crit_outage_min_with) + ' min unserved'}</td><td>${size} kWh battery ${tag('SIM')}</td></tr>
           </tbody></table>
-          <p class="xs faint" style="margin:8px 0 0">The wording, language and layout are a design wireframe. Nothing about comprehension, trust or response rate has been tested.</p></div>
+          <p class="xs faint" style="margin:8px 0 0">These API-backed values are synthetic estimates, not household metering or payments. The wording, language and layout remain an untested design wireframe.</p></div>
         <div class="card" style="margin-top:14px"><h3>Fair rotation behind the message ${tag('SIM')}</h3>
           <p class="small muted" style="margin:0 0 8px">Minutes each LV lane was shed over the simulated day at ${size} kWh. The optimiser carries a fairness term and the executor rotates lanes, so no lane is always the one that waits.</p>
           ${mins.map((m, i) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span class="small" style="width:44px">LV-${i + 1}</span><div style="flex:1;background:#eef1f4;height:14px;border-radius:3px;overflow:hidden"><div style="width:${m / mx * 100}%;height:100%;background:#16385a"></div></div><span class="num small" style="width:60px;text-align:right">${f0(m)} min</span></div>`).join('')}
@@ -51,6 +69,7 @@ R.house = function () {
     </div>`;
   $('#hh-ok').onclick = () => { reply = 'ok'; R.house(); };
   $('#hh-stop').onclick = () => { reply = 'stop'; R.house(); };
+  $('#hh-select').onchange = event => { state.shareHousehold = event.target.value; R.house(); };
   $$('#hh-lang button').forEach(b => b.onclick = () => { state.lang = b.dataset.l; R.house(); });
 };
 })();

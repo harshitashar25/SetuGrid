@@ -13,6 +13,11 @@ def connect(**kw):
     return psycopg.connect(settings.DATABASE_URL, **kw)
 
 
+def executemany(conn, query, params):
+    with conn.cursor() as cur:
+        return cur.executemany(query, params)
+
+
 def wait_for_db(timeout=60):
     t0 = time.time()
     while True:

@@ -18,6 +18,21 @@ PRICE_TOD[6:10] = 1.5; PRICE_TOD[10:15] = 0.3; PRICE_TOD[15:17] = 1.5; PRICE_TOD
 PRICE_TOD[15] = 0.9
 
 
+def _price_for_action(plan, source):
+    """Use a balance dual only for an accepted optimizer action; fallbacks are unpriced."""
+    if source != "optimiser":
+        return None, "unpriced_fallback"
+    if plan is None or not plan.ok:
+        return None, "unpriced_solver"
+    prices = plan.shadow_price_rs_per_kwh
+    if plan.shadow_price_status != "valid" or prices is None or len(prices) == 0:
+        return None, "unpriced_dual"
+    value = float(prices[0])
+    if not np.isfinite(value):
+        return None, "unpriced_dual"
+    return value, "valid"
+
+
 @dataclass
 class Knowledge:
     """What the edge gateway has learned about its feeder before the test period (P0 shadow-mode analogue)."""
@@ -365,9 +380,11 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                               soc_kwh=round(soc_new, 2), v_min_pu=round(ex["flow"]["v_min"], 4),
                               critical_served=bool(un_crit <= 1e-6)),
                 reserve_kwh=round(reserve_now, 1)))
+        shadow_price, shadow_price_status = _price_for_action(plan, source)
         soc = soc_new
         yield dict(g=g, d=d, s=s, live=g >= n_warm * N, loads=loads, pv=pvk, up=up, tamb=tamb, source=source,
                    fallback=fall_reason, overrides=guard_reasons, planned_batt_kw=None if a_opt is None else float(a_opt["batt_kw"]),
+                   shadow_price_rs_per_kwh=shadow_price, shadow_price_status=shadow_price_status,
                    executed_batt_kw=float(bkw), shed=[float(x) for x in shed], curtail=[float(x) for x in cur],
                    flex_out=float(fo), flex_in=float(fi), flex_curtail=float(fcur), soc=float(soc_new), grid_kw=float(grid_kw),
                    served_kw=float(served_kw), pv_used=float(used_pv), unserved_kw=float((un_crit + un_ess + un_comf) / DT_H),

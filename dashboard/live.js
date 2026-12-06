@@ -10,7 +10,7 @@
  */
 (function () {
 'use strict';
-const SCRIPTS = ['core.js', 'v_overview.js', 'v_walk.js', 'v_discom.js', 'v_house.js', 'v_econ.js', 'boot.js'];
+const SCRIPTS = ['core.js', 'v_overview.js', 'v_walk.js', 'v_discom.js', 'v_house.js', 'v_share.js', 'v_econ.js', 'boot.js'];
 const LIVE = window.LIVE = { token: null, user: null, connected: false, ws: {}, polling: null, lastOk: null, apiDown: false, loaded: false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -22,6 +22,25 @@ LIVE.api = async function (path, opts) {
   if (r.status === 401) { logout(); throw new Error('unauthorised'); }
   if (!r.ok) { const e = new Error(path + ' -> HTTP ' + r.status); e.status = r.status; throw e; }
   return r.json();
+};
+const sharePending = {};
+LIVE.fetchShare = async function (id, day, force) {
+  if (!D || !day) return null;
+  D.shareData = D.shareData || {};
+  const cached = D.shareData[id];
+  if (cached && cached.target_day === day && !force && Date.now() - (cached.fetched_at || 0) < 15000) return cached;
+  if (LIVE.cached) return cached && cached.target_day === day ? cached : null;
+  const key = id + ':' + day;
+  if (sharePending[key]) return sharePending[key];
+  sharePending[key] = LIVE.api(`/api/dts/${id}/entitlements?target_day=${encodeURIComponent(day)}`).then(data => {
+    D.shareData[id] = Object.assign(data, { fetched_at: Date.now() });
+    save();
+    return D.shareData[id];
+  }).catch(error => {
+    if (cached && cached.target_day === day) return cached;
+    throw error;
+  }).finally(() => { delete sharePending[key]; });
+  return sharePending[key];
 };
 
 /* ------------------------------------------------------------------ login */
@@ -103,7 +122,7 @@ function flush() {
   SG.renderProt(); paintBar();
   if (st.tab === 'walk' && ids.includes(st.home)) SG.R.walkTick();
   else if (st.tab === 'discom' && ids.includes(st.dt)) SG.R.discomTick();
-  else if (st.tab === 'house' && ids.includes(st.home)) SG.R.house();
+  else if ((st.tab === 'house' || st.tab === 'share') && ids.includes(st.home)) { SG.renderActive(); refreshActiveShare(); }
 }
 async function onEvent(id, ev) {
   if (ev.type === 'hello') {
@@ -144,8 +163,18 @@ function update() {
   if (window.SG && SG.state.tab === 'discom') SG.R.discomTick && SG.R.discomTick();
 }
 async function refreshAll() {
-  try { for (const id of D.dt_ids) D.dts[id] = await fetchBundle(id); LIVE.lastOk = new Date(); LIVE.apiDown = false; save(); if (window.SG) { SG.renderProt(); SG.renderActive(); } } catch (e) { LIVE.apiDown = true; }
+  try { for (const id of D.dt_ids) D.dts[id] = await fetchBundle(id); LIVE.lastOk = new Date(); LIVE.apiDown = false; LIVE.cached = null; save(); if (window.SG) { SG.renderProt(); SG.renderActive(); } } catch (e) { LIVE.apiDown = true; }
   paintBar();
+}
+let shareRefreshAt = 0, shareRefreshBusy = false;
+function refreshActiveShare() {
+  if (!window.SG || !['house', 'share'].includes(SG.state.tab) || shareRefreshBusy || Date.now() - shareRefreshAt < 15000) return;
+  const id = SG.state.home, dt = D.dts[id], day = SG.state.tab === 'share' && SG.state.shareDay ? SG.state.shareDay : dt && dt.day_start && dt.day_start.slice(0, 10);
+  if (!day) return;
+  shareRefreshBusy = true; shareRefreshAt = Date.now();
+  LIVE.fetchShare(id, day, true).then(() => {
+    if (SG.state.home === id && ['house', 'share'].includes(SG.state.tab)) SG.renderActive();
+  }).catch(() => { }).finally(() => { shareRefreshBusy = false; });
 }
 function startPolling() {
   if (LIVE.polling) return;
@@ -153,8 +182,9 @@ function startPolling() {
     try {
       const ids = [...new Set([SG.state.home, SG.state.dt])];
       for (const id of ids) D.dts[id] = await fetchBundle(id);
-      LIVE.lastOk = new Date(); LIVE.apiDown = false; save();
+      LIVE.lastOk = new Date(); LIVE.apiDown = false; LIVE.cached = null; save();
       SG.renderProt(); SG.renderActive();
+      refreshActiveShare();
     } catch (e) { LIVE.apiDown = true; }
     paintBar();
   };

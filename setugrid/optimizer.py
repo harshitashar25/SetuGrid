@@ -72,6 +72,8 @@ class PlanOutput:
     fo: np.ndarray = None; fi: np.ndarray = None
     s: np.ndarray = None; r: np.ndarray = None      # [4,K]
     rs: np.ndarray = None; hs: np.ndarray = None; o80: np.ndarray = None; o90: np.ndarray = None
+    shadow_price_rs_per_kwh: np.ndarray = None
+    shadow_price_status: str = "unavailable"
 
 
 def solve_plan(pi: PlanInput) -> PlanOutput:
@@ -183,8 +185,20 @@ def solve_plan(pi: PlanInput) -> PlanOutput:
     ms = (time.perf_counter() - t0) * 1e3
     if res.status != 0:
         return PlanOutput(False, res.message, ms)
+    shadow_price = None
+    shadow_price_status = "unavailable_dual"
+    try:
+        marginals = np.asarray(res.eqlin.marginals, dtype=float)
+        if marginals.shape == (2 * K,) and np.all(np.isfinite(marginals[:K])):
+            normalized = marginals[:K] / DT_K
+            if np.all(np.isfinite(normalized)):
+                shadow_price = normalized
+                shadow_price_status = "valid"
+    except (AttributeError, TypeError, ValueError):
+        pass
     x = res.x
     gv = lambda n: x[V[n] * K:(V[n] + 1) * K].copy()
     return PlanOutput(True, "optimal", ms, float(res.fun), gv("c"), gv("d"), gv("e"), gv("g"), gv("p"), gv("uc"),
                       gv("uf"), gv("fo"), gv("fi"), np.array([gv(f"s{l}") for l in range(4)]),
-                      np.array([gv(f"r{l}") for l in range(4)]), gv("rs"), gv("hs"), gv("o80"), gv("o90"))
+                      np.array([gv(f"r{l}") for l in range(4)]), gv("rs"), gv("hs"), gv("o80"), gv("o90"),
+                      shadow_price, shadow_price_status)

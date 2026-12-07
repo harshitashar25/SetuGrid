@@ -215,7 +215,7 @@ function paintBar() {
 function loadScripts(i) {
   return new Promise((res, rej) => {
     if (i >= SCRIPTS.length) return res();
-    const s = document.createElement('script'); s.src = SCRIPTS[i] + '?v=' + (window.SG_BUILD || '1');
+    const s = document.createElement('script'); s.src = SCRIPTS[i] + '?v=' + (window.SG_BUILD || '2');
     s.onload = () => loadScripts(i + 1).then(res, rej); s.onerror = () => rej(new Error('cannot load ' + SCRIPTS[i]));
     document.body.appendChild(s);
   });

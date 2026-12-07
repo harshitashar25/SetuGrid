@@ -97,7 +97,7 @@ function tick() {
 }
 R.discomTick = tick;
 R.discom = function () {
-  const id = state.dt, dt = DTX(id);
+  const id = state.dt, dt = DTX(id), F = dt.forecast;
   $('#v-discom').innerHTML = `
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px">
       <div><h1 style="margin:0">DISCOM view · distribution transformer</h1><div class="muted small" id="dc-clock"></div></div>

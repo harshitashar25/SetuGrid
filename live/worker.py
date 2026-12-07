@@ -123,7 +123,7 @@ class DtRunner:
         conn.execute(
             "insert into forecasts(dt_id,issued_ts,target_day,bands,regime_kc_hat,prob_any_gap,curtailment) values (%s,%s,%s,%s,%s,%s,%s) "
             "on conflict (dt_id,target_day) do nothing",
-            (dt["dt_id"], issued_ts, tday, J(dict(load=f["load"], solar=f["solar"], gar_hourly=f["gar_hourly"], n_samples=f["n_samples"])),
+            (dt["dt_id"], issued_ts, tday, J(dict(load=f["load"], solar=f["solar"], gar_hourly=f["gar_hourly"], n_samples=f["n_samples"], forecast_trust=f.get("forecast_trust"))),
              f["regime_kc_hat"], f["prob_any_gap"], J(f["curtailment"])))
         g = f["gar_window_gross_kwh"]
         conn.execute(

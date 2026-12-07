@@ -42,7 +42,7 @@ class Knowledge:
 
 def make_knowledge(sc: Scenario, seed: int, feeder: Feeder = RN1) -> Knowledge:
     hist = datagen.build_scenario_days(sc, seed, 70, feeder)
-    lib = F.residual_library(hist, F.LAG + 3, 70)
+    lib = F.residual_library(hist, F.LAG + 3, 70, feeder=feeder)
     oh = datagen.build_scenario_history(sc, seed + 1)
     return Knowledge(F.RiskModel.fit(oh["events"], oh["regime"], oh["n_days"]), lib)
 
@@ -110,12 +110,14 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
     fc_cache = {} if fc_cache is None else fc_cache
     bank_cache = {} if bank_cache is None else bank_cache
 
+    eng = getattr(kn.lib, "engine", None)
+
     def get_fc(d):
         d = min(d, n_days - 1)
         if d not in fc_cache:
-            f = F.fc_load_components(data, d)
-            f["pv"] = F.fc_solar(data, d)
-            f["khat"] = F.fc_kc_hat(data, d)
+            f = F.fc_load_components(data, d, engine=eng)
+            f["pv"] = F.fc_solar(data, d, engine=eng)
+            f["khat"] = F.fc_kc_hat(data, d, engine=eng)
             fc_cache[d] = f
         return fc_cache[d]
 

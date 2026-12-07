@@ -110,7 +110,7 @@ R.discom = function () {
       <h3>24 h forecast · load, solar and Gap-at-Risk ${tag('SIM')} <span class="sp"></span><label class="small" style="text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="dc-act" ${state.showActual ? 'checked' : ''}> show what actually happened (dotted)</label></h3>
       <div class="legend"><span><i style="background:#16385a"></i>load q50 · band q10–q90</span><span><i style="background:#c58a00"></i>solar q50 · band q10–q90</span><span><i class="fill" style="background:#b3261e"></i>Gap-at-Risk per hour, 80% (dark) and 90% (light)</span></div>
       <div class="chartwrap" id="dc-chart"></div>
-      <div class="small muted" id="dc-hover" style="min-height:18px;margin-top:4px">Hover the chart for hourly values. Forecast issued at 12:00 the day before. Model: seasonal-naive / persistence with empirical-residual bootstrap; tested on synthetic data only.</div>
+      <div class="small muted" id="dc-hover" style="min-height:18px;margin-top:4px">Hover the chart for hourly values. Forecast issued at 12:00 the day before. Model: LightGBM quantile + Tobit suppressed-demand + online CQR + correlated copula bootstrap${F && F.forecast_trust && F.forecast_trust.load && F.forecast_trust.load.rolling_14d_coverage != null ? ` · Forecast trust: load ${f0(F.forecast_trust.load.rolling_14d_coverage * 100)}% (${esc(F.forecast_trust.load.status)})` : ''}; tested on synthetic data only.</div>
     </div>
 
     <div class="card" style="margin-top:14px">

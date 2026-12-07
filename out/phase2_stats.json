@@ -2,56 +2,83 @@
  "forecast_eval": {
   "n_test_days": 245,
   "train_window_days": 120,
+  "model": "LightGBM quantile (q10/q50/q80/q90) + Tobit suppressed-demand + hierarchical reconciliation + online CQR",
   "interval_q10_q90_coverage_nominal_0.80": {
-   "load": 0.797874149659864,
-   "solar": 0.7879183586481473
+   "load": 0.7926445578231294,
+   "solar": 0.7807643487601817
   },
   "q80_coverage_nominal_0.80": {
-   "load": 0.8149659863945578,
-   "solar": 0.7951213939339729
+   "load": 0.8906037414965987,
+   "solar": 0.6981579752101164
   },
-  "evening_load_interval_coverage": 0.8180272108843537,
+  "evening_load_interval_coverage": 0.8511904761904762,
   "pinball_loss_kw": {
    "load": {
-    "q10": 0.5609673593966572,
-    "q50": 1.1574450486727872,
-    "q80": 0.9295791643188142,
-    "q90": 0.647459630386604
+    "q10": 0.8474549230725712,
+    "q50": 1.019056615924877,
+    "q80": 0.8922057525273414,
+    "q90": 0.7132561024812287
    },
    "solar": {
-    "q10": 0.8681945474998455,
-    "q50": 1.9375209706003604,
-    "q80": 1.366279910161074,
-    "q90": 0.8760616342606811
+    "q10": 1.086739505409892,
+    "q50": 2.7242768691146444,
+    "q80": 1.9475006536206307,
+    "q90": 1.0700260326342623
    }
   },
   "mae_kw": {
-   "load_fc": 2.294254458795773,
-   "solar_fc": 3.8227320250730394,
-   "load_persist": 2.2471594789595217,
-   "solar_persist": 4.304394540893289
+   "load_fc": 2.038113231849754,
+   "solar_fc": 5.448553738229289,
+   "load_persist": 2.4955624220434642,
+   "solar_persist": 4.981729727670246
   },
-  "label": "Tested on SYNTHETIC data only. Seasonal-naive/persistence + empirical-residual bootstrap."
+  "forecast_trust": {
+   "load": {
+    "rolling_14d_coverage": 0.8177083333333333,
+    "nominal_coverage": 0.8,
+    "current_alpha": 0.18333333333333357,
+    "conformal_margin": -0.5276042901278495,
+    "trust_score": 0.9291666666666671,
+    "status": "trusted",
+    "n_days": 14
+   },
+   "solar": {
+    "rolling_14d_coverage": 0.7785714285714286,
+    "nominal_coverage": 0.8,
+    "current_alpha": 0.14931770239444897,
+    "conformal_margin": 0.03100394455650673,
+    "trust_score": 0.9142857142857141,
+    "status": "trusted",
+    "n_days": 14
+   }
+  },
+  "hierarchical_reconciliation_max_error_kw": 2.842170943040401e-14,
+  "tobit_suppressed_demand_ablation": {
+   "n_curtailed_test_days": 100,
+   "naive_censored_mae_kw": 51.6499490853671,
+   "tobit_imputed_mae_kw": 2.264494498899961
+  },
+  "label": "Tested on SYNTHETIC data only. LightGBM quantile + Tobit imputation + CQR + correlated copula bootstrap."
  },
  "gar_worked_example": {
   "day_index": 222,
   "regime_forecast": "poor",
   "risk_params_poor": {
-   "trip_rate": 0.5240963855421686,
-   "trip_dur": 56.89655172413793,
-   "curtail_p": 0.06626506024096386,
-   "curtail_dur": 74.31818181818181
+   "trip_rate": 0.5753012048192772,
+   "trip_dur": 56.30890052356021,
+   "curtail_p": 0.04819277108433735,
+   "curtail_dur": 73.125
   },
   "S=80": {
    "gross_kwh": {
     "likely": 0.0,
-    "p80": 39.32955364985374,
-    "p90": 89.83624356158269
+    "p80": 23.219939528925753,
+    "p90": 77.74428408896283
    },
    "net_of_battery_kwh": {
     "likely": 0.0,
-    "p80": 15.104553649853747,
-    "p90": 65.6112435615827
+    "p80": 0.08808692682071691,
+    "p90": 53.51928408896284
    },
    "prob_any_gap": 0.2625,
    "n_samples": 80,
@@ -60,30 +87,30 @@
   "S=400": {
    "gross_kwh": {
     "likely": 0.0,
-    "p80": 43.86177106812532,
-    "p90": 80.67070607576713
+    "p80": 33.43152005940972,
+    "p90": 73.37513276471154
    },
    "net_of_battery_kwh": {
     "likely": 0.0,
-    "p80": 19.63677106812532,
-    "p90": 56.44570607576713
+    "p80": 9.206520059409725,
+    "p90": 49.15013276471154
    },
-   "prob_any_gap": 0.2475,
+   "prob_any_gap": 0.245,
    "n_samples": 400,
    "battery_available_kwh": 24.224999999999998
   },
   "S=4000": {
    "gross_kwh": {
     "likely": 0.0,
-    "p80": 33.13649557907195,
-    "p90": 77.11144229470398
+    "p80": 32.4206229892397,
+    "p90": 74.86246615829802
    },
    "net_of_battery_kwh": {
     "likely": 0.0,
-    "p80": 8.911495579071953,
-    "p90": 52.88644229470398
+    "p80": 8.195622989239704,
+    "p90": 50.63746615829803
    },
-   "prob_any_gap": 0.23425,
+   "prob_any_gap": 0.23475,
    "n_samples": 4000,
    "battery_available_kwh": 24.224999999999998
   }

@@ -1,6 +1,7 @@
-# Science (unchanged from the batch prototype)
+# Science
 numpy
 scipy
+lightgbm
 matplotlib   # only used by the batch phase scripts (phase1-3), not by the live services
 # Live services
 fastapi>=0.110

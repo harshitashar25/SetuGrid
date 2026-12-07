@@ -46,6 +46,7 @@ def _forecast(conn, dt_id, day_start, readings):
     issued, bands, kc, pany, curt = f
     g = conn.execute("select likely_kwh,p80_kwh,p90_kwh,net_of_battery,n_samples from gap_at_risk where dt_id=%s and ts=%s and kind='day_ahead'", (dt_id, issued)).fetchone()
     out = dict(n_samples=bands.get("n_samples"), load=bands["load"], solar=bands["solar"], gar_hourly=bands["gar_hourly"],
+               forecast_trust=bands.get("forecast_trust"),
                prob_any_gap=pany, curtailment=curt, regime_kc_hat=kc, issued_ts=issued.isoformat(),
                load_actual=[r["load_kw"] for r in readings], solar_actual=[r["solar_kw"] for r in readings])
     if g:

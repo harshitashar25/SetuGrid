@@ -17,6 +17,7 @@ const TAGS = {
   ASM: ['asm', 'Assumption: an input we chose, not a result'],
   TGT: ['tgt', 'Target: a goal, not measured'],
   SYN: ['syn', 'Synthetic input data'],
+  REAL: ['real', 'Measured data: Prayas ESMI supply voltage, or NASA POWER weather'],
   SPEC: ['spec', 'Specified in the design, not built or tested here']
 };
 const tag = k => `<span class="tag ${TAGS[k][0]}" title="${esc(TAGS[k][1])}">${k}</span>`;

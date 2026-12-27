@@ -56,6 +56,7 @@ h1{font-size:21px;margin:2px 0 4px}h2{font-size:15px;margin:0 0 6px}
 .tag.sim{color:var(--blue);background:var(--blue-l);border-color:#b7d1ee}
 .tag.asm{color:#8a5a00;background:var(--amber-l);border-color:#e6cd8e}
 .tag.tgt{color:#4a5560;background:#eceff2;border-color:#c9d1d9}
+.tag.real{color:var(--green);background:var(--green-l);border-color:#a9d8b8}
 .tag.syn{color:var(--violet);background:var(--violet-l);border-color:#d6c0ec}
 .tag.spec{color:#4a5560;background:#fff;border-color:#c9d1d9;border-style:dashed}
 

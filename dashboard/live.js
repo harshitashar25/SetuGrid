@@ -10,7 +10,7 @@
  */
 (function () {
 'use strict';
-const SCRIPTS = ['core.js', 'v_overview.js', 'v_walk.js', 'v_discom.js', 'v_house.js', 'v_share.js', 'v_econ.js', 'boot.js'];
+const SCRIPTS = ['core.js', 'v_overview.js', 'v_real.js', 'v_walk.js', 'v_discom.js', 'v_house.js', 'v_share.js', 'v_econ.js', 'boot.js'];
 const LIVE = window.LIVE = { token: null, user: null, connected: false, ws: {}, polling: null, lastOk: null, apiDown: false, loaded: false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -50,7 +50,7 @@ function showLogin(msg) {
   if (!el) { el = document.createElement('div'); el.id = 'login'; document.body.appendChild(el); }
   el.innerHTML = `<form class="card" id="login-form" autocomplete="on">
       <h2 style="margin:0 0 4px">SetuGrid operator console</h2>
-      <p class="small muted" style="margin:0 0 10px">Everything shown is <b>simulated</b>. The DT-meter feed is a simulator standing in for pilot-phase hardware; no real DISCOM or hardware connection exists.</p>
+      <p class="small muted" style="margin:0 0 10px">The live feed is <b>simulated</b>; the Real Outages tab replays measured outages through a modelled neighbourhood. The DT-meter feed is a simulator standing in for pilot-phase hardware; no real DISCOM or hardware connection exists.</p>
       ${msg ? `<p class="small" style="color:#b3261e;margin:0 0 8px">${esc(msg)}</p>` : ''}
       <button type="button" class="btn pri" id="login-viewer" style="width:100%;margin-bottom:12px">Open the public demo (read-only viewer)</button>
       <div class="small muted" style="margin:0 0 4px">or sign in with a demo operator account</div>

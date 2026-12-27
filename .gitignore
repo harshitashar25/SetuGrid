@@ -4,3 +4,6 @@ __pycache__/
 .DS_Store
 *.egg-info/
 .pytest_cache/
+
+# Local working notes, never committed
+docs/

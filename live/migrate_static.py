@@ -65,7 +65,10 @@ def migrate(conn, log=print):
         conn.execute("insert into static_results(key,value) values (%s,%s) on conflict (key) do update set value=excluded.value", (k, J(D[k])))
     conn.execute("insert into static_results(key,value) values ('results_json_sections',%s) on conflict (key) do update set value=excluded.value",
                  (J(list(res.keys())),))
-    n["static_results"] = len(STATIC_KEYS) + 1
+    for k in ("replay", "ac_validation"):                  # real-outage replay (setugrid.replay) and AC power-flow check
+        with open(os.path.join(ROOT, "out", f"{k}.json")) as fh:
+            conn.execute("insert into static_results(key,value) values (%s,%s) on conflict (key) do update set value=excluded.value", (k, J(json.load(fh))))
+    n["static_results"] = len(STATIC_KEYS) + 3
 
     # ---- battery sweep + economics per size (what the Economics tab reads)
     for b, v in D["sizes"].items():

@@ -117,7 +117,7 @@ def day_bundle(conn, dt_id):
                 last_dm = dm
         sizes[str(size)] = dict(trace=tr, summary=_summary(tr, last_dm, wsum, feeder, share), ledger=_compact_ledger(conn, dt_id, size, day_start, live))
     entry = dict(id=dt_id, blurb=dt["blurb"], feeder=feeder, scenario=dt["scenario"], scenario_name=_scn_name(dt["scenario"]), installed_battery_kwh=dt["battery_kwh"],
-                 sizes=sizes, without=wo, forecast=_forecast(conn, dt_id, day_start, full), clock=clock, day_start=day_start.isoformat(), data_source=src,
+                 sizes=sizes, without=wo, forecast=_forecast(conn, dt_id, day_start, full), clock=clock, day_start=day_start.astimezone(settings.IST).isoformat(), data_source=src,
                  crit_evening_kw=None)
     cr = conn.execute("select components->'crit' from readings where dt_id=%s and source=%s and ts>=%s and ts<%s and slot>=%s and slot<%s",
                       (dt_id, src, day_start, end, W0, W1)).fetchall()

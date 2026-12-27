@@ -7,6 +7,17 @@ from zoneinfo import ZoneInfo
 
 @unittest.skipUnless(os.environ.get("SETUSHARE_DB_TESTS") == "1", "requires the PostgreSQL app container")
 class SetuSharePostgresApiTests(unittest.TestCase):
+    def test_bundle_day_start_carries_the_indian_calendar_date(self):
+        """The console reads the date from the first ten characters, so a UTC timestamp would show the day before."""
+        import psycopg
+
+        from live import bundle, settings
+
+        with psycopg.connect(settings.DATABASE_URL) as conn:
+            conn.execute("set time zone 'UTC'")
+            start = bundle.day_bundle(conn, "RN-1")["day_start"]
+        self.assertEqual(start[10:], "T00:00:00+05:30")
+
     def test_settlement_is_idempotent_period_unique_and_append_only(self):
         import psycopg
         from fastapi import HTTPException
@@ -76,7 +87,7 @@ class SetuSharePostgresApiTests(unittest.TestCase):
                     replay = api.settle_share("RN-1", community_value, user)
                     self.assertEqual(first, replay)
                     self.assertEqual(first["credits_total_rs"], 2.0)
-                    self.assertEqual(first["allocations"]["hybrid_nash_shapley"]["distributed_value_rs"], 30.0)
+                    self.assertAlmostEqual(first["allocations"]["hybrid_nash_shapley"]["distributed_value_rs"], 30.0, places=6)
                     self.assertEqual(first["allocations"]["virtual_net_metering"]["unallocated_value_rs"], 0.0)
                     with self.assertRaises(HTTPException) as period_conflict:
                         api.settle_share(

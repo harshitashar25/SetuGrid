@@ -4,6 +4,8 @@
 *.pyc
 out/*
 !out/evaluation.json
+!out/replay.json
+!out/ac_validation.json
 !out/mv_ledger_demo_30kwh.jsonl
 README.md
 SUMMARY.md

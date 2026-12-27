@@ -1,0 +1,10 @@
+{
+ "n_cases": 60,
+ "max_abs_vmin_error_pu": 0.0010562809175259646,
+ "max_abs_vmax_error_pu": 0.0010124691048072343,
+ "mean_loss_kw_ac": 0.6888268606002129,
+ "mean_abs_loss_error_kw": 0.021253750723652855,
+ "mean_loss_bias_pct": -3.085047380166712,
+ "lowest_v_tested_pu": 0.9646895327284896,
+ "label": "LinDistFlow vs pandapower Newton-Raphson AC power flow, same synthetic RN-1 network, random operating points."
+}

@@ -11,7 +11,7 @@ from scipy.stats import norm
 
 try:
     import lightgbm as lgb
-except ImportError:  # pragma: no cover - fallback only if lightgbm is absent
+except (ImportError, OSError):  # OSError: installed but its OpenMP library is missing (clean macOS)
     lgb = None
 
 from .config import (

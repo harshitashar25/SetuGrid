@@ -9,7 +9,7 @@ R.house = function () {
   if (!share || share.target_day !== day) {
     $('#v-house').innerHTML = `<h1>Household view · simulated SetuShare record</h1><div class="card"><p class="muted">Loading persisted synthetic entitlements and credit balance…</p></div>`;
     if (day) LIVE.fetchShare(SG.state.home, day, false).then(() => { if (state.tab === 'house') R.house(); }).catch(error => {
-      $('#v-house').innerHTML = `<h1>Household view · simulated SetuShare record</h1><div class="card"><p class="muted">${esc(error.message)}</p></div>`;
+      $('#v-house').innerHTML = `<h1>Household view · simulated SetuShare record</h1><div class="card"><p class="muted">${error.status === 404 ? "Sharing records for this simulated day are not ready yet. They are created with each day-ahead forecast; on a fresh start, wait a few minutes for the next simulated day." : esc(error.message)}</p></div>`;
     });
     return;
   }

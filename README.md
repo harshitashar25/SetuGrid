@@ -2,9 +2,23 @@
 
 Yuva Yodha Energy Tech Hackathon 2026, Challenge 03 (grid reliability and renewable intermittency).
 A synthetic-data simulation of a 160 kVA rural distribution transformer ("RN-1") with a shared battery, flexible
-loads and a protected critical lane, plus a six-tab operator console including the synthetic SetuShare view. It now also runs as a **continuously running, persisted, real-time application** (below).
+loads and a protected critical lane, plus a seven-tab operator console including the synthetic SetuShare view. It now also runs as a **continuously running, persisted, real-time application** (below).
 
-**All data is synthetic. Every result is simulated. Nothing here is validated on a real feeder.**
+**Two kinds of evidence, never mixed.** The live feed and scenarios S1-S4 are synthetic. The *Real Outages* tab replays **measured** Indian
+supply interruptions (Prayas ESMI) and real weather (NASA POWER) against a **modelled** neighbourhood. No hardware has been tested on a real feeder.
+
+## Real-outage replay
+
+```bash
+python -m setugrid.replay --blocks 1 --out /tmp/quick.json   # quick check, about 1 minute
+python -m setugrid.replay                                    # full run, 378 site-days, several minutes -> out/replay.json
+python -m setugrid.validate_ac                               # power flow against a full AC solver (pip install pandapower)
+python -m setugrid.fetch_real                                # optional: re-download the data, about 1 minute
+```
+
+Data in `data/real/`: supply voltage from Prayas (Energy Group), Electricity Supply Monitoring Initiative, https://watchyourpower.org
+(full archive https://doi.org/10.7910/DVN/CLLZZM), free for non-commercial, academic and research use with acknowledgement; Prayas asks to be told at
+esmi@prayaspune.org. Weather from the NASA Langley Research Center POWER project.
 
 ## Live application (always-on stack)
 

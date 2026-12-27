@@ -138,7 +138,7 @@ R.share = function () {
     render(data, id, day, seq);
   }).catch(error => {
     if (seq !== renderId) return;
-    $('#v-share').innerHTML = `<h1>SetuShare · sharing ledger</h1><div class="card"><p class="muted">${esc(error.message)}</p><p class="small">No persisted entitlement record is available for this day. Choose a day with a generated forecast. ${tag('SIM')}</p><label class="small">Target day <input type="date" class="inp" id="share-day" value="${esc(day)}"></label></div>`;
+    $('#v-share').innerHTML = `<h1>SetuShare · sharing ledger</h1><div class="card"><p class="muted">${error.status === 404 ? "Sharing records for this simulated day are not ready yet. They are created with each day-ahead forecast; on a fresh start, wait a few minutes for the next simulated day." : esc(error.message)}</p><p class="small">You can also choose another day. ${tag('SIM')}</p><label class="small">Target day <input type="date" class="inp" id="share-day" value="${esc(day)}"></label></div>`;
     $('#share-day').onchange = event => { state.shareDay = event.target.value; R.share(); };
   });
 };

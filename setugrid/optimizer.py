@@ -59,6 +59,7 @@ class PlanInput:
     lane_hist: np.ndarray = None
     flex_backlog: float = 0.0
     flex_alpha: float = 0.6
+    island_pv_kw: float = 0.0          # most rooftop PV that may run in island periods (0 = PV trips off)
 
 
 @dataclass
@@ -160,7 +161,7 @@ def solve_plan(pi: PlanInput) -> PlanOutput:
     def setb(name, lo, hi):
         lb[ci(name)] = lo; ub[ci(name)] = hi
     setb("c", 0, pmax); setb("d", 0, pmax); setb("e", bt.e_min, bt.e_max)
-    setb("g", 0, np.maximum(pi.avail * fd.dt_rating_kw, 0)); setb("p", 0, pi.pv * pi.avail)
+    setb("g", 0, np.maximum(pi.avail * fd.dt_rating_kw, 0)); setb("p", 0, pi.pv * pi.avail + np.minimum(pi.pv, pi.island_pv_kw) * (1 - pi.avail))
     setb("uc", 0, pi.crit); setb("uf", 0, pi.flex)
     a = pi.flex_alpha
     setb("fo", 0, a * pi.flex); setb("fi", 0, a * pi.flex_in_mask * max(pi.flex.max(), 1e-3))

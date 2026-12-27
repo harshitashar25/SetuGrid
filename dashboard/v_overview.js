@@ -55,7 +55,7 @@ R.overview = function () {
   const lim = D.limitations;
   const ul = a => `<ul style="margin:6px 0 0;padding-left:18px">${a.map(x => `<li style="margin-bottom:5px">${esc(x)}</li>`).join('')}</ul>`;
   el.innerHTML = `
-    <h1>Keeping the clinic, the pump and the streetlights on through the evening gap</h1>
+    <h1>Keeping the clinic, the pump and the streetlights on when the grid goes off</h1>
     <p class="lead">SetuGrid forecasts the neighbourhood’s evening electricity gap, turns that uncertainty into one number, <b>Gap-at-Risk</b>, and coordinates a shared battery, flexible loads and critical-load protection to keep essential services running. <span class="faint small">Challenge 03: Grid Reliability · Renewable Intermittency</span></p>
 
     <div class="sec">How it works · the 15-minute control loop</div>

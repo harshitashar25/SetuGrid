@@ -16,6 +16,8 @@ COMPS = ("crit", "ess", "comf", "flex")
 PRICE_TOD = np.array([1.0] * 24)
 PRICE_TOD[6:10] = 1.5; PRICE_TOD[10:15] = 0.3; PRICE_TOD[15:17] = 1.5; PRICE_TOD[17:23] = 3.0
 PRICE_TOD[15] = 0.9
+CAP_LOSS_KW_PER_KVAR = 0.0005  # dielectric + discharge-resistor loss of an LT capacitor (ASM)
+RISK_LOOK = 24                # slots (6 h) of look-ahead when risk_window='all'
 
 
 def _price_for_action(plan, source):
@@ -87,6 +89,13 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
     final result dict is the generator's return value. The loop body is the batch prototype's, unchanged.
 
     cfg: kind in {'SG','B2H','RULES'}, battery_kwh, conf (GaR level), hold_h, static_reserve.
+    Options added for the real-outage replay (all default off, which reproduces earlier results exactly):
+      island_pv   : solar-assisted islanding. The battery inverter forms the local grid behind the open transfer switch and
+                    rooftop PV reconnects, capped at the inverter rating, after a 5-minute reconnection delay.
+      island_pv_max_kw : tighter cap on that PV (e.g. a vendor's battery-per-kWp guideline).
+      risk_window : 'evening' (17:30-23:30 only) or 'all' (gap over the next 6 h, at every hour of the day).
+      cap_kvar    : fixed LT capacitor at the DT (loss reduction). Not the battery inverter: at roughly 1 % converter loss,
+                    supplying 20-30 kvar all day would cost more energy than it saves on a feeder this size.
     Live-service hooks (all optional; None reproduces the batch behaviour exactly):
       observe(g) -> None | dict(loads=..., pv=..., up=..., tamb=...)   the measured state for global step g (Sense)
       fc_cache / bank_cache : dicts shared between engines that use the same data/knowledge/seed (pure caches)
@@ -98,6 +107,10 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
     hold_h = cfg.get("hold_h", 0.75)
     static_res = cfg.get("static_reserve", 0.70)
     alpha = cfg.get("flex_alpha", 0.6)
+    island_pv = bool(cfg.get("island_pv", False))
+    island_pv_max = float(cfg.get("island_pv_max_kw", np.inf))
+    risk_all = cfg.get("risk_window", "evening") == "all"
+    cap_kvar = float(cfg.get("cap_kvar", 0.0))
     n_days = n_warm + n_eval
     share = np.array(feeder.lane_share)
     eta = bat.eta_one_way
@@ -128,6 +141,13 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             load_s, pv_s = F.bootstrap_paths(data, d, kn.lib, 120, rng)
             known = [(e["start"] - d * N, e["dur"]) for e in ann if e["day"] == d]
             down = kn.risk.sample_masks(rng, 120, "all", known_events=known)
+            if risk_all:                                   # gap over the next RISK_LOOK slots, any hour, net of island PV
+                net = load_s - (np.minimum(pv_s, min(bat.p_max, island_pv_max)) if island_pv else 0.0)
+                gap = down * np.maximum(net, 0.0) * DT_H
+                cs = np.cumsum(np.c_[np.zeros(120), gap, gap[:, :RISK_LOOK + 1]], axis=1)
+                rem = cs[:, RISK_LOOK:RISK_LOOK + N + 1] - cs[:, :N + 1]
+                bank_cache[d] = dict(G={q: np.quantile(rem, q, axis=0) for q in (0.5, 0.8, 0.9)}, known=known)
+                return bank_cache[d]
             contrib = np.zeros((120, N + 1))
             contrib[:, W0:W1] = down[:, W0:W1] * load_s[:, W0:W1] * DT_H
             rem = np.cumsum(contrib[:, ::-1], axis=1)[:, ::-1]           # remaining gap from slot t
@@ -148,7 +168,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
     metrics = [dict(unserved_kwh=0.0, tier_crit_kwh=0.0, tier_ess_kwh=0.0, tier_comf_kwh=0.0, crit_outage_min=0.0,
                     hrs_above_80=0.0, hrs_above_90=0.0, peak_kw=0.0, served_kwh=0.0, load_kwh=0.0,
                     batt_throughput_kwh=0.0, n_opt=0, n_rules=0, n_safe=0, n_override=0, n_viol=0, solve_ms=0.0,
-                    vmin=9.0, flex_out_kwh=0.0, energy_err=0.0, reasons={}) for _ in range(n_eval)]
+                    vmin=9.0, flex_out_kwh=0.0, energy_err=0.0, loss_kwh=0.0, pv_island_kwh=0.0, reasons={}) for _ in range(n_eval)]
     tr = {k: [] for k in ("g", "load", "served", "unserved", "soc", "batt", "grid", "pv", "up", "crit_un", "shed",
                           "source", "vmin", "dt_load", "plan_batt", "reserve")} if trace else None
     daily_gar = {}
@@ -214,7 +234,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
         for dd in (d, d + 1):
             if dd >= n_days:
                 continue
-            w0, w1 = dd * N + W0, dd * N + W1
+            w0, w1 = (dd * N, (dd + 1) * N) if risk_all else (dd * N + W0, dd * N + W1)
             idx = np.where((ends >= w0) & (ends < w1 + 1))[0]
             if len(idx) == 0:
                 continue
@@ -223,7 +243,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                     need = static_res * bat.usable
                 else:
                     G = get_bank(dd)["G"][conf]
-                    t_in = max(int(ends[k] - dd * N), W0)
+                    t_in = int(ends[k] - dd * N) if risk_all else max(int(ends[k] - dd * N), W0)
                     need = min(bat.usable, G[min(t_in, N)] / eta)
                 floor_soft[k] = max(floor_soft[k], bat.e_min + need)
         if g % N == 48 or g == start_g:
@@ -242,7 +262,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                              flex_in_mask=np.array([1.0 if (11 <= ((s + a) % N) / 4 < 14 or ((s + a) % N) / 4 < 5.5) else 0.0
                                                     for a, _ in O.PERIOD_SLOTS]),
                              soc0=soc, battery=bat, feeder=feeder, p_max=p_max, lane_hist=lane_hist.copy(),
-                             flex_backlog=flex_backlog, flex_alpha=alpha)
+                             flex_backlog=flex_backlog, flex_alpha=alpha, island_pv_kw=min(p_max, island_pv_max) if island_pv else 0.0)
             plan = O.solve_plan(pi)
             t_solve = plan.solve_ms
             if plan.ok and p_fail and inj.random() < p_fail:       # fault injection: solver failure
@@ -262,6 +282,8 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
         static_floor = bat.e_min + static_res * bat.usable
         net_kw = sum(loads.values()) - pvk
         out_rem_h = max(3, 6 - out_el) * DT_H if not up else 1.5
+        # island PV: never above the grid-forming inverter's rating; first slot loses 5 of 15 min to the reconnection delay
+        pv_isl = min(pvk, p_max, island_pv_max) * (2 / 3 if out_el == 1 else 1.0) if (island_pv and not up) else 0.0
 
         def realize(a):
             """Apply guard + island physics to an action; return executed values and check result."""
@@ -271,15 +293,17 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             if up:
                 bkw = a["batt_kw"]
                 ex.update(bkw=bkw, crit_served=loads["crit"], island=None)
-                flow, viol = C.check_action(feeder, loads, pvk, a, True, bkw, shed, cur, ex["fcur"])
+                flow, viol = C.check_action(feeder, loads, pvk, a, True, bkw, shed, cur, ex["fcur"], q_inj_kvar=cap_kvar)
             else:
                 a_i = dict(a); a_i["flex_in"] = 0.0                       # no catch-up load while islanded
                 loads_i = dict(loads); loads_i["flex"] = max(loads["flex"] - a_i["flex_out"], 0.0)
-                isl = C.island_dispatch(feeder, bat, soc, p_max, loads["crit"], loads_i, shed, cur, fcur, lane_hist)
+                isl = C.island_dispatch(feeder, bat, soc, p_max, loads["crit"], loads_i, shed, cur, fcur, lane_hist,
+                                        pv_kw=pv_isl)
                 ex.update(a=a_i, shed=isl["shed"], cur=isl["curtail"], fcur=min(isl["flex_curtail"], loads_i["flex"]),
                           bkw=isl["served_kw"], crit_served=isl["crit_served"], island=isl)
                 ex["reasons"] += isl["reasons"]
-                flow, viol = C.check_action(feeder, loads, pvk, a_i, False, isl["served_kw"], ex["shed"], ex["cur"], ex["fcur"])
+                flow, viol = C.check_action(feeder, loads, pvk, a_i, False, isl["served_kw"] - pv_isl, ex["shed"], ex["cur"], ex["fcur"],
+                                               pv_island_kw=pv_isl)
             ex["flow"], ex["viol"] = flow, viol
             return ex
 
@@ -292,7 +316,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             fall_reason = "optimiser:" + ("service_down" if kind == "RULES" else "no_solution")
         if ex is None:
             a_r = C.rule_based_action(feeder, bat, soc, hour, up, net_kw, loads["crit"], p_max, static_floor,
-                                      lane_hist, loads, out_rem_h)
+                                      lane_hist, loads, out_rem_h, pv_island_kw=pv_isl)
             ex = realize(a_r); source = "rules"
             if p_rules_fail and inj.random() < p_rules_fail:        # fault injection: rules also fail
                 ex["viol"] = list(ex["viol"]) + ["injected"]
@@ -315,9 +339,11 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             grid_kw = served_kw - pvk - bkw
             used_pv = pvk
         else:
-            soc_new = soc - served_kw * DT_H / eta
-            grid_kw = 0.0; used_pv = 0.0
-            bkw = served_kw
+            bkw = served_kw - pv_isl                                  # battery covers what island PV does not ...
+            if bkw < 0:                                               # ... and stores the surplus; the rest is curtailed
+                bkw = -min(-bkw, p_max, max(bat.e_max - soc, 0) / (eta * DT_H))
+            soc_new = soc - bkw * DT_H / eta if bkw > 0 else soc - bkw * eta * DT_H
+            grid_kw = 0.0; used_pv = served_kw - bkw
         soc_new = min(max(soc_new, bat.e_min - 1e-6), bat.e_max + 1e-6)
         flex_backlog += (fo - fi) * DT_H
         lane_hist += ((loads["ess"] + loads["comf"]) * shed + loads["comf"] * cur) * DT_H
@@ -329,7 +355,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
         if up:
             lhs = served_kw + max(-bkw, 0); rhs = grid_kw + used_pv + max(bkw, 0)
         else:
-            lhs = served_kw; rhs = bkw
+            lhs = served_kw + max(-bkw, 0); rhs = used_pv + max(bkw, 0)
         err = abs(lhs - rhs)
 
         if g >= n_warm * N:
@@ -353,6 +379,8 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             m["solve_ms"] += t_solve
             m["vmin"] = min(m["vmin"], ex["flow"]["v_min"])
             m["flex_out_kwh"] += fo * DT_H
+            m["loss_kwh"] += (ex["flow"]["loss_kw"] + (CAP_LOSS_KW_PER_KVAR * cap_kvar if up else 0.0)) * DT_H
+            m["pv_island_kwh"] += 0.0 if up else used_pv * DT_H
             m["energy_err"] = max(m["energy_err"], err)
         if trace and g >= n_warm * N:
             for k_, v_ in (("g", g - n_warm * N), ("load", sum(loads.values())), ("served", served_kw),

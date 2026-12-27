@@ -10,7 +10,7 @@
  */
 (function () {
 'use strict';
-const SCRIPTS = ['core.js', 'v_overview.js', 'v_real.js', 'v_walk.js', 'v_discom.js', 'v_house.js', 'v_share.js', 'v_econ.js', 'boot.js'];
+const SCRIPTS = ['../assets/lib.js', 'core.js', 'v_ops.js', 'v_walk.js', 'v_discom.js', 'v_house.js', 'v_share.js', 'boot.js'];
 const LIVE = window.LIVE = { token: null, user: null, connected: false, ws: {}, polling: null, lastOk: null, apiDown: false, loaded: false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -44,32 +44,35 @@ LIVE.fetchShare = async function (id, day, force) {
 };
 
 /* ------------------------------------------------------------------ login */
-function showLogin(msg) {
+function showLogin(msg, user) {
   document.body.classList.add('locked');
   let el = $('#login');
   if (!el) { el = document.createElement('div'); el.id = 'login'; document.body.appendChild(el); }
   el.innerHTML = `<form class="card" id="login-form" autocomplete="on">
-      <h2 style="margin:0 0 4px">SetuGrid operator console</h2>
-      <p class="small muted" style="margin:0 0 10px">The live feed is <b>simulated</b>; the Real Outages tab replays measured outages through a modelled neighbourhood. The DT-meter feed is a simulator standing in for pilot-phase hardware; no real DISCOM or hardware connection exists.</p>
-      ${msg ? `<p class="small" style="color:#b3261e;margin:0 0 8px">${esc(msg)}</p>` : ''}
-      <button type="button" class="btn pri" id="login-viewer" style="width:100%;margin-bottom:12px">Open the public demo (read-only viewer)</button>
-      <div class="small muted" style="margin:0 0 4px">or sign in with a demo operator account</div>
-      <label class="small">Username<br><input name="username" id="login-u" class="inp" autocomplete="username" placeholder="discom / community / viewer"></label>
-      <label class="small" style="display:block;margin-top:6px">Password<br><input name="password" id="login-p" type="password" class="inp" autocomplete="current-password"></label>
-      <button class="btn" style="width:100%;margin-top:10px" type="submit">Sign in</button>
-      <p class="xs faint" style="margin:10px 0 0">Roles: <b>DISCOM operator</b> sees every DT and can change the demo clock speed · <b>Community operator</b> sees only its own DT · <b>Public viewer</b> is read-only. Demo accounts only; see the README for the credentials.</p>
+      <a class="brand" href="../"><img src="../assets/icon.svg" width="40" height="40" alt=""><span><b>SetuGrid</b><small>Console</small></span></a>
+      ${msg ? `<p class="login-msg" role="alert">${esc(msg)}</p>` : ''}
+      <button type="button" class="btn pri wide" id="login-viewer">Open the public demo</button>
+      <p class="small muted">Read-only, no account needed. The neighbourhoods are simulated.</p>
+      <h2>Operator sign-in</h2>
+      <label>Username<input name="username" id="login-u" class="inp" autocomplete="username" required></label>
+      <label>Password<input name="password" id="login-p" type="password" class="inp" autocomplete="current-password" required></label>
+      <button class="btn wide" type="submit">Sign in</button>
+      <p class="small muted">A DISCOM operator sees every neighbourhood. A community operator sees only their own.</p>
+      <p class="small"><a href="../">Back to the website</a></p>
     </form>`;
+  if (user) { $('#login-u').value = user; $('#login-p').focus(); }
   $('#login-viewer').onclick = () => doLogin('viewer', 'viewer-demo');
   $('#login-form').onsubmit = e => { e.preventDefault(); doLogin($('#login-u').value.trim(), $('#login-p').value); };
 }
 async function doLogin(u, p) {
   try {
     const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
-    if (!r.ok) { showLogin('Wrong username or password.'); return; }
+    if (r.status === 401) { showLogin(u === 'viewer' ? 'The public demo is turned off on this server.' : 'Wrong username or password.', u === 'viewer' ? '' : u); return; }
+    if (!r.ok) { showLogin('The live service is not running on this server right now. Please try again later.'); return; }
     const j = await r.json();
     sessionStorage.setItem('sg_token', j.token); sessionStorage.setItem('sg_user', JSON.stringify(j.user));
-    location.reload();
-  } catch (e) { showLogin('Cannot reach the API (' + e.message + ').'); }
+    history.replaceState(null, '', location.pathname + location.hash); location.reload();   // replace() alone would not reload when only the #view differs
+  } catch (e) { showLogin('The live service cannot be reached right now. Please try again later.'); }
 }
 function logout() {
   sessionStorage.removeItem('sg_token'); sessionStorage.removeItem('sg_user');
@@ -113,6 +116,7 @@ function applyStep(id, ev) {
   return true;
 }
 let pending = new Set(), raf = 0;
+const gapFetch = {};
 // timer, not requestAnimationFrame: rAF is suspended in background tabs, and a live console must keep its state current
 function schedule(id) { pending.add(id); if (!raf) raf = setTimeout(flush, 60); }
 function flush() {
@@ -120,7 +124,8 @@ function flush() {
   if (!window.SG) return;
   const st = SG.state;
   SG.renderProt(); paintBar();
-  if (st.tab === 'walk' && ids.includes(st.home)) SG.R.walkTick();
+  if (st.tab === 'ops') SG.R.opsTick();
+  else if (st.tab === 'walk' && ids.includes(st.home)) SG.R.walkTick();
   else if (st.tab === 'discom' && ids.includes(st.dt)) SG.R.discomTick();
   else if ((st.tab === 'house' || st.tab === 'share') && ids.includes(st.home)) { SG.renderActive(); refreshActiveShare(); }
 }
@@ -134,6 +139,9 @@ async function onEvent(id, ev) {
   if (ev.type === 'step') {
     if (!applyStep(id, ev)) { D.dts[id] = await fetchBundle(id); if (window.SG) SG.renderActive(); paintBar(); return; }
     schedule(id);
+    // Steps published between loading the page and connecting are missing: fetch the day again, at most every 5 s.
+    const t = D.dts[id].sizes[Object.keys(D.dts[id].sizes)[0]].trace.soc, now = Date.now();
+    if (t.slice(0, ev.slot).some(v => v == null) && now - (gapFetch[id] || 0) > 5000) { gapFetch[id] = now; D.dts[id] = await fetchBundle(id); schedule(id); }
   }
 }
 
@@ -195,16 +203,16 @@ function save() { try { localStorage.setItem('sg_cache_v1', JSON.stringify({ at:
 
 /* ------------------------------------------------------------------ header status bar */
 function paintBar() {
-  const el = $('#livebar'); if (!el || !D) return;
+  const el = $('#livebar'); if (!el || !D || el.contains(document.activeElement) && document.activeElement.id === 'spd') return;
   const clocks = D.dt_ids.map(i => `<span class="dtclk"><b>${esc(i)}</b> ${esc((D.dts[i].tickClock) || (D.dts[i].clock && D.dts[i].clock.clock) || '--:--')}</span>`).join('');
   let state, cls;
-  if (LIVE.connected) { state = '● LIVE · WebSocket'; cls = 'on'; }
-  else if (LIVE.cached) { state = '○ OFFLINE · cached copy from ' + new Date(LIVE.cached).toLocaleTimeString(); cls = 'off'; }
-  else if (LIVE.apiDown) { state = '○ API unreachable · last known state' + (LIVE.lastOk ? ' (' + LIVE.lastOk.toLocaleTimeString() + ')' : ''); cls = 'off'; }
-  else { state = '◐ REST fallback · polling every 5 s (read-only)'; cls = 'mid'; }
+  if (LIVE.connected) { state = 'Live'; cls = 'on'; }
+  else if (LIVE.cached) { state = 'Offline, showing the copy from ' + new Date(LIVE.cached).toLocaleTimeString(); cls = 'off'; }
+  else if (LIVE.apiDown) { state = 'Service unreachable, last known state' + (LIVE.lastOk ? ' (' + LIVE.lastOk.toLocaleTimeString() + ')' : ''); cls = 'off'; }
+  else { state = 'Reconnecting, refreshing every 5 seconds'; cls = 'mid'; }
   const u = LIVE.user || {};
   const speed = u.role === 'discom_operator' ? `<label class="small">clock <select id="spd" class="btn" style="padding:2px 4px"><option value="0">paused</option><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>` : '';
-  el.innerHTML = `<span class="live-pill ${cls}">${state}</span><span class="small">simulated clocks ${clocks}</span>${speed}
+  el.innerHTML = `<span class="live-pill ${cls}">${state}</span><span class="small">${clocks}</span>${speed}
     <span class="small" style="margin-left:auto" title="${esc(u.role || '')}">${esc(u.name || '')} · <a href="#" id="logout">sign out</a></span>`;
   const lo = $('#logout'); if (lo) lo.onclick = e => { e.preventDefault(); logout(); };
   const sp = $('#spd');
@@ -215,14 +223,17 @@ function paintBar() {
 function loadScripts(i) {
   return new Promise((res, rej) => {
     if (i >= SCRIPTS.length) return res();
-    const s = document.createElement('script'); s.src = SCRIPTS[i] + '?v=' + (window.SG_BUILD || '2');
+    const s = document.createElement('script'); s.src = SCRIPTS[i] + '?v=' + (window.SG_BUILD || '3');
     s.onload = () => loadScripts(i + 1).then(res, rej); s.onerror = () => rej(new Error('cannot load ' + SCRIPTS[i]));
     document.body.appendChild(s);
   });
 }
 async function start() {
   LIVE.token = sessionStorage.getItem('sg_token');
-  if (!LIVE.token) { showLogin(); return; }
+  if (!LIVE.token) {
+    if (new URLSearchParams(location.search).has('demo')) { $('#boot-msg').textContent = 'Opening the public demo…'; await doLogin('viewer', 'viewer-demo'); } else showLogin();
+    return;
+  }
   try { LIVE.user = JSON.parse(sessionStorage.getItem('sg_user') || '{}'); } catch (e) { LIVE.user = {}; }
   $('#boot-msg').textContent = 'Loading from the database …';
   try {

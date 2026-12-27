@@ -1,4 +1,4 @@
-"""SetuGrid API: REST + WebSocket + the console's static files.   uvicorn live.api:app
+"""SetuGrid API: REST + WebSocket + the website and console static files.   uvicorn live.api:app
 
 * Every route is keyed by dt_id and filtered by the caller's role.
 * History / bundle / ledger / sweep / economics / results are read from PostgreSQL (no static file).

@@ -136,13 +136,16 @@ class DtRunner:
         tday = (self.origin + timedelta(days=target_d)).astimezone(settings.IST).date()
         conn.execute(
             "insert into forecasts(dt_id,issued_ts,target_day,bands,regime_kc_hat,prob_any_gap,curtailment) values (%s,%s,%s,%s,%s,%s,%s) "
-            "on conflict (dt_id,target_day) do nothing",
+            # a run started after a restart may land on a date the previous run had already forecast: the newest forecast wins
+            "on conflict (dt_id,target_day) do update set issued_ts=excluded.issued_ts,bands=excluded.bands,regime_kc_hat=excluded.regime_kc_hat,"
+            "prob_any_gap=excluded.prob_any_gap,curtailment=excluded.curtailment",
             (dt["dt_id"], issued_ts, tday, J(dict(load=f["load"], solar=f["solar"], gar_hourly=f["gar_hourly"], n_samples=f["n_samples"], forecast_trust=f.get("forecast_trust"))),
              f["regime_kc_hat"], f["prob_any_gap"], J(f["curtailment"])))
         g = f["gar_window_gross_kwh"]
         conn.execute(
             "insert into gap_at_risk(dt_id,ts,kind,likely_kwh,p80_kwh,p90_kwh,net_of_battery,prob_any_gap,n_samples) values (%s,%s,'day_ahead',%s,%s,%s,%s,%s,%s) "
-            "on conflict (dt_id,ts,kind) do nothing",
+            "on conflict (dt_id,ts,kind) do update set likely_kwh=excluded.likely_kwh,p80_kwh=excluded.p80_kwh,p90_kwh=excluded.p90_kwh,"
+            "net_of_battery=excluded.net_of_battery,prob_any_gap=excluded.prob_any_gap,n_samples=excluded.n_samples",
             (dt["dt_id"], issued_ts, g["likely"], g["p80"], g["p90"], J(f["gar_window_net_of_battery_kwh"]), f["prob_any_gap"], f["n_samples"]))
         budget_kwh = setushare.forecast_household_budget_kwh(
             f["load"]["q50"], slot_hours=settings.SLOT_MIN / 60

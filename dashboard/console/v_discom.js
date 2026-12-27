@@ -21,7 +21,7 @@ function drawChart() {
   const hc = Array.from({ length: 24 }, (_, i) => i + .5);
   const layers = [
     { type: 'rect', x0: 17.5, x1: 23.5, color: '#8190a0', opacity: .09, label: 'evening window 17:30–23:30', lcolor: '#6b7a89' },
-    cur.announced ? { type: 'rect', x0: cur.start_slot / 4, x1: (cur.start_slot + cur.dur_slots) / 4, color: '#c58a00', opacity: .2, label: 'curtailment (announced)', lcolor: '#8a5a00' } : null,
+    cur.announced ? { type: 'rect', x0: cur.start_slot / 4, x1: (cur.start_slot + cur.dur_slots) / 4, color: '#c58a00', opacity: .2, ly: 24, label: 'planned cut', lcolor: '#8a5a00' } : null,
     { type: 'area', x: HX, y0: F.load.q10, y1: F.load.q90, color: '#16385a', opacity: .16 },
     { type: 'area', x: HX, y0: F.solar.q10, y1: F.solar.q90, color: '#c58a00', opacity: .22 },
     { type: 'bars', x: hc, y: F.gar_hourly.q90, w: .84, color: '#b3261e', opacity: .28 },
@@ -30,7 +30,7 @@ function drawChart() {
     { type: 'line', x: HX, y: F.solar.q50, color: '#c58a00', width: 2 },
     state.showActual ? { type: 'line', x: HX, y: F.load_actual, color: '#16385a', width: 1.2, dash: '2 3' } : null,
     state.showActual ? { type: 'line', x: HX, y: F.solar_actual, color: '#c58a00', width: 1.2, dash: '2 3' } : null,
-    SG.nowSlot(id) < 95 ? { type: 'vline', x: SG.nowSlot(id) / 4 + .125, color: '#13202d', width: 1.2, dash: '3 3', label: 'now' } : null,
+    SG.nowSlot(id) < 95 ? { type: 'vline', x: SG.nowSlot(id) / 4 + .125, color: '#13202d', width: 1.2, dash: '3 3' } : null,
     { type: 'hline', y: f.dt_limit_kw, color: '#c58a00', dash: '5 4', label: `DT 90% = ${f0(f.dt_limit_kw)} kW` },
     { type: 'hline', y: f.dt_rating_kw, color: '#b3261e', dash: '5 4', label: `DT 100% = ${f0(f.dt_rating_kw)} kW` }
   ];
@@ -75,17 +75,17 @@ function kpisHtml() {
       <div class="card kpi dtgauge"><h3>DT loading · peak so far ${tag('SIM')}</h3>
         <div class="v">${f0(pw)}<small>% with SetuGrid</small></div>
         <div class="bar" style="background:linear-gradient(90deg,#d9f0e0 0 ${pos(80)}%,#fbf0d3 ${pos(80)}% ${pos(90)}%,#f8dcda ${pos(90)}% 100%)"><span class="mk alt" style="left:${pos(po)}%" title="without SetuGrid ${f0(po)}%"></span><span class="mk" style="left:${pos(pw)}%" title="with SetuGrid ${f0(pw)}%"></span><span style="position:absolute;left:${pos(100)}%;top:-3px;height:22px;border-left:2px dashed #b3261e"></span></div>
-        <div class="ticks"><span>0</span><span>80%</span><span>90%</span><span style="color:#b3261e">limit 100%</span></div>
+        <div class="ticks"><span style="left:0">0</span><span style="left:${pos(80)}%">80%</span><span style="left:${pos(100)}%;color:#b3261e">100%</span></div>
         <div class="ci">grey marker: without SetuGrid ${f0(po)}% · ${f1(sm.hours_above_80_without)} → ${f1(sm.hours_above_80_with)} h above 80%</div></div>
       <div class="card kpi"><h3>Critical-lane protection ${tag('SIM')}</h3>
         <div style="margin:3px 0 6px"><span class="pill ${ok ? 'ok' : 'bad'}" style="font-size:13px">${ok ? 'Protected' : f0(sm.crit_outage_min_with) + ' min unserved'}</span></div>
-        <div class="v" style="font-size:18px">${D.feeder.critical_nodes.filter(n => n.shield).map(n => `${shield('')} ${esc(n.name)}`).join('<br>')}</div>
+        <div class="small" style="font-weight:600">${D.feeder.critical_nodes.map(n => `${shield('')} ${esc(n.name)}`).join('<br>')}</div>
         <div class="l">${size} kWh reserve · B0 would lose ${f0(sm.crit_outage_min_without)} min so far</div></div>
     </div>`;
 }
 function clockHtml() {
   const dt = DTX(state.dt), k = dt.clock || {}, on = !!(window.LIVE && window.LIVE.connected);
-  return `<span class="live-pill ${on ? 'on' : 'off'}">${on ? '● LIVE' : '○ OFFLINE'}</span> simulated time <b class="num">${esc(k.clock || '--:--')}</b> · day ${k.day != null ? k.day + 1 : '–'} of the run · feed: <b>simulator</b> (not hardware)`;
+  return `<span class="live-pill ${on ? 'on' : 'off'}">${on ? 'Live' : 'Offline'}</span> simulated time <b class="num">${esc(k.clock || '--:--')}</b> · day ${k.day != null ? k.day + 1 : '–'} of the run · feed: <b>simulator</b> (not hardware)`;
 }
 function tick() {
   if (!$('#dc-kpis')) return;
@@ -100,10 +100,9 @@ R.discom = function () {
   const id = state.dt, dt = DTX(id), F = dt.forecast;
   $('#v-discom').innerHTML = `
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px">
-      <div><h1 style="margin:0">DISCOM view · distribution transformer</h1><div class="muted small" id="dc-clock"></div></div>
-      <label style="margin-left:auto" class="small muted">DT&nbsp;<select id="dc-dt" class="btn" style="padding:6px 8px">${D.dt_ids.map(k => `<option value="${k}" ${k === id ? 'selected' : ''}>${k} · ${f0(D.dts[k].feeder.dt_kva)} kVA · ${f0(D.dts[k].feeder.n_households)} HH · ${esc(D.dts[k].clock ? D.dts[k].clock.clock : '')}</option>`).join('')}</select></label>
+      <div><h1 style="margin:0">Transformer</h1><div class="muted small" id="dc-clock"></div></div>
     </div>
-    <p class="small muted" style="margin:0 0 12px">${esc(dt.blurb)} Scenario: ${esc(dt.scenario_name)}. Battery ${state.size} kWh (selector above). ${tag('SIM')} ${tag('SYN')} Each DT runs its own simulated clock, independently of the others.</p>
+    <p class="small muted" style="margin:0 0 12px">Scenario: ${esc(dt.scenario_name)}. Battery ${state.size} kWh. ${tag('SIM')} ${tag('SYN')} Each neighbourhood runs on its own clock.</p>
     <div id="dc-kpis"></div>
 
     <div class="card" style="margin-top:14px">
@@ -120,7 +119,6 @@ R.discom = function () {
       <div class="scroll" id="dc-ledger" style="max-height:360px"></div>
     </div>
     <p class="small faint" style="margin-top:10px">DISCOM stays sole authority over the grid. SetuGrid recommends and reports; it never controls DISCOM equipment.</p>`;
-  $('#dc-dt').onchange = e => { state.dt = e.target.value; SG.renderProt(); R.discom(); };
   $('#dc-act').onchange = e => { state.showActual = e.target.checked; drawChart(); };
   $('#dc-all').onchange = e => { state.ledgerAll = e.target.checked; ledgerTable(); };
   $('#dc-verify').onclick = async () => {

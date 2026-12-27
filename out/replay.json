@@ -75,6 +75,22 @@
      "n_safe": 0.0,
      "value_lost_rs": 4932.30865520661
     },
+    "B2_det": {
+     "unserved_kwh": 150.30206313850817,
+     "crit_outage_min": 70.47619047619048,
+     "tier_crit_kwh": 6.456798334422287,
+     "tier_ess_kwh": 80.30902702591062,
+     "tier_comf_kwh": 63.536237778175256,
+     "load_kwh": 960.9158862069305,
+     "served_kwh": 810.047269843687,
+     "loss_kwh": 3.9445655033467864,
+     "pv_island_kwh": 0.0,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 127.83949110009765,
+     "energy_err": 9.079157179156835e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 5133.924397872397
+    },
     "B2H_static": {
      "unserved_kwh": 150.10837703817953,
      "crit_outage_min": 70.0,
@@ -170,12 +186,32 @@
      "energy_err": 9.135549459772716e-15,
      "n_safe": 0.0,
      "value_lost_rs": 3719.493187946973
+    },
+    "B1_cautious": {
+     "unserved_kwh": 128.9070625919801,
+     "crit_outage_min": 48.80952380952381,
+     "tier_crit_kwh": 4.050947794985926,
+     "tier_ess_kwh": 48.755855871029915,
+     "tier_comf_kwh": 76.10025892596421,
+     "load_kwh": 960.9158862069305,
+     "served_kwh": 832.0088236149506,
+     "loss_kwh": 3.7907190760757694,
+     "pv_island_kwh": 28.037222890604312,
+     "hrs_above_80": 0.003968253968253968,
+     "batt_throughput_kwh": 117.99810390400567,
+     "energy_err": 9.530295424083881e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 3699.380287978549
     }
    },
    "bcr": {
     "B1_rules": {
      "central": 5.322467211432335,
      "conservative": 2.1289868845729343
+    },
+    "B2_det": {
+     "central": 5.109452843623101,
+     "conservative": 2.0437811374492405
     },
     "B2H_static": {
      "central": 5.123135968038295,
@@ -186,20 +222,24 @@
      "conservative": 2.04998470876352
     },
     "B1_rules_solar": {
-     "central": 7.170479276224007,
-     "conservative": 2.868191710489602
+     "central": 6.317839663978822,
+     "conservative": 2.527135865591529
     },
     "SG_solar": {
-     "central": 7.198008779071524,
-     "conservative": 2.87920351162861
+     "central": 6.342095641622657,
+     "conservative": 2.536838256649063
     },
     "SG_new": {
-     "central": 7.253031904557651,
-     "conservative": 2.9012127618230603
+     "central": 6.33408714820078,
+     "conservative": 2.533634859280312
     },
     "SG_cautious": {
-     "central": 6.603850880245481,
-     "conservative": 2.6415403520981924
+     "central": 5.767156072057621,
+     "conservative": 2.3068624288230484
+    },
+    "B1_cautious": {
+     "central": 5.785713748474882,
+     "conservative": 2.3142854993899533
     }
    },
    "recommendation": {
@@ -211,12 +251,30 @@
      "Plan a mobile backup: the longest cut outlasts any community battery."
     ]
    },
+   "bcr_central_by_kit_price_rs": {
+    "0": 6.537677750050728,
+    "100000": 6.128292096983521,
+    "200000": 5.767156072057621,
+    "300000": 5.446214414354608,
+    "400000": 5.159110435421318
+   },
+   "sustainability": {
+    "solar_kept_kwh_yr": 10233.586355070574,
+    "battery_cycles_yr": 622.8146058653872
+   },
    "unserved_change_vs_B0": {
     "B1_rules": {
      "pct": -27.989783504753884,
      "ci90": [
       -33.421147889435446,
       -22.485187932892227
+     ]
+    },
+    "B2_det": {
+     "pct": -29.79175167304733,
+     "ci90": [
+      -33.41724561590961,
+      -26.094357624706042
      ]
     },
     "B2H_static": {
@@ -259,6 +317,13 @@
      "ci90": [
       -45.945863157471784,
       -38.11443124550985
+     ]
+    },
+    "B1_cautious": {
+     "pct": -39.78566313347548,
+     "ci90": [
+      -45.74954889034935,
+      -33.728861239660276
      ]
     }
    }
@@ -337,6 +402,22 @@
      "energy_err": 4.2294210461910725e-15,
      "n_safe": 0.0,
      "value_lost_rs": 912.6550076597848
+    },
+    "B2_det": {
+     "unserved_kwh": 31.113902654090346,
+     "crit_outage_min": 6.190476190476191,
+     "tier_crit_kwh": 0.5957082437200149,
+     "tier_ess_kwh": 15.041850730025004,
+     "tier_comf_kwh": 15.476343680345325,
+     "load_kwh": 1005.1038550736113,
+     "served_kwh": 972.3255248759374,
+     "loss_kwh": 4.262115329420357,
+     "pv_island_kwh": 0.0,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 66.2163780757468,
+     "energy_err": 5.131697536045167e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 923.1754209641822
     },
     "B2H_static": {
      "unserved_kwh": 30.976507894468664,
@@ -433,12 +514,32 @@
      "energy_err": 4.454990168654596e-15,
      "n_safe": 0.0,
      "value_lost_rs": 708.3033739653097
+    },
+    "B1_cautious": {
+     "unserved_kwh": 27.855389625724968,
+     "crit_outage_min": 4.0476190476190474,
+     "tier_crit_kwh": 0.4220383090063478,
+     "tier_ess_kwh": 8.840508943055593,
+     "tier_comf_kwh": 18.59284237366303,
+     "load_kwh": 1005.1038550736113,
+     "served_kwh": 977.2484654478862,
+     "loss_kwh": 4.317547414363736,
+     "pv_island_kwh": 4.681088631558717,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 20.834518210114673,
+     "energy_err": 3.947459643111668e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 695.8187396781211
     }
    },
    "bcr": {
     "B1_rules": {
      "central": 0.9259416019731613,
      "conservative": 0.37037664078926447
+    },
+    "B2_det": {
+     "central": 0.9148264025373565,
+     "conservative": 0.3659305610149427
     },
     "B2H_static": {
      "central": 0.9232446408519273,
@@ -449,28 +550,43 @@
      "conservative": 0.3679297859044692
     },
     "B1_rules_solar": {
-     "central": 1.276718924737709,
-     "conservative": 0.5106875698950837
+     "central": 1.1249046474767757,
+     "conservative": 0.4499618589907103
     },
     "SG_solar": {
-     "central": 1.3004421589144417,
-     "conservative": 0.5201768635657766
+     "central": 1.1458069587541533,
+     "conservative": 0.4583227835016613
     },
     "SG_new": {
-     "central": 1.303192079797882,
-     "conservative": 0.5212768319191529
+     "central": 1.138080228090247,
+     "conservative": 0.4552320912360988
     },
     "SG_cautious": {
-     "central": 1.1418465381981622,
-     "conservative": 0.4567386152792648
+     "central": 0.9971768465920777,
+     "conservative": 0.39887073863683103
+    },
+    "B1_cautious": {
+     "central": 1.00869611052981,
+     "conservative": 0.4034784442119239
     }
    },
    "recommendation": {
-    "tier": "Pilot",
+    "tier": "Monitor",
     "actions": [
-     "Pilot the 30 kWh kit with grant support: it pays back only on the central value of lost load.",
+     "Do not buy a battery here. Meter the transformer and use demand response only.",
      "Plan a mobile backup: the longest cut outlasts any community battery."
     ]
+   },
+   "bcr_central_by_kit_price_rs": {
+    "0": 1.1304047959473429,
+    "100000": 1.0596194921572295,
+    "200000": 0.9971768465920777,
+    "300000": 0.9416840549683301,
+    "400000": 0.8920420066554965
+   },
+   "sustainability": {
+    "solar_kept_kwh_yr": 1708.5973505189318,
+    "battery_cycles_yr": 241.55872776822304
    },
    "unserved_change_vs_B0": {
     "B1_rules": {
@@ -478,6 +594,13 @@
      "ci90": [
       -31.771977064014173,
       -20.19924640628989
+     ]
+    },
+    "B2_det": {
+     "pct": -27.344068371167683,
+     "ci90": [
+      -29.967371337997363,
+      -25.866478131214667
      ]
     },
     "B2H_static": {
@@ -520,6 +643,13 @@
      "ci90": [
       -42.43095365407661,
       -35.60282721581082
+     ]
+    },
+    "B1_cautious": {
+     "pct": -34.9532166812544,
+     "ci90": [
+      -44.56600219122154,
+      -28.888821658295427
      ]
     }
    }
@@ -598,6 +728,22 @@
      "energy_err": 4.511382449270477e-15,
      "n_safe": 0.0,
      "value_lost_rs": 561.7278095437528
+    },
+    "B2_det": {
+     "unserved_kwh": 21.44902417147385,
+     "crit_outage_min": 2.3809523809523814,
+     "tier_crit_kwh": 0.20798892031013802,
+     "tier_ess_kwh": 10.920092497468612,
+     "tier_comf_kwh": 10.320942753695102,
+     "load_kwh": 993.4718217382934,
+     "served_kwh": 971.0147308075242,
+     "loss_kwh": 4.22602704553307,
+     "pv_island_kwh": 0.0,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 65.90582055286,
+     "energy_err": 5.131697536045167e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 622.8161792506918
     },
     "B2H_static": {
      "unserved_kwh": 21.321171223615313,
@@ -694,12 +840,32 @@
      "energy_err": 5.0189129748134056e-15,
      "n_safe": 0.0,
      "value_lost_rs": 473.0158910431712
+    },
+    "B1_cautious": {
+     "unserved_kwh": 17.929834072827116,
+     "crit_outage_min": 3.0952380952380953,
+     "tier_crit_kwh": 0.3295246461429929,
+     "tier_ess_kwh": 5.820141605207569,
+     "tier_comf_kwh": 11.780167821476558,
+     "load_kwh": 993.4718217382934,
+     "served_kwh": 975.5419876654663,
+     "loss_kwh": 4.29425645233864,
+     "pv_island_kwh": 3.214350989243358,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 18.493088554745878,
+     "energy_err": 3.8346750818799056e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 458.93687845189993
     }
    },
    "bcr": {
     "B1_rules": {
      "central": 0.7692387648036518,
      "conservative": 0.3076955059214607
+    },
+    "B2_det": {
+     "central": 0.7046966795400461,
+     "conservative": 0.28187867181601844
     },
     "B2H_static": {
      "central": 0.7091545462444231,
@@ -710,20 +876,24 @@
      "conservative": 0.28187867181601844
     },
     "B1_rules_solar": {
-     "central": 0.953563009825596,
-     "conservative": 0.38142520393023843
+     "central": 0.8401751087343877,
+     "conservative": 0.3360700434937551
     },
     "SG_solar": {
-     "central": 0.9599756108538674,
-     "conservative": 0.383990244341547
+     "central": 0.8458251892331935,
+     "conservative": 0.33833007569327744
     },
     "SG_new": {
-     "central": 0.9534954306107623,
-     "conservative": 0.38139817224430494
+     "central": 0.8326894507529589,
+     "conservative": 0.3330757803011836
     },
     "SG_cautious": {
-     "central": 0.8629661344360454,
-     "conservative": 0.34518645377441814
+     "central": 0.753630036844189,
+     "conservative": 0.30145201473767563
+    },
+    "B1_cautious": {
+     "central": 0.7666203942940611,
+     "conservative": 0.30664815771762455
     }
    },
    "recommendation": {
@@ -732,12 +902,30 @@
      "Do not buy a battery here. Meter the transformer and use demand response only."
     ]
    },
+   "bcr_central_by_kit_price_rs": {
+    "0": 0.8543188812797814,
+    "100000": 0.8008219200479961,
+    "200000": 0.753630036844189,
+    "300000": 0.7116906007863643,
+    "400000": 0.6741729439866911
+   },
+   "sustainability": {
+    "solar_kept_kwh_yr": 1173.2381110738256,
+    "battery_cycles_yr": 356.6464116991429
+   },
    "unserved_change_vs_B0": {
     "B1_rules": {
      "pct": -29.804692088937756,
      "ci90": [
       -37.45249517017825,
       -24.820349133149406
+     ]
+    },
+    "B2_det": {
+     "pct": -28.54552245150176,
+     "ci90": [
+      -30.11435235624117,
+      -27.04397721936053
      ]
     },
     "B2H_static": {
@@ -780,6 +968,13 @@
      "ci90": [
       -45.6553878101282,
       -37.61401169125798
+     ]
+    },
+    "B1_cautious": {
+     "pct": -40.26922082968171,
+     "ci90": [
+      -51.478158679495145,
+      -33.09834409239854
      ]
     }
    }
@@ -858,6 +1053,22 @@
      "energy_err": 3.6654982400322625e-15,
      "n_safe": 0.0,
      "value_lost_rs": 241.3966650043552
+    },
+    "B2_det": {
+     "unserved_kwh": 9.556210980177829,
+     "crit_outage_min": 0.23809523809523808,
+     "tier_crit_kwh": 0.01002502276482912,
+     "tier_ess_kwh": 4.2944013708152164,
+     "tier_comf_kwh": 5.2517845865977835,
+     "load_kwh": 1007.7503496760354,
+     "served_kwh": 997.1298727755137,
+     "loss_kwh": 4.320528487853206,
+     "pv_island_kwh": 0.0,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 58.848597568385344,
+     "energy_err": 4.2294210461910725e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 252.05657704629974
     },
     "B2H_static": {
      "unserved_kwh": 9.556210980177829,
@@ -954,12 +1165,32 @@
      "energy_err": 4.511382449270477e-15,
      "n_safe": 0.0,
      "value_lost_rs": 223.1331648314744
+    },
+    "B1_cautious": {
+     "unserved_kwh": 9.180970339692959,
+     "crit_outage_min": 1.1904761904761905,
+     "tier_crit_kwh": 0.08853477935666763,
+     "tier_ess_kwh": 2.8077597179274925,
+     "tier_comf_kwh": 6.284675842408797,
+     "load_kwh": 1007.7503496760354,
+     "served_kwh": 998.5693793363425,
+     "loss_kwh": 4.42282971801418,
+     "pv_island_kwh": 0.6959299341995284,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 6.586126886835406,
+     "energy_err": 3.609105959416382e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 219.86074325673178
     }
    },
    "bcr": {
     "B1_rules": {
      "central": 0.2932676352582674,
      "conservative": 0.11730705410330694
+    },
+    "B2_det": {
+     "central": 0.2820050503306559,
+     "conservative": 0.11280202013226237
     },
     "B2H_static": {
      "central": 0.2820050503306559,
@@ -970,20 +1201,24 @@
      "conservative": 0.11280202013226237
     },
     "B1_rules_solar": {
-     "central": 0.32499183289402206,
-     "conservative": 0.1299967331576088
+     "central": 0.28634714824924157,
+     "conservative": 0.11453885929969661
     },
     "SG_solar": {
-     "central": 0.3337148845622058,
-     "conservative": 0.1334859538248823
+     "central": 0.2940329443720929,
+     "conservative": 0.11761317774883713
     },
     "SG_new": {
-     "central": 0.3337148845622058,
-     "conservative": 0.1334859538248823
+     "central": 0.2914338705914861,
+     "conservative": 0.11657354823659444
     },
     "SG_cautious": {
-     "central": 0.31256368769877074,
-     "conservative": 0.1250254750795083
+     "central": 0.27296248841852716,
+     "conservative": 0.10918499536741087
+    },
+    "B1_cautious": {
+     "central": 0.27598187104262795,
+     "conservative": 0.11039274841705117
     }
    },
    "recommendation": {
@@ -992,12 +1227,30 @@
      "Do not buy a battery here. Meter the transformer and use demand response only."
     ]
    },
+   "bcr_central_by_kit_price_rs": {
+    "0": 0.30943167912145497,
+    "100000": 0.29005524380605013,
+    "200000": 0.27296248841852716,
+    "300000": 0.25777215328120784,
+    "400000": 0.24418337303227472
+   },
+   "sustainability": {
+    "solar_kept_kwh_yr": 254.01442598282787,
+    "battery_cycles_yr": 419.60851767280445
+   },
    "unserved_change_vs_B0": {
     "B1_rules": {
      "pct": -23.983431095511865,
      "ci90": [
       -32.63609736868762,
       -20.104557970118034
+     ]
+    },
+    "B2_det": {
+     "pct": -26.986457690766674,
+     "ci90": [
+      -30.244057402227593,
+      -25.09629706369578
      ]
     },
     "B2H_static": {
@@ -1040,6 +1293,13 @@
      "ci90": [
       -41.98759499543789,
       -28.826771142829195
+     ]
+    },
+    "B1_cautious": {
+     "pct": -29.853456801294477,
+     "ci90": [
+      -43.27651969985653,
+      -23.909040092904178
      ]
     }
    }
@@ -1118,6 +1378,22 @@
      "energy_err": 3.947459643111668e-15,
      "n_safe": 0.0,
      "value_lost_rs": 401.5110188301021
+    },
+    "B2_det": {
+     "unserved_kwh": 14.539138006922649,
+     "crit_outage_min": 5.0,
+     "tier_crit_kwh": 0.420433999530848,
+     "tier_ess_kwh": 7.770253084281923,
+     "tier_comf_kwh": 6.348450923109877,
+     "load_kwh": 963.9990505156123,
+     "served_kwh": 947.7763835366867,
+     "loss_kwh": 4.009279220820888,
+     "pv_island_kwh": 0.0,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 66.06474247530304,
+     "energy_err": 4.906128413581643e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 469.1019871475523
     },
     "B2H_static": {
      "unserved_kwh": 14.29787677257555,
@@ -1214,12 +1490,32 @@
      "energy_err": 4.567774729886358e-15,
      "n_safe": 0.0,
      "value_lost_rs": 295.49658036377593
+    },
+    "B1_cautious": {
+     "unserved_kwh": 9.579806001427922,
+     "crit_outage_min": 0.9523809523809523,
+     "tier_crit_kwh": 0.07431014615240994,
+     "tier_ess_kwh": 3.1710131008262796,
+     "tier_comf_kwh": 6.334482754449234,
+     "load_kwh": 963.9990505156123,
+     "served_kwh": 954.4192445141842,
+     "loss_kwh": 4.095144843061601,
+     "pv_island_kwh": 3.9705041686440063,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 13.882145424637061,
+     "energy_err": 4.454990168654596e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 233.0042872726512
     }
    },
    "bcr": {
     "B1_rules": {
      "central": 0.5701673003537076,
      "conservative": 0.22806692014148305
+    },
+    "B2_det": {
+     "central": 0.49875498306446414,
+     "conservative": 0.19950199322578563
     },
     "B2H_static": {
      "central": 0.5244447220970155,
@@ -1230,20 +1526,24 @@
      "conservative": 0.19950199322578563
     },
     "B1_rules_solar": {
-     "central": 0.8830439721278769,
-     "conservative": 0.3532175888511508
+     "central": 0.7780414693681104,
+     "conservative": 0.3112165877472442
     },
     "SG_solar": {
-     "central": 0.837450511078618,
-     "conservative": 0.33498020443144727
+     "central": 0.7378695135561455,
+     "conservative": 0.2951478054224582
     },
     "SG_new": {
-     "central": 0.8354703787205624,
-     "conservative": 0.33418815148822495
+     "central": 0.7296179388416876,
+     "conservative": 0.291847175536675
     },
     "SG_cautious": {
-     "central": 0.6821754118730052,
-     "conservative": 0.27287016474920206
+     "central": 0.5957451402424105,
+     "conservative": 0.2382980560969642
+    },
+    "B1_cautious": {
+     "central": 0.6534052367763965,
+     "conservative": 0.26136209471055866
     }
    },
    "recommendation": {
@@ -1252,12 +1552,30 @@
      "Do not buy a battery here. Meter the transformer and use demand response only."
     ]
    },
+   "bcr_central_by_kit_price_rs": {
+    "0": 0.6753397514130505,
+    "100000": 0.6330503612435316,
+    "200000": 0.5957451402424105,
+    "300000": 0.5625919828648444,
+    "400000": 0.5329342454884493
+   },
+   "sustainability": {
+    "solar_kept_kwh_yr": 1449.2340215550623,
+    "battery_cycles_yr": 442.73610508505766
+   },
    "unserved_change_vs_B0": {
     "B1_rules": {
      "pct": -34.45748997576338,
      "ci90": [
       -40.00437638931646,
       -31.29458626506682
+     ]
+    },
+    "B2_det": {
+     "pct": -28.21587999501928,
+     "ci90": [
+      -32.50685829496011,
+      -25.963048981685613
      ]
     },
     "B2H_static": {
@@ -1300,6 +1618,13 @@
      "ci90": [
       -52.34948738636148,
       -44.84661119746003
+     ]
+    },
+    "B1_cautious": {
+     "pct": -52.701601477095394,
+     "ci90": [
+      -56.845716918618045,
+      -50.13813997118746
      ]
     }
    }
@@ -1378,6 +1703,22 @@
      "energy_err": 4.06024420434343e-15,
      "n_safe": 0.0,
      "value_lost_rs": 452.4892218423753
+    },
+    "B2_det": {
+     "unserved_kwh": 22.835779155950576,
+     "crit_outage_min": 0.9523809523809523,
+     "tier_crit_kwh": 0.051877023529637224,
+     "tier_ess_kwh": 11.424031791726945,
+     "tier_comf_kwh": 11.359870340693996,
+     "load_kwh": 961.9392600357488,
+     "served_kwh": 937.674669037076,
+     "loss_kwh": 3.921395428280519,
+     "pv_island_kwh": 0.0,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 71.14501698616465,
+     "energy_err": 5.131697536045167e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 635.1408803089332
     },
     "B2H_static": {
      "unserved_kwh": 22.835779155950576,
@@ -1474,12 +1815,32 @@
      "energy_err": 4.11663648495931e-15,
      "n_safe": 0.0,
      "value_lost_rs": 335.91569235711614
+    },
+    "B1_cautious": {
+     "unserved_kwh": 13.256443434227167,
+     "crit_outage_min": 0.0,
+     "tier_crit_kwh": 0.0,
+     "tier_ess_kwh": 2.5152704736547156,
+     "tier_comf_kwh": 10.74117296057245,
+     "load_kwh": 961.9392600357488,
+     "served_kwh": 948.6828166015215,
+     "loss_kwh": 4.002293180332026,
+     "pv_island_kwh": 6.112262764141401,
+     "hrs_above_80": 0.0,
+     "batt_throughput_kwh": 28.724512666314315,
+     "energy_err": 4.567774729886358e-15,
+     "n_safe": 0.0,
+     "value_lost_rs": 261.7284133547754
     }
    },
    "bcr": {
     "B1_rules": {
      "central": 1.0672032794413318,
      "conservative": 0.4268813117765327
+    },
+    "B2_det": {
+     "central": 0.8742251565868185,
+     "conservative": 0.34969006263472746
     },
     "B2H_static": {
      "central": 0.8742251565868185,
@@ -1490,20 +1851,24 @@
      "conservative": 0.34969006263472746
     },
     "B1_rules_solar": {
-     "central": 1.3927143458129452,
-     "conservative": 0.5570857383251782
+     "central": 1.227107086655286,
+     "conservative": 0.4908428346621144
     },
     "SG_solar": {
-     "central": 1.3536767769366032,
-     "conservative": 0.5414707107746414
+     "central": 1.1927114637782978,
+     "conservative": 0.4770845855113192
     },
     "SG_new": {
-     "central": 1.3439640727682984,
-     "conservative": 0.5375856291073194
+     "central": 1.1736864904200963,
+     "conservative": 0.4694745961680386
     },
     "SG_cautious": {
-     "central": 1.1903674548091088,
-     "conservative": 0.4761469819236435
+     "central": 1.039550259306724,
+     "conservative": 0.4158201037226896
+    },
+    "B1_cautious": {
+     "central": 1.1080010307103458,
+     "conservative": 0.44320041228413837
     }
    },
    "recommendation": {
@@ -1514,12 +1879,30 @@
      "Plan a mobile backup: the longest cut outlasts any community battery."
     ]
    },
+   "bcr_central_by_kit_price_rs": {
+    "0": 1.1784395142793929,
+    "100000": 1.104646303815673,
+    "200000": 1.039550259306724,
+    "300000": 0.9816993915100317,
+    "400000": 0.9299478848715771
+   },
+   "sustainability": {
+    "solar_kept_kwh_yr": 2230.9759089116114,
+    "battery_cycles_yr": 267.7062359530376
+   },
    "unserved_change_vs_B0": {
     "B1_rules": {
      "pct": -41.51920776393035,
      "ci90": [
       -45.638810787432845,
       -38.26265221194657
+     ]
+    },
+    "B2_det": {
+     "pct": -31.502624072884565,
+     "ci90": [
+      -33.39228519747824,
+      -29.71580720828042
      ]
     },
     "B2H_static": {
@@ -1563,6 +1946,13 @@
       -57.42033868155717,
       -50.87869241413853
      ]
+    },
+    "B1_cautious": {
+     "pct": -60.23645249108203,
+     "ci90": [
+      -65.55877374902062,
+      -54.67993952451769
+     ]
     }
    }
   }
@@ -1600,6 +1990,22 @@
     "energy_err": 5.0189129748134056e-15,
     "n_safe": 0.0,
     "value_lost_rs": 1250.348063014497
+   },
+   "B2_det": {
+    "unserved_kwh": 41.63268635118724,
+    "crit_outage_min": 14.206349206349206,
+    "tier_crit_kwh": 1.2904719240462923,
+    "tier_ess_kwh": 21.626609416704717,
+    "tier_comf_kwh": 18.715605010436224,
+    "load_kwh": 982.1967038743719,
+    "served_kwh": 939.3280751460708,
+    "loss_kwh": 4.113985169209138,
+    "pv_island_kwh": 0.0,
+    "hrs_above_80": 0.0,
+    "batt_throughput_kwh": 76.00334112642625,
+    "energy_err": 5.601633207844174e-15,
+    "n_safe": 0.0,
+    "value_lost_rs": 1339.3692404316757
    },
    "B2H_static": {
     "unserved_kwh": 41.51598717749457,
@@ -1696,6 +2102,22 @@
     "energy_err": 5.300874377892811e-15,
     "n_safe": 0.0,
     "value_lost_rs": 959.2263150846368
+   },
+   "B1_cautious": {
+    "unserved_kwh": 34.45158434431337,
+    "crit_outage_min": 9.682539682539682,
+    "tier_crit_kwh": 0.8275592792740575,
+    "tier_ess_kwh": 11.98509161861693,
+    "tier_comf_kwh": 21.63893344642238,
+    "load_kwh": 982.1967038743719,
+    "served_kwh": 947.7451195300586,
+    "loss_kwh": 4.153798447364325,
+    "pv_island_kwh": 7.78522656306522,
+    "hrs_above_80": 0.0006613756613756613,
+    "batt_throughput_kwh": 34.41974927444217,
+    "energy_err": 4.990716834505463e-15,
+    "n_safe": 0.0,
+    "value_lost_rs": 928.1215583321216
    }
   },
   "comparisons": {
@@ -1733,6 +2155,43 @@
      "ci90": [
       1.9938448148342047,
       2.607127641128043
+     ]
+    }
+   },
+   "B2_det_vs_B0": {
+    "unserved_kwh": {
+     "pct": -29.356730546753983,
+     "ci90": [
+      -31.696896624318168,
+      -27.068643678655683
+     ]
+    },
+    "crit_outage_min": {
+     "pct": -84.400871459695,
+     "ci90": [
+      -91.73507436134634,
+      -76.25247926628768
+     ]
+    },
+    "tier_ess_kwh": {
+     "pct": -17.70144388262428,
+     "ci90": [
+      -20.546537921346495,
+      -14.924177149104496
+     ]
+    },
+    "value_lost_rs": {
+     "pct": -49.68416013110828,
+     "ci90": [
+      -54.77295942277203,
+      -44.43593179671561
+     ]
+    },
+    "loss_kwh": {
+     "pct": -6.844982860300575,
+     "ci90": [
+      -7.36892169929723,
+      -6.3193166862263075
      ]
     }
    },
@@ -1955,6 +2414,43 @@
      "ci90": [
       -16.270706386365813,
       -15.196945031137194
+     ]
+    }
+   },
+   "B1_cautious_vs_B0": {
+    "unserved_kwh": {
+     "pct": -41.54178437113614,
+     "ci90": [
+      -45.75710135165305,
+      -37.378407660970105
+     ]
+    },
+    "crit_outage_min": {
+     "pct": -89.3681917211329,
+     "ci90": [
+      -94.88089943081916,
+      -83.31939093148333
+     ]
+    },
+    "tier_ess_kwh": {
+     "pct": -54.39156845433391,
+     "ci90": [
+      -59.28949121910172,
+      -49.31925838916495
+     ]
+    },
+    "value_lost_rs": {
+     "pct": -65.13342676672625,
+     "ci90": [
+      -70.18795780917434,
+      -59.96365264191075
+     ]
+    },
+    "loss_kwh": {
+     "pct": -5.94347095483907,
+     "ci90": [
+      -6.254070920107754,
+      -5.662033953885227
      ]
     }
    },
@@ -2290,6 +2786,117 @@
       -17.22032601538905
      ]
     }
+   },
+   "SG_cautious_vs_B1_cautious": {
+    "unserved_kwh": {
+     "pct": -1.764862667378253,
+     "ci90": [
+      -4.3114781751307465,
+      1.2340044279574705
+     ]
+    },
+    "crit_outage_min": {
+     "pct": -24.590163934426236,
+     "ci90": [
+      -34.885566629752674,
+      -17.27240026160889
+     ]
+    },
+    "tier_ess_kwh": {
+     "pct": 22.77671761285227,
+     "ci90": [
+      18.8931433060557,
+      27.26676828649405
+     ]
+    },
+    "value_lost_rs": {
+     "pct": 3.3513666904162687,
+     "ci90": [
+      0.10840193940299589,
+      7.609421229613483
+     ]
+    },
+    "loss_kwh": {
+     "pct": -10.417297168522555,
+     "ci90": [
+      -10.825362380111155,
+      -9.992277145625122
+     ]
+    }
+   },
+   "B1_cautious_vs_B1_rules": {
+    "unserved_kwh": {
+     "pct": -17.384333565636013,
+     "ci90": [
+      -19.418429124850714,
+      -15.597226708816502
+     ]
+    },
+    "crit_outage_min": {
+     "pct": -49.89733059548255,
+     "ci90": [
+      -63.61308502817938,
+      -41.19243077628791
+     ]
+    },
+    "tier_ess_kwh": {
+     "pct": -25.160399638509546,
+     "ci90": [
+      -28.701048373928685,
+      -22.09087794047261
+     ]
+    },
+    "value_lost_rs": {
+     "pct": -25.77094444450221,
+     "ci90": [
+      -28.432068189188012,
+      -23.474235606584287
+     ]
+    },
+    "loss_kwh": {
+     "pct": -8.068151856359918,
+     "ci90": [
+      -8.133156138564596,
+      -8.001562351115556
+     ]
+    }
+   },
+   "SG_before_vs_B2_det": {
+    "unserved_kwh": {
+     "pct": -0.13721360349820966,
+     "ci90": [
+      -0.23332134500956114,
+      -0.04881548162215033
+     ]
+    },
+    "crit_outage_min": {
+     "pct": -0.5586592178770777,
+     "ci90": [
+      -2.000334448160546,
+      0.0
+     ]
+    },
+    "tier_ess_kwh": {
+     "pct": -0.21290784915146688,
+     "ci90": [
+      -0.37018447078016437,
+      -0.0722449047476948
+     ]
+    },
+    "value_lost_rs": {
+     "pct": -0.24152711929998905,
+     "ci90": [
+      -0.4371558772349299,
+      -0.06648335286968067
+     ]
+    },
+    "loss_kwh": {
+     "pct": -0.0526659055199552,
+     "ci90": [
+      -0.09675790118326866,
+      -0.007696593258599839
+     ]
+    }
    }
   }
  },
@@ -2330,6 +2937,10 @@
    "loss_kwh_day": 4.518345417003006,
    "pct_of_served": 0.48042171223352914
   },
+  "B2_det": {
+   "loss_kwh_day": 4.113985169209138,
+   "pct_of_served": 0.43797106443021944
+  },
   "B2H_static": {
    "loss_kwh_day": 4.083480517822202,
    "pct_of_served": 0.4346642079913896
@@ -2353,6 +2964,10 @@
   "SG_cautious": {
    "loss_kwh_day": 3.7210849193209077,
    "pct_of_served": 0.39288085709867543
+  },
+  "B1_cautious": {
+   "loss_kwh_day": 4.153798447364325,
+   "pct_of_served": 0.4382822302924646
   }
  },
  "example_day": {
@@ -3046,17 +3661,39 @@
    0.0
   ]
  },
+ "cost": {
+  "SG_before": {
+   "capex_rs": 1399000,
+   "annual_gross_rs": 345468.4621974215,
+   "rs_per_connection_month_gross": 115.15615406580717,
+   "rs_per_connection_month_with_grant": 59.04968554171451
+  },
+  "SG_cautious": {
+   "capex_rs": 1614000,
+   "annual_gross_rs": 395588.77541622054,
+   "rs_per_connection_month_gross": 131.86292513874017,
+   "rs_per_connection_month_with_grant": 67.90473774484768
+  },
+  "assumptions": {
+   "islanding_kit_rs": 200000,
+   "capacitor_rs": 15000,
+   "battery_rs_per_kwh": 35000,
+   "switchgear_rs": 300000
+  }
+ },
  "meta": {
   "battery_kwh": 30,
   "labels": {
    "B0": "Do nothing (today)",
    "B1_rules": "Battery, simple rules",
+   "B2_det": "Battery, LP, point forecast, no risk reserve",
    "B2H_static": "Battery, LP, fixed 70% reserve",
    "SG_before": "SetuGrid, earlier version (no solar in outages)",
    "B1_rules_solar": "Simple rules + solar islanding up to 30 kW",
    "SG_solar": "SetuGrid + solar islanding up to 30 kW",
    "SG_new": "As above + all-hours risk + 15 kvar capacitor",
-   "SG_cautious": "SetuGrid + solar islanding capped at 9.4 kW (headline case)"
+   "SG_cautious": "SetuGrid + solar islanding capped at 9.4 kW (headline case)",
+   "B1_cautious": "Simple rules + the same solar islanding, 9.4 kW"
   },
   "test_weeks": [
    "2017-07-08",

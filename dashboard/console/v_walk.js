@@ -77,7 +77,7 @@ function loadChart(c, which, ymax) {
   const F = c.F, cur = F && F.curtailment && F.curtailment.announced ? F.curtailment : null;
   const layers = [
     { type: 'rect', x0: 17.5, x1: 23.5, color: '#8190a0', opacity: .1, label: 'evening window', lcolor: '#6b7a89' },
-    s0 >= 0 ? { type: 'rect', x0: s0 / 4, x1: s1 / 4, color: '#c58a00', opacity: .16, label: 'feeder curtailed', lcolor: '#8a5a00' } :
+    s0 >= 0 ? { type: 'rect', x0: s0 / 4, x1: s1 / 4, color: '#c58a00', opacity: .16, ly: 14, label: 'grid off', lcolor: '#8a5a00' } :
       (cur ? { type: 'rect', x0: cur.start_slot / 4, x1: (cur.start_slot + cur.dur_slots) / 4, color: '#c58a00', opacity: .07, label: 'curtailment announced', lcolor: '#8a5a00' } : null),
     // supply above load is shifted pump/charger demand catching up, not unserved energy
     { type: 'area', x: HX, y0: served.map((v, i) => v == null || load[i] == null ? null : Math.min(v, load[i])), y1: load, color: '#b3261e', opacity: .5 },
@@ -132,11 +132,11 @@ function kpiHtml(c) {
       <div class="kpi"><div class="v">${sm.unserved_without_kwh > 0 ? pc(-sm.unserved_reduction_pct) : '–'}</div><div class="l">change in unserved energy</div></div>
       <div class="kpi"><div class="v">${f0(sm.crit_outage_min_without)} → ${f0(sm.crit_outage_min_with)}<small>min</small></div><div class="l">critical-load outage so far</div></div>
     </div>
-    <p class="xs faint" style="margin:8px 0 0">The running day, not an average: scenario-weighted averages are on the Economics tab.</p>`;
+    <p class="xs faint" style="margin:8px 0 0">This is one running day, not an average.</p>`;
 }
 function clockChip(c) {
   const k = c.dt.clock || {};
-  return `<span class="live-pill ${LIVE_OK() ? 'on' : 'off'}">${LIVE_OK() ? '● LIVE' : '○ OFFLINE'}</span> simulated time <b class="num">${esc(k.clock || '--:--')}</b> · day ${k.day != null ? k.day + 1 : '–'} of the run`;
+  return `<span class="live-pill ${LIVE_OK() ? 'on' : 'off'}">${LIVE_OK() ? 'Live' : 'Offline'}</span> simulated time <b class="num">${esc(k.clock || '--:--')}</b> · day ${k.day != null ? k.day + 1 : '–'} of the run`;
 }
 const LIVE_OK = () => !!(window.LIVE && window.LIVE.connected);
 
@@ -169,7 +169,7 @@ function tick() {                                     // called by live.js on ev
   $('#wk-t2').textContent = `· unserved ${f0(c.sm.unserved_with_kwh)} kWh`;
   $('#wk-clock').innerHTML = clockChip(c);
   $('#wk-follow').classList.toggle('pri', state.follow);
-  $('#wk-follow').textContent = state.follow ? '● Following live' : '↻ Back to live';
+  $('#wk-follow').textContent = state.follow ? 'Following live' : 'Back to live';
   paintSteps(c); drawLive();
 }
 function setStep(i) {
@@ -183,8 +183,8 @@ R.walk = function () {
   const c = ctx(), { dt } = c, size = state.size;
   if (state.follow) { state.slot = c.now; state.step = liveStep(c); }
   $('#v-walk').innerHTML = `
-    <h1>Live evening, step by step</h1>
-    <p class="muted" style="margin:0 0 4px">Feeder ${esc(dt.id)} (${esc(dt.scenario_name)}) on a <b>simulated</b> clock, with and without SetuGrid. Everything below advances as new readings arrive; the DT-meter feed is a simulator standing in for pilot-phase hardware. Battery size follows the selector above. ${tag('SIM')} ${tag('SYN')}</p>
+    <h1>Day replay</h1>
+    <p class="muted" style="margin:0 0 4px">${esc(dt.id)} today, with and without SetuGrid. Follow it live, or drag the slider to any earlier moment. ${tag('SIM')} ${tag('SYN')}</p>
     <p class="small" id="wk-clock" style="margin:0 0 12px"></p>
     <div class="grid g-main">
       <div>
@@ -195,8 +195,8 @@ R.walk = function () {
           <div class="card"><h3>The same day, with and without ${tag('SIM')}</h3><div id="wk-kpi"></div></div>
         </div>
         <div class="card" style="margin-top:14px">
-          <h3>Load vs supply <span class="sp"></span><span class="faint" style="text-transform:none;letter-spacing:0">scrub the day ↓ <b id="wk-slotlbl" class="num"></b></span></h3>
-          <div class="legend"><span><i style="background:#13202d"></i>total load</span><span><i style="background:#8190a0"></i>supply without</span><span><i style="background:#0b7c77"></i>supply with SetuGrid</span><span><i class="fill" style="background:#b3261e"></i>unserved energy</span><span><i class="fill" style="background:#c58a00"></i>feeder curtailed</span><span><i class="fill" style="background:#c58a00;opacity:1"></i>solar kept on during a cut</span></div>
+          <h3>Load vs supply <span class="sp"></span><span class="faint" style="text-transform:none;letter-spacing:0">drag the slider below <b id="wk-slotlbl" class="num"></b></span></h3>
+          <div class="legend"><span><i style="background:#13202d"></i>total load</span><span><i style="background:#8190a0"></i>supply without</span><span><i style="background:#0b7c77"></i>supply with SetuGrid</span><span><i class="fill" style="background:#b3261e"></i>unserved energy</span><span><i class="fill" style="background:#c58a00"></i>grid off</span><span><i class="fill" style="background:#c58a00;opacity:1"></i>solar kept on during a cut</span></div>
           <div class="small" style="font-weight:600;margin:2px 0 0">Without SetuGrid <span class="faint" style="font-weight:400" id="wk-t1"></span></div>
           <div class="chartwrap" id="wk-c1"></div>
           <div class="small" style="font-weight:600;margin:6px 0 0">With SetuGrid · ${size} kWh <span class="faint" style="font-weight:400" id="wk-t2"></span></div>
@@ -212,8 +212,8 @@ R.walk = function () {
       <aside>
         <div class="card"><h3>Evening timeline ${tag('SIM')}</h3>
           <ol class="steps" id="wk-steps">${STEPS.map((s, i) => `<li data-i="${i}" tabindex="0"><div class="t"><span>${i + 1}</span> ${esc(s.t)} ${s.tg.map(tag).join(' ')} <span class="tm" style="margin-left:auto"></span></div><span class="h">${esc(s.title)}</span><p></p></li>`).join('')}</ol>
-          <div class="ctrl"><button class="btn" id="wk-prev">◀ Back</button><button class="btn pri" id="wk-follow">● Following live</button><button class="btn" id="wk-next">Next ▶</button></div>
-          <p class="xs faint" style="margin:6px 0 0">Steps 1 to 5 mirror the PRD walkthrough. They light up as the simulated clock reaches them. The nudge message in step 2 is a design item (SPEC); everything else is read from the live simulation.</p>
+          <div class="ctrl"><button class="btn" id="wk-prev">Back</button><button class="btn pri" id="wk-follow">Following live</button><button class="btn" id="wk-next">Next</button></div>
+          <p class="xs faint" style="margin:6px 0 0">Steps light up as the simulated clock reaches them. The message in step 2 is a design that is not built yet.</p>
         </div>
       </aside>
     </div>`;

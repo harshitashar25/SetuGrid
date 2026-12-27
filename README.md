@@ -2,12 +2,12 @@
 
 Yuva Yodha Energy Tech Hackathon 2026, Challenge 03 (grid reliability and renewable intermittency).
 A synthetic-data simulation of a 160 kVA rural distribution transformer ("RN-1") with a shared battery, flexible
-loads and a protected critical lane, plus a seven-tab operator console including the synthetic SetuShare view. It now also runs as a **continuously running, persisted, real-time application** (below).
+loads and a protected critical lane, plus a public website and an operator console. It now also runs as a **continuously running, persisted, real-time application** (below).
 
-**Two kinds of evidence, never mixed.** The live feed and scenarios S1-S4 are synthetic. The *Real Outages* tab replays **measured** Indian
+**Two kinds of evidence, never mixed.** The live feed and scenarios S1-S4 are synthetic. The replay on the website's *Evidence* page uses **measured** Indian
 supply interruptions (Prayas ESMI) and real weather (NASA POWER) against a **modelled** neighbourhood. No hardware has been tested on a real feeder.
 
-![SetuGrid architecture: data, electricity and money flows](dashboard/architecture.svg)
+![SetuGrid architecture: data, electricity and money flows](dashboard/assets/architecture.svg)
 
 ## Real-outage replay
 
@@ -69,7 +69,7 @@ docker compose up -d postgres redis                 # PostgreSQL on 127.0.0.1:54
 Everything in containers instead (postgres, redis, migrate, telemetry, worker, api):
 
 ```bash
-docker compose --profile app up --build             # console at http://localhost:8000 (API_PORT, POSTGRES_PORT, REDIS_PORT override)
+docker compose --profile app up --build             # website at http://localhost:8000, console at /console/ (API_PORT, POSTGRES_PORT, REDIS_PORT override)
 ```
 
 ### Demo accounts
@@ -84,7 +84,7 @@ Override with `PW_DISCOM`, `PW_COMMUNITY`, `PW_VIEWER`; set `JWT_SECRET` to a lo
 
 ### SetuShare simulation
 
-The **Sharing** tab and household wireframe read persisted data from PostgreSQL; every household ID and household-level usage value is deterministic synthetic data apportioned from aggregate simulator tiers. These records are not household meters, real identities, or payments. The viewer can inspect data but only an authorized community/DISCOM operator can submit a settlement.
+The console's **Sharing** and **Household** views read persisted data from PostgreSQL; every household ID and household-level usage value is deterministic synthetic data apportioned from aggregate simulator tiers. These records are not household meters, real identities, or payments. The viewer can inspect data but only an authorized community/DISCOM operator can submit a settlement.
 
 The current versioned demo assumptions are deliberately visible in the API and UI:
 
@@ -160,10 +160,28 @@ After deploying, open `/api/health` (should list all three DTs with small `secon
 | `live/telemetry.py` | Step 2: async simulated DT meters, demo clock, DB + Redis stream |
 | `live/worker.py`, `common.py`, `ledger.py`, `bundle.py` | Step 3: control-loop worker, Postgres-backed hash-chained ledger, dashboard bundle assembly |
 | `live/api.py`, `auth.py` | REST, WebSocket per DT, JWT roles, DT-scoped SetuShare read/settlement routes |
-| `dashboard/live.js`, `dashboard/v_share.js` | Login, REST/WebSocket updates, persisted Sharing view, REST polling fallback, cached last-known state |
+| `dashboard/console/` | Operator console: Operations, Day replay, Transformer, Household and Sharing views; sign-in, WebSocket updates with a REST polling fallback |
 | `Dockerfile`, `docker-compose.yml`, `live/launcher.py`, `render.yaml`, `fly.toml` | Step 7: packaging and deployment |
 
-The old `serve_dashboard.py` / double-click-`index.html` static snapshot no longer works: the console now reads from the API.
+## Website
+
+The public site is plain HTML, CSS and JavaScript, served by the API at `/`. Its pages are generated from the templates in `website/pages/`,
+and every figure is filled in from `out/` and `results.json`.
+
+```bash
+python -m website.build          # rewrites dashboard/**/index.html, 404.html, assets/scene.svg, icon.svg and results.json
+python serve_dashboard.py        # serves the site without the live service; the console then says the service is offline
+```
+
+| Path | What it is |
+|---|---|
+| `website/build.py`, `scene.py`, `pages/` | Page generator, illustration and page templates. Edit these, not the generated files |
+| `dashboard/assets/` | Shared styles, scripts, illustrations and console screenshots |
+| `dashboard/index.html`, `problem/`, `solution/`, `how-it-works/`, `capabilities/`, `impact/`, `evidence/`, `costs/`, `platform/`, `about/` | Generated pages |
+| `dashboard/console/` | The live console, kept separate from the public pages |
+
+`tests/test_website.py` fails if a page is out of date, a link is broken or a headline figure no longer matches its result file.
+
 `python3 run_all.py` still regenerates the batch results, which `live.migrate_static` loads.
 
 ---
@@ -193,7 +211,7 @@ Requirements: Python 3.9+, `numpy`, `scipy` (HiGHS LP), `matplotlib`. Everything
 | `setugrid/evaluate.py` | Scenarios S1-S4, baselines B0 and B2H, 20 paired runs, 90% CIs (Phase 4) |
 | `setugrid/economics.py` | Battery sweep, cost model, benefit-cost ratio, funding stack (Phase 5) |
 | `setugrid/export.py` | Writes `results.json` and `dashboard/data.js` |
-| `dashboard/` | Offline six-tab console (vanilla JS, inline SVG) |
+| `website/`, `dashboard/` | Public website and operator console (vanilla JS, inline SVG) |
 | `out/` | Checkpoint plots, per-phase stats, evaluation output, M&V ledger |
 | `results.json` | All headline numbers with units and run-set labels |
 | `SUMMARY.md` | Honest write-up: what this does and does not show |
@@ -204,9 +222,9 @@ Requirements: Python 3.9+, `numpy`, `scipy` (HiGHS LP), `matplotlib`. Everything
   "-28% at 30 kWh" and "-60% at 90 kWh" comparisons against B0. The original "about -12% vs B2H" claim is withdrawn:
   SetuGrid is broadly comparable to B2H in this model (about +5% unserved energy at 90 kWh), not better.
 * **Set B, pooled battery-size sweep:** the four scenarios at equal weight, 30/45/60/90/120 kWh. Seeds 5000+. Used for
-  the economics tab and the battery slider.
+  the battery-size figures on the costs page and in the console.
 
-The same configuration therefore reads slightly differently in the two sets. The dashboard labels which set each
+The same configuration therefore reads slightly differently in the two sets. `results.json` labels which set each
 number comes from.
 
 ## Baselines

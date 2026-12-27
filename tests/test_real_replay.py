@@ -2,7 +2,7 @@ import subprocess, sys, unittest
 from unittest import mock
 import numpy as np
 
-from setugrid import datagen, network, replay, sim
+from setugrid import control, datagen, economics, network, replay, sim
 from setugrid.config import RN1, SCENARIOS, BatterySpec, SLOTS_PER_DAY as N
 
 
@@ -20,6 +20,20 @@ class SolarIslandingTests(unittest.TestCase):
         data["grid_up"][20, first:last] = False
         out = sim.simulate(data, 20, 1, dict(kind=kind, battery_kwh=30, **opts), self.kn, trace=True)
         return out["metrics"][0], out["trace"]
+
+    def test_ledger_records_capped_island_solar_only_when_enabled(self):
+        data = dict(self.data, events=[], grid_up=np.ones_like(self.data["grid_up"]))
+        data["grid_up"][20, 40:60] = False
+        def rows(**opts):
+            led = control.Ledger()
+            sim.simulate(data, 20, 1, dict(kind="SG", battery_kwh=30, **opts), self.kn, ledger=led)
+            return [x["executed"] for x in led.rows]
+        on = [x["island_pv_kw"] for x in rows(island_pv=True, island_pv_max_kw=BatterySpec(30).island_pv_max_kw)]
+        self.assertEqual(BatterySpec(30).island_pv_max_kw, 9.375)
+        self.assertGreater(max(on[40:60]), 5)
+        self.assertLessEqual(max(on), 9.38)
+        self.assertEqual(sum(on[:40] + on[60:]), 0)
+        self.assertFalse(any("island_pv_kw" in x for x in rows()))
 
     def test_daytime_outage_is_served_better_with_solar_on(self):
         for kind in ("SG", "RULES"):
@@ -100,6 +114,17 @@ class RecommendationTests(unittest.TestCase):
     def test_tiers(self):
         tier = lambda c, k: replay.recommend(self.Q, dict(central=c, conservative=k))["tier"]
         self.assertEqual([tier(3, 1.2), tier(1.4, .6), tier(.7, .3)], ["Deploy", "Pilot", "Monitor"])
+
+    def test_solar_islanding_is_charged_for_its_equipment(self):
+        a = economics.ASSUMPTIONS
+        self.assertEqual(replay.extra_hardware_rs(replay.CONFIGS["SG_before"]), 0)
+        extra = replay.extra_hardware_rs(replay.CONFIGS["SG_cautious"])
+        self.assertEqual(extra, a["islanding_kit_rs"] + a["capacitor_rs"])
+        self.assertEqual(extra, replay.extra_hardware_rs(replay.CONFIGS["B1_cautious"]))     # same equipment, fair comparison
+        plain, full = economics.cost_model(30), economics.cost_model(30, extra_hw_rs=extra)
+        self.assertEqual(full["capex_rs"] - plain["capex_rs"], extra)
+        better = dict(tier_crit_kwh=0, tier_ess_kwh=0, tier_comf_kwh=0); worse = dict(tier_crit_kwh=5, tier_ess_kwh=5, tier_comf_kwh=5)
+        self.assertLess(replay.bcr(worse, better, extra)["central"], replay.bcr(worse, better)["central"])
 
     def test_weak_feeder_is_told_to_fix_voltage(self):
         acts = replay.recommend(dict(self.Q, low_voltage_evening_pct=30), dict(central=3, conservative=2))["actions"]

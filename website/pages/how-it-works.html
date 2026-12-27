@@ -1,0 +1,23 @@
+{"title":"How it works | SetuGrid","desc":"The SetuGrid control loop, a real outage day replayed, the fallback plan when parts fail, and the system architecture.","crumb":"How it works","crumbs":[["solution","Solution"]],"h1":"Every 15 minutes, a fresh plan","lead":"Six steps repeat all day. Each one is simple to describe, and each one leaves a record.","scripts":["lib.js","replay.js"],"next":["capabilities","Capabilities: what works today"]}
+---
+<section class="sec"><div class="wrap"><ol class="loop">
+<li><div class="n">1</div><div><h3>Sense</h3><p>Read power, voltage and battery charge at the transformer.</p></div><p class="out">Today a simulator provides these readings.</p></li>
+<li><div class="n">2</div><div><h3>Forecast</h3><p>Estimate demand and solar for the day ahead, as a range rather than a single number.</p></div><p class="out">On real weather, the solar forecast missed by {{sol_mae}} kW on average. Assuming tomorrow repeats today missed by {{sol_per}} kW.</p></li>
+<li><div class="n">3</div><div><h3>Weigh the risk</h3><p>Combine the range with the chance of a cut to find how much energy could be missing. We call this Gap-at-Risk.</p></div><p class="out">A 90% figure means the shortfall should stay below it nine days in ten.</p></li>
+<li><div class="n">4</div><div><h3>Decide</h3><p>Choose when to charge, hold or use the battery over the next 18 hours.</p></div><p class="out">A linear programme solved in about {{solve}} ms.</p></li>
+<li><div class="n">5</div><div><h3>Check</h3><p>Test the plan against voltage, transformer and battery limits before anything moves.</p></div><p class="out">The fast voltage check stayed within {{ac_err}} per unit of a full power-flow solver in {{ac_n}} cases.</p></li>
+<li><div class="n">6</div><div><h3>Act and record</h3><p>Send the commands, then log what was planned and what happened.</p></div><p class="out">Each ledger entry is linked to the one before, so later edits show up.</p></li></ol></div></section>
+
+<section class="sec mist"><div class="wrap"><div class="head"><h2>Walk through a real day of cuts</h2><p class="lead" id="day-title">Drag the slider to see what the system does as the supply comes and goes.</p></div>
+<div class="panel" id="day"><noscript>This interactive chart needs JavaScript.</noscript></div></div></section>
+
+<section class="sec"><div class="wrap two"><div><h2>If something breaks, it steps down safely</h2><p class="lead" style="margin-top:16px">Clever software should not be the single point of failure.</p><p class="muted">Battery protection has the final say at every level. No plan can override it.</p></div>
+<ol class="rung mist" style="padding:14px"><li><h3>Full plan</h3><p>The optimiser's plan, used when it solves in time and passes the safety check.</p></li><li><h3>Simple rules</h3><p>Hold a reserve, serve the priority lane first, rotate the rest.</p></li><li><h3>Safe defaults</h3><p>Protect critical services and the battery, and do nothing risky.</p></li></ol></div></section>
+
+<section class="sec mist"><div class="wrap"><div class="head"><h2>How data, electricity and money move</h2></div><div class="scroll" style="padding:14px"><img src="{{root}}assets/architecture.svg" alt="Architecture: meter data flows to the controller, ledger and DISCOM; electricity flows from the grid, solar and battery to the lanes; grants, DISCOM payments and fees fund a local operator" style="display:block;width:100%;min-width:820px" loading="lazy" width="1110" height="686"></div></div></section>
+
+<section class="sec"><div class="wrap two"><h2>For engineers</h2><div>
+<details><summary>Reference neighbourhood</summary><p class="muted">160 kVA transformer, 220 homes, 25 shops, five critical services and 60 kWp of rooftop solar. 30 kWh battery used between 10% and 95% charge, with a 30 kW inverter.</p></details>
+<details><summary>Forecasting and risk</summary><p class="muted">LightGBM quantile models for load and solar, Tobit correction for demand hidden by cuts, conformal calibration of the range, and correlated scenarios to size the energy gap.</p></details>
+<details><summary>Optimisation and network check</summary><p class="muted">A rolling linear programme solved with HiGHS over 18 hours, followed by a LinDistFlow voltage check and transformer loading limits.</p></details>
+<details><summary>Live service</summary><p class="muted">Python workers, PostgreSQL and Redis, with a FastAPI service that streams each step to the console over a WebSocket. If the stream drops, the console falls back to polling and then to its last known state.</p></details></div></div></section>

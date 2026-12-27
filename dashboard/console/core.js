@@ -42,8 +42,10 @@ function renderProt() {
     const cls = ok ? 'ok' : 'bad';
     return `<span class="node ${cls}" title="${esc(n.name)}: on the priority lane (islanded by the transfer switch, never shed)">${shield()} ${esc(n.name)}</span>`;
   };
+  const chip = $('.syn-chip'), some = D.dt_ids.some(i => D.dts[i].live);
+  if (chip) chip.textContent = document.body.dataset.view === 'ops' ? (some ? 'Live weather at LIVE-1, rest simulated' : 'Simulated feed') : DTX(id).live ? 'Live weather, modelled demand' : 'Simulated feed';
   $('#prot').innerHTML = `<span class="lbl">Priority lane · ${esc(id)}</span>${D.feeder.critical_nodes.map(nd).join('')}
-    <span class="stat">${ok ? `<b>Protected</b> so far in the simulated day (${esc(clk.clock || '--:--')}): 0 min critical outage at ${state.size} kWh` : `<b style="color:#ff8a80">${f0(sm.crit_outage_min_with)} min critical outage</b> so far today at ${state.size} kWh (B0: ${f0(sm.crit_outage_min_without)} min)`} ${tag('SIM')}</span>`;
+    <span class="stat">${ok ? `<b>Protected</b> so far ${DTX(id).live ? 'today' : 'in the simulated day'} (${esc(clk.clock || '--:--')}): 0 min critical outage at ${state.size} kWh` : `<b style="color:#ff8a80">${f0(sm.crit_outage_min_with)} min critical outage</b> so far today at ${state.size} kWh (B0: ${f0(sm.crit_outage_min_without)} min)`} ${tag('SIM')}</span>`;
 }
 function setSize(b) { state.size = b; renderBsel(); renderProt(); renderActive(); }
 function setTab(t) {

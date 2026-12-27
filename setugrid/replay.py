@@ -60,6 +60,11 @@ TIER = {"tier_crit_kwh": "critical", "tier_ess_kwh": "essential", "tier_comf_kwh
 
 
 # ------------------------------------------------------------------ data
+def pv_kw(feeder, ghi, tamb):
+    """Rooftop solar output (kW) from sunshine (W/m2) and air temperature: 85 % system efficiency, 0.4 % loss per degree above 25 C in the cell."""
+    return np.clip(feeder.pv_kwp * 0.85 * ghi / 1000 * (1 - 0.004 * (tamb + 0.03 * ghi - 25)), 0, None)
+
+
 def load_site(key, feeder=RN1):
     """Year of 15-min data for one site in the simulator's own format (see datagen.build_year)."""
     z = np.load(os.path.join(REAL_DIR, f"{key}.npz"))
@@ -73,8 +78,7 @@ def load_site(key, feeder=RN1):
     at = lambda k: np.interp(t_s, t_h, np.maximum(z[k], 0) if k != "t2m" else z[k]).reshape(N_DAYS, N)
     ghi, ghi_c, tamb = at("ghi"), at("ghi_clear"), at("t2m")
     ghi = np.minimum(ghi, 1.05 * ghi_c)
-    pv_of = lambda g: np.clip(feeder.pv_kwp * 0.85 * g / 1000 * (1 - 0.004 * (tamb + 0.03 * g - 25)), 0, None)
-    pv, pv_clear = pv_of(ghi), pv_of(ghi_c)
+    pv, pv_clear = pv_kw(feeder, ghi, tamb), pv_kw(feeder, ghi_c, tamb)
     days = [START + timedelta(days=i) for i in range(N_DAYS)]
     weekend = np.array([d.weekday() >= 5 for d in days])
     festival = np.array([d.strftime("%Y-%m-%d") in FESTIVALS for d in days])

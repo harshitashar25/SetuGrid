@@ -113,6 +113,7 @@ function applyStep(id, ev) {
     if (!S.ledger.length || S.ledger[S.ledger.length - 1].clock !== x.ledger.clock || S.ledger[S.ledger.length - 1].t !== x.ledger.t) S.ledger.push(x.ledger);
   }
   if (ev.gar) { const r = e.gar_remaining; r.likely[s] = ev.gar.likely; r.p80[s] = ev.gar.p80; r.p90[s] = ev.gar.p90; }
+  if (rd.live) e.live = rd.live;
   e.clock = Object.assign({}, e.clock, { live: true, slot: s, clock: ev.clock, ts: ev.ts });
   return true;
 }

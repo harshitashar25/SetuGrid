@@ -1,4 +1,5 @@
--- SetuGrid live schema. Every time-series table is keyed by dt_id. ALL DATA IS SIMULATED.
+-- SetuGrid live schema. Every time-series table is keyed by dt_id. All data is simulated, except the live
+-- weather in live_days and readings.live and the recorded cuts used with it (see live/live_feed.py).
 CREATE TABLE IF NOT EXISTS dts (
     dt_id        text PRIMARY KEY,
     name         text NOT NULL,
@@ -28,6 +29,16 @@ CREATE TABLE IF NOT EXISTS readings (
     slot        int,
     source      text NOT NULL DEFAULT 'simulator',
     PRIMARY KEY (dt_id, ts)
+);
+-- Live-weather neighbourhood only: the weather behind the reading, where it came from, and the exact values the controller used.
+ALTER TABLE readings ADD COLUMN IF NOT EXISTS live jsonb;
+CREATE TABLE IF NOT EXISTS live_days (
+    dt_id    text NOT NULL REFERENCES dts(dt_id),
+    epoch    int NOT NULL,
+    origin   timestamptz NOT NULL,
+    weather  jsonb NOT NULL,                  -- past days and the day's forecast as known when first fetched
+    source   text NOT NULL,
+    PRIMARY KEY (dt_id, epoch)
 );
 CREATE INDEX IF NOT EXISTS readings_epoch_idx ON readings (dt_id, epoch, ts);
 

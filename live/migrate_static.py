@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from . import db, settings
 from .db import J
 from setugrid import export
+from setugrid.config import RN1
 from setugrid.control import Ledger
 
 ROOT = os.path.dirname(db.HERE)
@@ -58,7 +59,12 @@ def migrate(conn, log=print):
                  blurb=excluded.blurb, feeder=excluded.feeder, config=excluded.config""",
             (dt["id"], f.name, f.dt_kva, f.n_households, f.n_shops, f.pv_kwp, dt["scenario"], cfg["battery_kwh"], dt["blurb"],
              J(f.to_dict()), J(cfg)))
-    n["dts"] = len(export.DTS)
+    f = RN1                                    # same modelled neighbourhood as the replay, on the real clock (live/live_feed.py)
+    conn.execute("insert into dts (dt_id,name,kva,n_households,n_shops,pv_kwp,scenario,battery_kwh,blurb,feeder,config,is_simulated) "
+                 "values ('LIVE-1',%s,%s,%s,%s,%s,'LIVE',30,%s,%s,%s,true) on conflict (dt_id) do update set blurb=excluded.blurb, feeder=excluded.feeder, config=excluded.config",
+                 (f.name, f.dt_kva, f.n_households, f.n_shops, f.pv_kwp, "Live weather at Saharsa, cuts recorded there on the same date in 2017-18, modelled demand.",
+                  J(f.to_dict()), J(dict(seed=4000, live=dict(site="saharsa")))))
+    n["dts"] = len(export.DTS) + 1
 
     # ---- static results blobs, served by /api/results
     for k in STATIC_KEYS:

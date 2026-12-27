@@ -27,10 +27,10 @@ function stepText(i, c) {
   if (!F) return 'No day-ahead forecast has been issued for this day yet.';
   const g = F.gar_window_gross_kwh;
   if (i === 0) return `Gap-at-Risk for 17:30–23:30: <b>${f0(g.likely)}</b> kWh likely · <b>${f0(g.p80)}</b> at 80% · <b>${f0(g.p90)}</b> at 90% ${tag('SIM')}. Chance of any shortfall ${f0(F.prob_any_gap * 100)}% from ${F.n_samples} simulated evenings. DISCOM curtailment ${F.curtailment.announced ? `announced day-ahead for ${hh(F.curtailment.start_slot)}–${hh(F.curtailment.start_slot + F.curtailment.dur_slots)} (simulated signal)` : 'not announced'}.`;
-  if (i === 1) return now < 52 ? `Not reached yet (simulated time ${hh(now)}). At 13:00 the battery state of charge is recorded here.` :
+  if (i === 1) return now < 52 ? `Not reached yet (now ${hh(now)}). At 13:00 the battery state of charge is recorded here.` :
     `Battery state of charge at 13:00: <b>${f1(T.soc[52])} kWh</b> of ${size} kWh. Pump and charger cohorts get a WhatsApp nudge to run 11:00–14:00 ${tag('SPEC')}. Flexible load moved out of the evening so far: ${f1(sm.flex_shifted_kwh)} kWh ${tag('SIM')}.`;
   if (i === 2) {
-    if (now < 70) return `Not reached yet (simulated time ${hh(now)}). Reserve target now: ${f1(T.reserve[now])} kWh above the minimum SoC.`;
+    if (now < 70) return `Not reached yet (now ${hh(now)}). Reserve target now: ${f1(T.reserve[now])} kWh above the minimum SoC.`;
     const eff = usable * 0.95, crit = dt.crit_evening_kw || 8;
     return `At 17:30 the battery holds <b>${f1(sm.soc_at_1730)} kWh</b>; reserve target ${f1(sm.reserve_at_1730)} kWh above the minimum SoC. ${g.p90 > usable ? `GaR at 90% (${f0(g.p90)} kWh) exceeds what ${size} kWh can hold, so the battery is fully reserved. No peak shaving this evening.` : `GaR at 90% (${f0(g.p90)} kWh) fits inside the battery; the rest of the usable capacity stays available for peak relief.`}
       <br><span class="small muted">Energy check: ${f1(usable)} kWh usable × 0.95 ≈ ${f1(eff)} kWh ≈ ${f1(eff / crit)} h of the ${f1(crit)} kW evening critical load ${tag('SIM')}. Longest simulated trip: 2 h ${tag('ASM')}.</span>`;
@@ -136,7 +136,7 @@ function kpiHtml(c) {
 }
 function clockChip(c) {
   const k = c.dt.clock || {};
-  return `<span class="live-pill ${LIVE_OK() ? 'on' : 'off'}">${LIVE_OK() ? 'Live' : 'Offline'}</span> simulated time <b class="num">${esc(k.clock || '--:--')}</b> · day ${k.day != null ? k.day + 1 : '–'} of the run`;
+  return `<span class="live-pill ${LIVE_OK() ? 'on' : 'off'}">${LIVE_OK() ? 'Live' : 'Offline'}</span> ${c.dt.live ? 'real' : 'simulated'} time <b class="num">${esc(k.clock || '--:--')}</b>${c.dt.live ? '' : ` · day ${k.day != null ? k.day + 1 : '–'} of the run`}`;
 }
 const LIVE_OK = () => !!(window.LIVE && window.LIVE.connected);
 

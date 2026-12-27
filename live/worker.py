@@ -24,7 +24,7 @@ import json, signal, sys, time, traceback
 from datetime import timedelta
 import numpy as np
 import redis
-from . import settings, db, common, bundle, setushare
+from . import settings, db, common, bundle, live_feed, setushare
 from .db import J
 from .ledger import PgLedger, LedgerDiverged
 from setugrid import sim, export
@@ -68,7 +68,7 @@ class SizeEngine:
         self.ledger.preload_known(origin)
         n_warm = settings.N_WARM
         self.gen = sim.simulate_iter(
-            data, n_warm, settings.EPOCH_DAYS, controller_cfg(conn, dt["dt_id"], size, origin), kn, seed=common.epoch_seed(dt, epoch), feeder=dt["feeder"],
+            data, n_warm, dt["epoch_days"], controller_cfg(conn, dt["dt_id"], size, origin), kn, seed=common.epoch_seed(dt, epoch), feeder=dt["feeder"],
             ledger=self.ledger, trace=False, observe=lambda g: self.reading if g >= n_warm * N else None,
             fc_cache=caches["fc"], bank_cache=caches["bank"], want_gar=primary)
         self.g = (n_warm - 1) * N                       # next global step the generator will execute
@@ -106,6 +106,8 @@ class DtRunner:
             return
         t0 = time.time()
         data = common.build_epoch_data(self.dt, ep)
+        if self.dt["live"]:                                    # learned per day from its date, so a restart on any day learns the same
+            self.kn = live_feed.knowledge(self.dt, origin.astimezone(settings.IST).date())
         self.data, self.epoch, self.origin = data, ep, origin
         caches = dict(fc={}, bank={})
         self.engines = {s: SizeEngine(conn, self.dt, ep, origin, data, self.kn, s, caches, primary=(s == self.dt["battery_kwh"])) for s in SIZES}
@@ -122,17 +124,21 @@ class DtRunner:
             self.issue_forecast(conn, 0, origin - timedelta(hours=12), publish=False)          # day-ahead for the first playable day
         for k in range(target):                                                                    # replay from the dataset (no stream)
             d, s = divmod(k, N)
-            self.process(conn, self._replay_msg(d, s), publish=False)
+            self.process(conn, self._replay_msg(d, s, conn), publish=False)
 
-    def _replay_msg(self, d, s):
-        rd = common.reading_from_data(self.dt, self.data, d, s)
+    def _replay_msg(self, d, s, conn):
         ts = db.slot_ts(self.origin, d, s)
+        if self.dt["live"]:                                    # what was really received, not what was forecast
+            comps, volts, up, info = conn.execute("select components,voltage_pu,grid_up,live from readings where dt_id=%s and ts=%s", (self.dt["dt_id"], ts)).fetchone()
+            rd = dict(load_kw=sum(comps[c] for c in ("crit", "ess", "comf", "flex")), solar_kw=info["solar_kw"], voltage_pu=volts, grid_up=up, tamb=info["temp_c"], components=comps, live=info)
+        else:
+            rd = common.reading_from_data(self.dt, self.data, d, s)
         return dict(dt_id=self.dt["dt_id"], epoch=self.epoch, day=d, slot=s, ts=ts.isoformat(), origin=self.origin.isoformat(),
                     clock=f"{s // 4:02d}:{(s % 4) * 15:02d}", backfill=True, **rd)
 
     # -- forecasts ----------------------------------------------------------------------------------------------
     def issue_forecast(self, conn, target_d, issued_ts, publish=True, r=None):
-        if target_d >= settings.EPOCH_DAYS:
+        if target_d >= self.dt["epoch_days"]:
             return
         dt = self.dt
         f = export._day_forecast(self.data, self.kn, settings.N_WARM + target_d, dt["feeder"], None, rng_seed=1000 * self.epoch + target_d)
@@ -259,12 +265,12 @@ class DtRunner:
                 if s == N - 1:
                     self._route_released_comfort(conn, current_day)
             # forecast for tomorrow is issued at 12:00 (slot 48) of each live day
-            if s == 48 and msg["day"] + 1 < settings.EPOCH_DAYS:
+            if s == 48 and msg["day"] + 1 < self.dt["epoch_days"]:
                 self.issue_forecast(conn, msg["day"] + 1, ts, publish=publish, r=r)
         self.expected = (d, s + 1) if s + 1 < N else (d + 1, 0)
         if publish and r is not None:
             ev = dict(type="step", dt_id=self.dt["dt_id"], epoch=self.epoch, day=d, slot=s, ts=msg["ts"], clock=msg["clock"], primary=self.dt["battery_kwh"],
-                      reading=dict(load_kw=msg["load_kw"], solar_kw=msg["solar_kw"], voltage_pu=msg["voltage_pu"], grid_up=msg["grid_up"]),
+                      reading=dict(load_kw=msg["load_kw"], solar_kw=msg["solar_kw"], voltage_pu=msg["voltage_pu"], grid_up=msg["grid_up"], live=msg.get("live")),
                       sizes=sizes_out, without=wo, gar=gar_row)
             payload = db.dumps(ev)
             r.set(common.LATEST.format(dt=self.dt["dt_id"]), payload)
@@ -350,7 +356,7 @@ def main():
     runners = {}
     for i in ids:
         t0 = time.time()
-        kn = sim.make_knowledge(SCENARIOS[dts[i]["scenario"]], 9100, dts[i]["feeder"])      # P0 shadow-mode learning, as in the batch demo
+        kn = None if dts[i]["live"] else sim.make_knowledge(SCENARIOS[dts[i]["scenario"]], 9100, dts[i]["feeder"])      # P0 shadow-mode learning, as in the batch demo
         runners[i] = DtRunner(dts[i], kn)
         log(f"[{i}] risk model + residual library ready ({time.time() - t0:.1f}s)")
         try:

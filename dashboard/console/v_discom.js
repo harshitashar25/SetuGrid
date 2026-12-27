@@ -85,7 +85,7 @@ function kpisHtml() {
 }
 function clockHtml() {
   const dt = DTX(state.dt), k = dt.clock || {}, on = !!(window.LIVE && window.LIVE.connected);
-  return `<span class="live-pill ${on ? 'on' : 'off'}">${on ? 'Live' : 'Offline'}</span> simulated time <b class="num">${esc(k.clock || '--:--')}</b> · day ${k.day != null ? k.day + 1 : '–'} of the run · feed: <b>simulator</b> (not hardware)`;
+  return `<span class="live-pill ${on ? 'on' : 'off'}">${on ? 'Live' : 'Offline'}</span> ${SG.D.dts[state.dt].live ? 'real' : 'simulated'} time <b class="num">${esc(k.clock || '--:--')}</b> ${SG.D.dts[state.dt].live ? ' · live weather, recorded cuts, modelled demand (not hardware)' : ` · day ${k.day != null ? k.day + 1 : '–'} of the run · feed: <b>simulator</b> (not hardware)`}`;
 }
 function tick() {
   if (!$('#dc-kpis')) return;

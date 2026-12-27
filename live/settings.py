@@ -31,6 +31,9 @@ SLOT_MIN = 15
 # Solar-assisted islanding: keep a capped share of rooftop solar running during a cut (simulated). ISLAND_PV=0 restores the old behaviour.
 ISLAND_PV = os.environ.get("ISLAND_PV", "1") != "0"
 
+# One neighbourhood on the real clock with live weather from the internet (live/live_feed.py). LIVE_WEATHER=0 turns it off.
+LIVE_WEATHER = os.environ.get("LIVE_WEATHER", "1") != "0"
+
 # Demo accounts (hard-coded on purpose for this scope; override passwords via env in any shared deployment).
 DEMO_USERS = {
     "discom":    dict(password=os.environ.get("PW_DISCOM", "discom-demo"), role="discom_operator", dts="*", name="DISCOM operator (all DTs)"),

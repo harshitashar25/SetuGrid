@@ -13,12 +13,17 @@ function site(id) {
   const e = D.dts[id], S = e.sizes[String(state.size)], T = S.trace, sm = S.summary, n = nowSlot(id), has = T.soc[n] != null, up = T.up[n] !== 0;
   const shed = has ? T.shed[n].reduce((a, x) => a + x, 0) : 0, F = e.forecast, g = F && F.gar_window_gross_kwh, soc = has ? 100 * T.soc[n] / state.size : null;
   const pill = !has ? '<span class="pill mute">Waiting for data</span>' : up ? '<span class="pill ok">Grid on</span>' : '<span class="pill bad">Grid off, running on battery</span>';
-  return `<article class="card site"><header><div><h2>${esc(id)}</h2><span class="small muted">${esc(e.scenario_name || '')} · ${esc((e.clock && e.clock.clock) || '--:--')}</span></div>${pill}</header>
+  return `<article class="card site"><header><div><h2>${esc(id)}</h2><span class="small muted">${esc(e.scenario_name || '')} · ${esc((e.clock && e.clock.clock) || '--:--')}</span></div>${pill}</header>${weather(e.live)}
     <dl><div><dt>Power needed</dt><dd>${has ? f0(T.load[n]) + ' kW' : '–'}</dd></div><div><dt>Battery</dt><dd>${has ? f0(soc) + '%' : '–'}</dd></div><div><dt>Lanes waiting</dt><dd>${has ? shed + ' of 4' : '–'}</dd></div></dl>
     <div class="soc" role="img" aria-label="Battery charge ${has ? f0(soc) : 0}%"><i style="width:${has ? soc : 0}%"></i></div>
     <div class="chartwrap">${dayChart(id)}</div>
     <p class="small ${sm.critical_protected ? '' : 'alert'}">${sm.critical_protected ? 'Critical services have had no cut today.' : `Critical services lost ${f0(sm.crit_outage_min_with)} minutes today.`} ${g ? `Evening risk: up to ${f0(g.p90)} kWh short (90% confidence).` : 'No forecast for today yet.'}</p>
     <div class="acts"><a class="btn pri" href="#day" data-dt="${esc(id)}">Replay the day</a><a class="btn" href="#transformer" data-dt="${esc(id)}">Transformer details</a></div></article>`;
+}
+function weather(w) {
+  if (!w) return '';
+  const day = new Date(w.cuts_from + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), at = new Date(w.fetched_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  return `<p class="live-wx"><b>${f1(w.temp_c)} °C, ${w.sun_w_m2 < 1 ? 'no sun' : 'sunshine ' + f0(w.sun_w_m2) + ' W/m²'}</b> at Saharsa. ${w.status === 'live' ? `Live weather estimate, fetched ${at}` : `Weather service unreachable, using the forecast fetched ${at}`} (<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>). Updates every 15 minutes. Cuts are those recorded here on ${day}. Demand is modelled.</p>`;
 }
 function events() {
   const out = [];
@@ -49,7 +54,7 @@ function paint() {
 }
 R.opsTick = paint;
 R.ops = function () {
-  $('#v-ops').innerHTML = `<h1>Operations</h1><p class="lead">Every neighbourhood on this account, updated with each reading. ${tag('SIM')}</p>
+  $('#v-ops').innerHTML = `<h1>Operations</h1><p class="lead">Every neighbourhood on this account, updated with each reading. ${D.dt_ids.some(id => D.dts[id].live) ? 'LIVE-1 runs on the real clock with live weather. The others are made-up scenarios on a fast clock.' : ''} ${tag('SIM')}</p>
     <div class="grid g3" id="ops-kpi"></div><div class="sites" id="ops-sites"></div>
     <div class="card" style="margin-top:18px"><h2>Recent events</h2><div id="ops-ev" style="overflow:auto"></div></div>
     <p class="small muted" style="margin-top:12px">In the charts, dashed grey is power needed, teal is power served and red bands are cuts.</p>`;

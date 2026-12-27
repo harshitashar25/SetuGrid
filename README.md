@@ -4,8 +4,8 @@ Yuva Yodha Energy Tech Hackathon 2026, Challenge 03 (grid reliability and renewa
 A synthetic-data simulation of a 160 kVA rural distribution transformer ("RN-1") with a shared battery, flexible
 loads and a protected critical lane, plus a public website and an operator console. It now also runs as a **continuously running, persisted, real-time application** (below).
 
-**Two kinds of evidence, never mixed.** The live feed and scenarios S1-S4 are synthetic. The replay on the website's *Evidence* page uses **measured** Indian
-supply interruptions (Prayas ESMI) and real weather (NASA POWER) against a **modelled** neighbourhood. No hardware has been tested on a real feeder.
+**Two kinds of evidence, never mixed.** The live feed and scenarios S1-S4 are synthetic, except LIVE-1 (below). The replay on the website's *Evidence* page uses **measured** Indian
+supply interruptions (Prayas ESMI) and satellite-based weather estimates for the same days (NASA POWER) against a **modelled** neighbourhood. No hardware has been tested on a real feeder.
 
 ![SetuGrid architecture: data, electricity and money flows](dashboard/assets/architecture.svg)
 
@@ -53,6 +53,11 @@ esmi@prayaspune.org. Weather from the NASA Langley Research Center POWER project
 
 ### What is real and what is simulated (read this first)
 
+* **LIVE-1 runs on the real clock with live weather** (`live/live_feed.py`): sunshine and temperature at Saharsa from the
+  [Open-Meteo](https://open-meteo.com) API every 15 minutes (weather-model estimates, CC BY 4.0, free for non-commercial use, no key). Cuts are the ones
+  recorded there on the same date in 2017-18, because no public live feed exists for one transformer. Demand, solar output and battery are modelled.
+  If the API cannot be reached, the day's stored forecast is used and the console says so. `LIVE_WEATHER=0` turns it off. If the controller code
+  changes during a day, LIVE-1 may pause until midnight, because the ledger refuses a day that no longer matches.
 * **The DT-meter feed is a simulator** (`live/telemetry.py`) standing in for the meters / edge gateways of the pilot phase. It
   replays a deterministic synthetic feeder on a demo clock (one 15-minute step per 5 s in the evening window, 1 s otherwise).
   Nothing in this repository talks to real hardware or to any DISCOM system, and the console says so on every screen.
@@ -77,7 +82,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 docker compose up -d postgres redis                 # PostgreSQL on 127.0.0.1:5433, Redis on 6379
 .venv/bin/python -m live.migrate_static             # schema + one-off load of results.json / evaluation / RN-1 year / M&V ledger
 .venv/bin/python -m live.worker &                   # control-loop worker
-.venv/bin/python -m live.telemetry &                # simulated DT meters for RN-1, RN-2, RN-3
+.venv/bin/python -m live.telemetry &                # LIVE-1 (live weather) and simulated DT meters for RN-1, RN-2, RN-3
 .venv/bin/uvicorn live.api:app --port 8000          # API + WebSocket + console  ->  http://localhost:8000
 ```
 
@@ -172,6 +177,7 @@ After deploying, open `/api/health` (should list all three DTs with small `secon
 | Path | What it is |
 |---|---|
 | `live/schema.sql`, `db.py`, `migrate_static.py`, `setushare.py` | PostgreSQL schema, synthetic SetuShare domain, one-off migration of the batch output |
+| `live/live_feed.py` | LIVE-1: live weather, recorded cuts, modelled demand |
 | `live/telemetry.py` | Step 2: async simulated DT meters, demo clock, DB + Redis stream |
 | `live/worker.py`, `common.py`, `ledger.py`, `bundle.py` | Step 3: control-loop worker, Postgres-backed hash-chained ledger, dashboard bundle assembly |
 | `live/api.py`, `auth.py` | REST, WebSocket per DT, JWT roles, DT-scoped SetuShare read/settlement routes |

@@ -22,7 +22,8 @@ from .ledger import verify_chain
 ROOT = os.path.dirname(db.HERE)
 DASH = os.path.join(ROOT, "dashboard")
 DATA_NOTICE = ("SIMULATED DATA. The DT-meter feed is produced by a simulator standing in for pilot-phase hardware; the DISCOM curtailment "
-               "signal is simulated too. No real hardware or DISCOM system is connected.")
+               "signal is simulated too. No real hardware or DISCOM system is connected. LIVE-1 uses live weather estimates (Open-Meteo) and cuts "
+               "recorded at Saharsa in 2017-18; its demand, solar output and battery are modelled.")
 
 
 class Hub:
@@ -154,6 +155,8 @@ def list_dts(user=Depends(auth.current_user)):
             if not auth.can_see(user, i):
                 continue
             row = bundle.dt_row(c, i)
+            if row["config"].get("live") and not c.execute("select 1 from readings where dt_id=%s limit 1", (i,)).fetchone():
+                continue                                       # no weather received yet, so there is nothing to show
             out.append(dict(dt_id=i, name=row["name"], kva=row["kva"], n_households=row["n_households"], n_shops=row["n_shops"], pv_kwp=row["pv_kwp"],
                             scenario=row["scenario"], installed_battery_kwh=row["battery_kwh"], blurb=row["blurb"], clock=_live_stamp(c, i), simulated=True))
         return out

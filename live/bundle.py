@@ -123,6 +123,9 @@ def day_bundle(conn, dt_id):
                       (dt_id, src, day_start, end, W0, W1)).fetchall()
     vals = [float(x[0]) for x in cr if x[0] is not None]
     entry["crit_evening_kw"] = float(np.mean(vals)) if vals else (feeder["critical_nodes"] and sum(n["night_kw"] for n in feeder["critical_nodes"]))
+    if dt["config"].get("live"):
+        r = conn.execute("select live from readings where dt_id=%s and live is not null order by ts desc limit 1", (dt_id,)).fetchone()
+        entry["live"] = r and r[0]
     entry["gar_remaining"] = _gar_remaining(conn, dt_id, day_start, end)
     return entry
 
@@ -137,6 +140,8 @@ def _gar_remaining(conn, dt_id, day_start, end):
 
 def _scn_name(k):
     from setugrid.config import SCENARIOS
+    if k == "LIVE":
+        return "Live weather, Saharsa"
     return SCENARIOS[k].name
 
 

@@ -2,7 +2,7 @@
 ---
 <section class="sec"><div class="wrap"><ol class="loop">
 <li><div class="n">1</div><div><h3>Sense</h3><p>Read power, voltage and battery charge at the transformer.</p></div><p class="out">Today a simulator provides these readings.</p></li>
-<li><div class="n">2</div><div><h3>Forecast</h3><p>Estimate demand and solar for the day ahead, as a range rather than a single number.</p></div><p class="out">On real weather, the solar forecast missed by {{sol_mae}} kW on average. Assuming tomorrow repeats today missed by {{sol_per}} kW.</p></li>
+<li><div class="n">2</div><div><h3>Forecast</h3><p>Estimate demand and solar for the day ahead, as a range rather than a single number.</p></div><p class="out">On past weather at the six sites, the solar forecast missed by {{sol_mae}} kW on average. Assuming tomorrow repeats today missed by {{sol_per}} kW.</p></li>
 <li><div class="n">3</div><div><h3>Weigh the risk</h3><p>Combine the range with the chance of a cut to find how much energy could be missing. We call this Gap-at-Risk.</p></div><p class="out">A 90% figure means the shortfall should stay below it nine days in ten.</p></li>
 <li><div class="n">4</div><div><h3>Decide</h3><p>With the grid on, plan when to charge and hold the battery. In a cut, decide who gets power now and what to keep for later.</p></div><p class="out">An optimiser plans in about {{solve}} ms. In a cut, a short rule takes over.</p></li>
 <li><div class="n">5</div><div><h3>Check</h3><p>Test the plan against voltage, transformer and battery limits before anything moves.</p></div><p class="out">The fast voltage check stayed within {{ac_err}} per unit of a full power-flow solver in {{ac_n}} cases.</p></li>

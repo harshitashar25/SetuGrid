@@ -60,14 +60,25 @@ class WebsiteTests(unittest.TestCase):
 
     def test_headline_figures_come_from_the_replay(self):
         with open(os.path.join(build.ROOT, "out", "replay.json")) as f: r = json.load(f)
-        pct = abs(r["pooled"]["comparisons"]["SG_cautious_vs_B0"]["unserved_kwh"]["pct"])
+        pct = abs(r["pooled"]["comparisons"]["SG_value_wear_vs_B0"]["unserved_kwh"]["pct"])
         for page in ("index.html", "evidence/index.html"):
             self.assertIn(f"<b>{pct:.0f}%</b>", self.files[page])
 
     def test_evidence_page_wording_still_matches_the_results(self):
-        """The prose says the rules do slightly better overall and SetuGrid better for critical services. Rewrite it if that changes."""
-        with open(os.path.join(build.ROOT, "out", "replay.json")) as f: c = json.load(f)["pooled"]["comparisons"]["SG_cautious_vs_B1_cautious"]
-        self.assertGreater(c["value_lost_rs"]["pct"], 0); self.assertGreater(c["tier_ess_kwh"]["pct"], 0); self.assertLess(c["crit_outage_min"]["pct"], 0)
+        """The prose says SetuGrid loses clearly less value than the rules, critical services are a tie, and the protective setting wins on both."""
+        with open(os.path.join(build.ROOT, "out", "replay.json")) as f: p = json.load(f)["pooled"]["comparisons"]
+        c, w, o = (p[k] for k in ("SG_value_wear_vs_B1_cautious", "SG_value_crit_vs_B1_cautious", "SG_value_wear_vs_B1_value"))
+        self.assertLess(c["value_lost_rs"]["ci90"][1], 0); self.assertLess(c["tier_ess_kwh"]["ci90"][1], 0)
+        self.assertTrue(c["crit_outage_min"]["ci90"][0] < 0 < c["crit_outage_min"]["ci90"][1])
+        self.assertLess(w["crit_outage_min"]["ci90"][1], 0); self.assertLess(w["value_lost_rs"]["ci90"][1], 0)
+        self.assertTrue(o["value_lost_rs"]["ci90"][0] < 0 < o["value_lost_rs"]["ci90"][1])
+        from setugrid.economics import ASSUMPTIONS
+        self.assertEqual(build.CYCLE_LIFE, ASSUMPTIONS["cycle_life"])
+
+    def test_what_if_answers_still_match_the_stress_study(self):
+        """How it works says a history that is wrong either way costs value, and that one far too long does worse than simple rules."""
+        with open(os.path.join(build.ROOT, "out", "stress.json")) as f: p = {k: v["value_lost_rs"] for k, v in json.load(f)["pooled"].items()}
+        self.assertGreater(p["history_3x_too_short"], p["size_30"]); self.assertGreater(p["history_3x_too_long"], p["rules_1.0"])
 
 
 if __name__ == "__main__":

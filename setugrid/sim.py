@@ -94,6 +94,9 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                     rooftop PV reconnects, capped at the inverter rating, after a 5-minute reconnection delay.
       island_pv_max_kw : tighter cap on that PV (e.g. a vendor's battery-per-kWp guideline).
       risk_window : 'evening' (17:30-23:30 only) or 'all' (gap over the next 6 h, at every hour of the day).
+      island_policy : 'plan' (the LP's first step) or 'value' (control.value_island_action: ration by the chance the cut goes on,
+                    learned from past cuts). crit_weight scales what is kept for the priority lane.
+      wear_rs     : battery wear in Rs per kWh moved (None = the optimiser's old 0.4, which is far below replacement cost; see economics.wear_rs_per_kwh).
       cap_kvar    : fixed LT capacitor at the DT (loss reduction). Not the battery inverter: at roughly 1 % converter loss,
                     supplying 20-30 kvar all day would cost more energy than it saves on a feeder this size.
     Live-service hooks (all optional; None reproduces the batch behaviour exactly):
@@ -111,6 +114,9 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
     island_pv_max = float(cfg.get("island_pv_max_kw", np.inf))
     risk_all = cfg.get("risk_window", "evening") == "all"
     cap_kvar = float(cfg.get("cap_kvar", 0.0))
+    value_policy = cfg.get("island_policy", "plan") == "value"
+    crit_weight = float(cfg.get("crit_weight", 1.0))
+    past_cuts = kn.risk.durations() * float(cfg.get("cut_length_scale", 1.0)) if value_policy else None    # scale: stress test of a wrong history
     n_days = n_warm + n_eval
     share = np.array(feeder.lane_share)
     eta = bat.eta_one_way
@@ -262,7 +268,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                              flex_in_mask=np.array([1.0 if (11 <= ((s + a) % N) / 4 < 14 or ((s + a) % N) / 4 < 5.5) else 0.0
                                                     for a, _ in O.PERIOD_SLOTS]),
                              soc0=soc, battery=bat, feeder=feeder, p_max=p_max, lane_hist=lane_hist.copy(),
-                             flex_backlog=flex_backlog, flex_alpha=alpha, island_pv_kw=min(p_max, island_pv_max) if island_pv else 0.0)
+                             flex_backlog=flex_backlog, flex_alpha=alpha, island_pv_kw=min(p_max, island_pv_max) if island_pv else 0.0, wear_rs=cfg.get("wear_rs"))
             plan = O.solve_plan(pi)
             t_solve = plan.solve_ms
             if plan.ok and p_fail and inj.random() < p_fail:       # fault injection: solver failure
@@ -284,6 +290,18 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
         out_rem_h = max(3, 6 - out_el) * DT_H if not up else 1.5
         # island PV: never above the grid-forming inverter's rating; first slot loses 5 of 15 min to the reconnection delay
         pv_isl = min(pvk, p_max, island_pv_max) * (2 / 3 if out_el == 1 else 1.0) if (island_pv and not up) else 0.0
+
+        rationed = value_policy and not up and (a_opt is not None or kind == "RULES")
+        if rationed:
+            surv = C.outage_survival(past_cuts, out_el)
+            for e in ann:                                               # an announced cut has a known end
+                if e["start"] <= g < e["start"] + e["dur"]:
+                    surv = (np.arange(72) < e["start"] + e["dur"] - g).astype(float)
+            cf = crit_frac[s]
+            v = dict(priority=cf * VOLL["critical"] + (1 - cf) * VOLL["essential"], essential=VOLL["essential"], comfort=VOLL["comfort"])
+            pv_ahead = np.minimum(pv72[1:], min(p_max, island_pv_max)) if island_pv else np.zeros(71)
+            a_opt = C.value_island_action(feeder, bat, soc, p_max, loads, {c: arr[c][1:] for c in COMPS}, pv_isl, pv_ahead,
+                                          surv[1:], lane_hist, v, crit_weight)
 
         def realize(a):
             """Apply guard + island physics to an action; return executed values and check result."""
@@ -399,6 +417,8 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                                comfort_curtail=[round(float(x), 2) for x in a_opt["curtail"]],
                                flex_out_kw=round(a_opt["flex_out"], 2), flex_in_kw=round(a_opt["flex_in"], 2))
             isl = dict(island_pv_kw=round(0.0 if up else float(used_pv), 2)) if island_pv else {}    # key present only when the option is on
+            if value_policy:
+                isl["policy"] = "ration" if rationed and source == "optimiser" else "plan"
             ledger.append(dict(
                 t=int(g - n_warm * N), clock=f"{int(hour):02d}:{int((hour % 1) * 60):02d}", day=int(d - n_warm),
                 grid_up=up, source=source, fallback=fall_reason, overrides=guard_reasons,
@@ -412,6 +432,9 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                               critical_served=bool(un_crit <= 1e-6)),
                 reserve_kwh=round(reserve_now, 1)))
         shadow_price, shadow_price_status = _price_for_action(plan, source)
+        if rationed and source == "optimiser":                      # the plan was not used: price the best unmet need, which one more kWh would serve
+            shadow_price = float(next((x for x, u in ((v["priority"], un_crit), (v["essential"], un_ess), (v["comfort"], un_comf)) if u > 1e-6), 0.0))
+            shadow_price_status = "valid"
         soc = soc_new
         yield dict(g=g, d=d, s=s, live=g >= n_warm * N, loads=loads, pv=pvk, up=up, tamb=tamb, source=source,
                    fallback=fall_reason, overrides=guard_reasons, planned_batt_kw=None if a_opt is None else float(a_opt["batt_kw"]),

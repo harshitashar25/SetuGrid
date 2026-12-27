@@ -29,6 +29,15 @@ class SetuShareAuthTests(unittest.TestCase):
             auth.require_dt("RN-2", community)
         self.assertEqual(scope_error.exception.status_code, 403)
 
+    def test_repeated_wrong_passwords_are_refused_for_a_while(self):
+        now = [0.0]
+        lim = auth.LoginLimiter(most=3, window_s=60, clock=lambda: now[0])
+        for _ in range(3):
+            self.assertEqual(lim.wait_s("a"), 0); lim.fail("a")
+        self.assertGreater(lim.wait_s("a"), 0); self.assertEqual(lim.wait_s("b"), 0)
+        now[0] = 61
+        self.assertEqual(lim.wait_s("a"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

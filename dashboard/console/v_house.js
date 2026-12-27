@@ -63,7 +63,7 @@ R.house = function () {
           </tbody></table>
           <p class="xs faint" style="margin:8px 0 0">These are simulated estimates, not household metering or payments.</p></div>
         <div class="card" style="margin-top:14px"><h3>Fair rotation behind the message ${tag('SIM')}</h3>
-          <p class="small muted" style="margin:0 0 8px">Minutes each LV lane was shed over the simulated day at ${size} kWh. The optimiser carries a fairness term and the executor rotates lanes, so no lane is always the one that waits.</p>
+          <p class="small muted" style="margin:0 0 8px">Minutes each LV lane was shed over the simulated day at ${size} kWh. During a cut the lane that has waited longest is supplied next, so no lane is always the one that waits.</p>
           ${mins.map((m, i) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span class="small" style="width:44px">LV-${i + 1}</span><div style="flex:1;background:#eef1f4;height:14px;border-radius:3px;overflow:hidden"><div style="width:${m / mx * 100}%;height:100%;background:#16385a"></div></div><span class="num small" style="width:60px;text-align:right">${f0(m)} min</span></div>`).join('')}
           <p class="xs faint" style="margin:8px 0 0">${mins.every(m => m === 0) ? 'No lane needed shedding at this battery size.' : 'Increase the battery size above to see shedding fall.'}</p></div>
         <div class="card" style="margin-top:14px"><h3>What the household is not asked to do</h3>

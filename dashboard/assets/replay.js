@@ -16,11 +16,11 @@ const ratio = v => v < 1 && v >= .995 ? 'just under 1' : f2(v);
 const PILL = { Deploy: 'ok', Pilot: 'warn', Monitor: 'mute' }, RANK = { Deploy: 0, Pilot: 1, Monitor: 2 };
 
 if ($('#site-table')) {
-  const sites = Object.entries(P.sites).sort((a, b) => RANK[a[1].recommendation.tier] - RANK[b[1].recommendation.tier] || b[1].bcr.SG_cautious.central - a[1].bcr.SG_cautious.central);
+  const sites = Object.entries(P.sites).sort((a, b) => RANK[a[1].recommendation.tier] - RANK[b[1].recommendation.tier] || b[1].bcr.SG_value_wear.central - a[1].bcr.SG_value_wear.central);
   let sel = sites[0][0];
   $('#site-table').innerHTML = `<table><thead><tr><th>Site</th><th class="r">Cuts a day</th><th class="r">Minutes off a day</th><th class="r">Lost in solar hours</th><th class="r">Unserved energy, kWh a day</th><th class="r">Critical minutes a day</th><th class="r">Benefit ÷ cost<br>central / cautious</th><th>Advice</th></tr></thead><tbody>` + sites.map(([k, s]) => {
-    const q = s.supply, b = s.configs.B0, n = s.configs.SG_cautious;
-    return `<tr class="pick" data-k="${k}"><td><button type="button" class="site-btn">${esc(s.name)}</button><br><span class="small muted">${esc(s.state)}</span></td><td class="r num">${f1(q.interruptions_per_day)}</td><td class="r num">${f0(q.outage_min_per_day)}</td><td class="r num">${f0(q.share_outage_09_16_pct)}%</td><td class="r num">${f0(b.unserved_kwh)} → <b>${f0(n.unserved_kwh)}</b></td><td class="r num">${f0(b.crit_outage_min)} → <b>${f1(n.crit_outage_min)}</b></td><td class="r num" style="white-space:nowrap">${ratio(s.bcr.SG_cautious.central)} / ${f2(s.bcr.SG_cautious.conservative)}</td><td><span class="pill ${PILL[s.recommendation.tier]}">${s.recommendation.tier}</span></td></tr>`;
+    const q = s.supply, b = s.configs.B0, n = s.configs.SG_value_wear;
+    return `<tr class="pick" data-k="${k}"><td><button type="button" class="site-btn">${esc(s.name)}</button><br><span class="small muted">${esc(s.state)}</span></td><td class="r num">${f1(q.interruptions_per_day)}</td><td class="r num">${f0(q.outage_min_per_day)}</td><td class="r num">${f0(q.share_outage_09_16_pct)}%</td><td class="r num">${f0(b.unserved_kwh)} → <b>${f0(n.unserved_kwh)}</b></td><td class="r num">${f0(b.crit_outage_min)} → <b>${f1(n.crit_outage_min)}</b></td><td class="r num" style="white-space:nowrap">${ratio(s.bcr.SG_value_wear.central)} / ${f2(s.bcr.SG_value_wear.conservative)}</td><td><span class="pill ${PILL[s.recommendation.tier]}">${s.recommendation.tier}</span></td></tr>`;
   }).join('') + '</tbody></table>';
   const show = k => {
     sel = k;
@@ -38,9 +38,9 @@ if ($('#site-table')) {
 }
 
 if ($('#ladder')) {
-  const M = P.pooled.configs, rows = [['B0', 'No battery'], ['B1_rules', 'Battery, simple rules'], ['B2_det', 'Battery, planned from a single forecast'], ['B2H_static', 'Battery, planned, fixed 70% reserve'], ['SG_before', 'SetuGrid without solar in cuts'], ['B1_cautious', 'Simple rules with solar in cuts'], ['SG_cautious', 'SetuGrid with solar in cuts']].filter(r => M[r[0]]);
+  const M = P.pooled.configs, rows = [['B0', 'No battery'], ['B1_rules', 'Battery, simple rules'], ['B2_det', 'Battery, planned from a single forecast'], ['B2H_static', 'Battery, planned, fixed 70% reserve'], ['SG_before', 'SetuGrid without solar in cuts'], ['B1_cautious', 'Simple rules with solar in cuts'], ['SG_value_wear', 'SetuGrid with solar in cuts']].filter(r => M[r[0]]);
   const top = M.B0.unserved_kwh;
-  $('#ladder').innerHTML = rows.map(([k, n]) => `<div class="bar${k === 'SG_cautious' ? ' on' : ''}"><div><span>${n}</span><span class="num">${f1(M[k].unserved_kwh)} kWh</span></div><i style="width:${100 * M[k].unserved_kwh / top}%"></i></div>`).join('') +
+  $('#ladder').innerHTML = rows.map(([k, n]) => `<div class="bar${k === 'SG_value_wear' ? ' on' : ''}"><div><span>${n}</span><span class="num">${f1(M[k].unserved_kwh)} kWh</span></div><i style="width:${100 * M[k].unserved_kwh / top}%"></i></div>`).join('') +
     `<p class="note">Average unserved energy a day over six sites. Shorter is better. Solar in cuts is capped at 9.4 kW. ${tag('SIM')}</p>`;
 }
 

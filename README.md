@@ -14,9 +14,24 @@ supply interruptions (Prayas ESMI) and real weather (NASA POWER) against a **mod
 ```bash
 python -m setugrid.replay --blocks 1 --out /tmp/quick.json   # quick check, about 1 minute
 python -m setugrid.replay                                    # full run, 378 site-days, several minutes -> out/replay.json
+python -m setugrid.stress                                    # battery sizes, wrong history, demand, battery life, carbon -> out/stress.json
+python -m setugrid.island                                    # inputs for the website's outage simulator -> out/island_inputs.json
 python -m setugrid.validate_ac                               # power flow against a full AC solver (pip install pandapower)
 python -m setugrid.fetch_real                                # optional: re-download the data, about 1 minute
 ```
+
+### How the controller decides, and why
+
+* **Grid on:** a linear programme charges the battery and holds a reserve. Battery wear is priced at what the battery costs per kWh it can ever move
+  (`economics.wear_rs_per_kwh`). An earlier version priced it more than eight times too low and cycled the battery about twice as hard for no gain.
+* **Grid off:** `control.value_island_action` gives each kWh to the use worth most, after weighting later uses by the chance that the cut is still on. That
+  chance comes from past cuts at the same site (`control.outage_survival`). It is a short deterministic rule, not a trained model.
+* **If either fails:** fixed rules, then a safe default that supplies only the priority lane.
+
+The rationing rule was designed on days 22-28 of each month and then run once on the published test weeks (days 8-14). The need for it came from an earlier
+result on those test weeks, where simple rules beat the optimiser on total value, so the test weeks were not entirely unseen when the work began.
+
+`dashboard/assets/island.js` is a port of the same rules for the browser. `tests/test_island_sim.py` runs both on 120 random cuts and fails if they differ.
 
 Data in `data/real/`: supply voltage from Prayas (Energy Group), Electricity Supply Monitoring Initiative, https://watchyourpower.org
 (full archive https://doi.org/10.7910/DVN/CLLZZM), free for non-commercial, academic and research use with acknowledgement; Prayas asks to be told at
@@ -160,6 +175,7 @@ After deploying, open `/api/health` (should list all three DTs with small `secon
 | `live/telemetry.py` | Step 2: async simulated DT meters, demo clock, DB + Redis stream |
 | `live/worker.py`, `common.py`, `ledger.py`, `bundle.py` | Step 3: control-loop worker, Postgres-backed hash-chained ledger, dashboard bundle assembly |
 | `live/api.py`, `auth.py` | REST, WebSocket per DT, JWT roles, DT-scoped SetuShare read/settlement routes |
+| `setugrid/island.py`, `setugrid/stress.py` | One cut step by step (reference for the outage simulator), and the sizing and stress study |
 | `dashboard/console/` | Operator console: Operations, Day replay, Transformer, Household and Sharing views; sign-in, WebSocket updates with a REST polling fallback |
 | `Dockerfile`, `docker-compose.yml`, `live/launcher.py`, `render.yaml`, `fly.toml` | Step 7: packaging and deployment |
 

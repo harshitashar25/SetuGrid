@@ -2,7 +2,7 @@
 
     python -m website.build
 
-Every figure on the site is a {{placeholder}} filled from out/replay.json, out/ac_validation.json or results.json (written from
+Every figure on the site is a {{placeholder}} filled from out/replay.json, out/ac_validation.json, out/stress.json or results.json (written from
 out/evaluation.json), so no result is typed by hand. The generated pages are committed: hosting them needs no build step and no backend.
 """
 import json, os, re
@@ -16,7 +16,8 @@ REPO = "https://github.com/harshitashar25/SetuGrid"
 # slug, menu label, one-line description. "" is the home page.
 SOLUTION = [("solution", "Our solution", "What SetuGrid is and who gets power first"), ("how-it-works", "How it works", "The control loop, a real cut replayed, and what happens when parts fail"),
             ("capabilities", "Capabilities", "What the software does today, and what is still a design"), ("impact", "Where it helps", "Clinics, water supply, homes, shops and the DISCOM")]
-RESULTS = [("evidence", "Evidence", "Six Indian sites replayed on measured power cuts"), ("costs", "Costs and funding", "What it costs, who could pay, and when it is worth it")]
+RESULTS = [("simulator", "Outage simulator", "Cut the power yourself and watch the controller respond"), ("evidence", "Evidence", "Six Indian sites replayed on measured power cuts"), ("costs", "Costs and funding", "What it costs, who could pay, and when it is worth it")]
+CYCLE_LIFE = 6000                                        # setugrid.economics.ASSUMPTIONS["cycle_life"]; the builder itself needs no numpy
 MARK = ('<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="7" fill="#0b7c77"/><path d="M5 27c5-15 23-15 28 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
         '<path d="M4 27h30M12 19.5V27M19 16.5V27M26 19.5V27" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="9" r="2.6" fill="#ffd27a"/></svg>')
 
@@ -62,27 +63,41 @@ def hourbars(s):
     return "".join(o) + "</svg>"
 
 
+def stress_table(st):
+    """Benefit / cost at 30 kWh for each site with one assumption changed at a time (setugrid.stress)."""
+    cols = [("As assumed", lambda k: st["sizing"][k]["options"][0]["bcr"]), ("Out of service 10% of the time", lambda k: st["bcr_30kwh_by_availability"][k]["0.9"]), ("Battery lasts 5 years", lambda k: st["bcr_30kwh_by_battery_life"][k]["5"]),
+            ("Demand 25% lower", lambda k: st["bcr_30kwh_by_demand"][k]["0.75"]), ("Demand 25% higher", lambda k: st["bcr_30kwh_by_demand"][k]["1.25"])]
+    rows = "".join(f'<tr><td>{st["sizing"][k]["name"].split(", ")[-1]}</td>' + "".join(f'<td class="r num">{fn(k):.2f}</td>' for _, fn in cols) + "</tr>" for k in sorted(st["sizing"], key=lambda k: -cols[0][1](k)))
+    return "<table><thead><tr><th>Site</th>" + "".join(f'<th class="r">{n}</th>' for n, _ in cols) + f"</tr></thead><tbody>{rows}</tbody></table>"
+
+
 def facts():
     batch = bundle()
     rp, res, ac = load("out", "replay.json"), load("results.json"), load("out", "ac_validation.json")
     m, c, sites = rp["pooled"]["configs"], rp["pooled"]["comparisons"], sorted(rp["sites"].values(), key=lambda s: -s["supply"]["outage_min_per_day"])
-    sg, rules = c["SG_cautious_vs_B0"], c["SG_cautious_vs_B1_cautious"]
-    worst, q, cost, a, p3, cal = sites[0], sites[0]["supply"], rp["cost"]["SG_cautious"], rp["cost"]["assumptions"], res["phase3_control_loop"], rp["risk_calibration"]
+    sg, rules = c["SG_value_wear_vs_B0"], c["SG_value_wear_vs_B1_cautious"]
+    worst, q, cost, a, p3, cal = sites[0], sites[0]["supply"], rp["cost"]["SG_value_wear"], rp["cost"]["assumptions"], res["phase3_control_loop"], rp["risk_calibration"]
     tiers = [s["recommendation"]["tier"] for s in sites]
     ci = lambda x: f"{min(abs(v) for v in x['ci90']):.0f} to {max(abs(v) for v in x['ci90']):.0f}%"
     solar = [s["supply"]["share_outage_09_16_pct"] for s in sites]
     f = dict(
-        days=rp["meta"]["n_site_days"], unserved=f"{abs(sg['unserved_kwh']['pct']):.0f}%", unserved_ci=ci(sg["unserved_kwh"]), crit0=f"{m['B0']['crit_outage_min']:.0f}", crit1=f"{m['SG_cautious']['crit_outage_min']:.0f}",
-        nosolar=f"{abs(c['SG_before_vs_B0']['unserved_kwh']['pct']):.0f}%", island_kwh=f"{m['SG_cautious']['pv_island_kwh']:.1f}", solar_lo=f"{min(solar):.0f}", solar_hi=f"{max(solar):.0f}",
+        days=rp["meta"]["n_site_days"], unserved=f"{abs(sg['unserved_kwh']['pct']):.0f}%", unserved_ci=ci(sg["unserved_kwh"]), crit0=f"{m['B0']['crit_outage_min']:.0f}", crit1=f"{m['SG_value_wear']['crit_outage_min']:.0f}",
+        nosolar=f"{abs(c['SG_before_vs_B0']['unserved_kwh']['pct']):.0f}%", island_kwh=f"{m['SG_value_wear']['pv_island_kwh']:.1f}", solar_lo=f"{min(solar):.0f}", solar_hi=f"{max(solar):.0f}",
         w_name=worst["name"], w_state=worst["state"], w_min=f"{q['outage_min_per_day']:.0f}", w_hours=f"{q['outage_min_per_day'] / 60:.1f}", w_cuts=f"{q['interruptions_per_day']:.0f}", w_solar=f"{q['share_outage_09_16_pct']:.0f}", w_low=f"{q['low_voltage_evening_pct']:.0f}", w_long=f"{q['longest_interruption_h']:.0f}", w_median=f"{q['median_interruption_min']:.0f}",
         best_min=f"{sites[-1]['supply']['outage_min_per_day']:.0f}", best_name=sites[-1]["name"], n_deploy=words(tiers.count("Deploy")), n_pilot=words(tiers.count("Pilot")), n_monitor=words(tiers.count("Monitor")),
         r_un=signed(rules["unserved_kwh"]["pct"]), r_crit=signed(rules["crit_outage_min"]["pct"]), r_ess=signed(rules["tier_ess_kwh"]["pct"]), r_val=signed(rules["value_lost_rs"]["pct"], 1), r_val_ci=" to ".join(signed(v) for v in rules["value_lost_rs"]["ci90"]),
+        r_val_abs=f"{abs(rules['value_lost_rs']['pct']):.0f}%", c_crit=f"{abs(c['SG_value_crit_vs_B1_cautious']['crit_outage_min']['pct']):.0f}%", c_val=f"{abs(c['SG_value_crit_vs_B1_cautious']['value_lost_rs']['pct']):.0f}%",
+        cycles=f"{CYCLE_LIFE:,}", life_w=f"{CYCLE_LIFE / worst['sustainability']['battery_cycles_yr']:.0f}",
         rules_un=f"{abs(c['B1_cautious_vs_B0']['unserved_kwh']['pct']):.0f}%" if "B1_cautious_vs_B0" in c else f"{100 * (1 - m['B1_cautious']['unserved_kwh'] / m['B0']['unserved_kwh']):.0f}%",
         rules_crit=f"{m['B1_cautious']['crit_outage_min']:.0f}", p90=f"{100 * cal['p90']['coverage']:.0f}", p90n=f"{100 * cal['p90']['naive_coverage']:.0f}", pin=f"{cal['p90']['pinball']:.1f}", pinn=f"{cal['p90']['naive_pinball']:.1f}",
         sol_mae=f"{rp['solar_forecast_mae_kw']['model']:.1f}", sol_per=f"{rp['solar_forecast_mae_kw']['persistence']:.1f}", solve=f"{p3['lp']['mean_solve_ms']:.0f}", ac_err=f"{ac['max_abs_vmin_error_pu']:.3f}", ac_n=ac["n_cases"],
         capex=f"{cost['capex_rs'] / 1e5:.1f}", per_m=f"{cost['rs_per_connection_month_gross']:.0f}", per_g=f"{cost['rs_per_connection_month_with_grant']:.0f}", kit=f"{a['islanding_kit_rs'] / 1e5:.0f}",
         heat=heat(sites), hourbars=hourbars(worst), syn30=f"{abs(batch['main_matrix']['SG_30_vs_B0']):.0f}%", syn90=f"{abs(batch['main_matrix']['SG_90_vs_B0']):.0f}%", scene=scene.svg("", 'role="img" aria-label="Illustration of a neighbourhood at dusk: grid line, transfer switch, shared battery, clinic, water tower, anganwadi and homes" id="hero-scene"'),
         repo=REPO, REAL=tag("REAL"), SIM=tag("SIM"), ASM=tag("ASM"), caveats="".join(f"<li>{x}</li>" for x in rp["meta"]["caveats"]))
+    st = load("out", "stress.json")
+    base, pc = st["pooled"]["size_30"], lambda k: signed(100 * (st["pooled"][k]["value_lost_rs"] / st["pooled"]["size_30"]["value_lost_rs"] - 1), 1)
+    f.update(h_short=pc("history_3x_too_short").lstrip("+"), h_long=pc("history_3x_too_long").lstrip("+"), crit_kw=f"{st['crit_peak_kw']:.0f}", hold_h=f"{st['priority_hold_h']:.0f}", stress_table=stress_table(st),
+             co2_lo=f"{min(c['kg_saved_vs_diesel'] for c in st['carbon'].values()) / 1000:.1f}", co2_hi=f"{max(c['kg_saved_vs_diesel'] for c in st['carbon'].values()) / 1000:.1f}")
     data = dict(replay=rp, ac=ac, econ=dict(sizes=batch['sizes'], assumptions=res["assumptions"], feeder={k: res["feeder"][k] for k in ("n_households", "n_shops")}))
     return f, data
 
@@ -184,6 +199,8 @@ def build():
     files = dict(render(n[:-5], f) for n in sorted(os.listdir(PAGES)) if n.endswith(".html"))
     files["assets/scene.svg"] = scene.still()
     files["assets/icon.svg"] = MARK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ') + "\n"
+    isl = load("out", "island_inputs.json")
+    files["assets/simulator.json"] = json.dumps(dict(isl, sizing=load("out", "stress.json")["sizing"]), separators=(",", ":"), ensure_ascii=False) + "\n"
     files["assets/results.json"] = json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
     return files
 

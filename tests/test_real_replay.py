@@ -118,7 +118,7 @@ class RecommendationTests(unittest.TestCase):
     def test_solar_islanding_is_charged_for_its_equipment(self):
         a = economics.ASSUMPTIONS
         self.assertEqual(replay.extra_hardware_rs(replay.CONFIGS["SG_before"]), 0)
-        extra = replay.extra_hardware_rs(replay.CONFIGS["SG_cautious"])
+        extra = replay.extra_hardware_rs(replay.CONFIGS[replay.HEADLINE])
         self.assertEqual(extra, a["islanding_kit_rs"] + a["capacitor_rs"])
         self.assertEqual(extra, replay.extra_hardware_rs(replay.CONFIGS["B1_cautious"]))     # same equipment, fair comparison
         plain, full = economics.cost_model(30), economics.cost_model(30, extra_hw_rs=extra)

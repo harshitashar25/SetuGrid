@@ -37,12 +37,20 @@ CONFIGS = {
     "SG_new": dict(kind="SG", battery_kwh=KWH, island_pv=True, risk_window="all", cap_kvar=15),
     "SG_cautious": dict(kind="SG", battery_kwh=KWH, island_pv=True, island_pv_max_kw=CAP, risk_window="all", cap_kvar=15),
     "B1_cautious": dict(kind="RULES", battery_kwh=KWH, island_pv=True, island_pv_max_kw=CAP, cap_kvar=15),
+    # Rationing by the chance that a cut goes on. Designed on days 22-28 of each month, then run once on the test weeks (days 8-14).
+    "SG_value": dict(kind="SG", battery_kwh=KWH, island_pv=True, island_pv_max_kw=CAP, risk_window="all", cap_kvar=15, island_policy="value"),
+    "SG_value_wear": dict(kind="SG", battery_kwh=KWH, island_pv=True, island_pv_max_kw=CAP, risk_window="all", cap_kvar=15, island_policy="value", wear_rs=economics.wear_rs_per_kwh()),
+    "SG_value_crit": dict(kind="SG", battery_kwh=KWH, island_pv=True, island_pv_max_kw=CAP, risk_window="all", cap_kvar=15, island_policy="value", crit_weight=1.5, wear_rs=economics.wear_rs_per_kwh()),
+    "B1_value": dict(kind="RULES", battery_kwh=KWH, island_pv=True, island_pv_max_kw=CAP, cap_kvar=15, island_policy="value"),
 }
+HEADLINE = "SG_value_wear"
 LABELS = {
     "B0": "Do nothing (today)", "B1_rules": "Battery, simple rules", "B2_det": "Battery, LP, point forecast, no risk reserve", "B2H_static": "Battery, LP, fixed 70% reserve",
     "SG_before": "SetuGrid, earlier version (no solar in outages)", "B1_rules_solar": "Simple rules + solar islanding up to 30 kW",
     "SG_solar": "SetuGrid + solar islanding up to 30 kW", "SG_new": "As above + all-hours risk + 15 kvar capacitor",
-    "SG_cautious": "SetuGrid + solar islanding capped at 9.4 kW (headline case)",
+    "SG_cautious": "SetuGrid, earlier rationing, solar islanding capped at 9.4 kW",
+    "SG_value_wear": "SetuGrid (headline case)", "SG_value": "SetuGrid with battery wear under-priced", "SG_value_crit": "SetuGrid, set to protect critical services more",
+    "B1_value": "SetuGrid rationing without the optimiser",
     "B1_cautious": "Simple rules + the same solar islanding, 9.4 kW",
 }
 METRICS = ("unserved_kwh", "crit_outage_min", "tier_crit_kwh", "tier_ess_kwh", "tier_comf_kwh", "load_kwh", "served_kwh",
@@ -155,9 +163,9 @@ def _unit(job):
         cfg = CONFIGS[name]
         fc = caches.setdefault("fc", {})
         bank = caches.setdefault((cfg.get("risk_window"), cfg.get("island_pv", False), cfg.get("island_pv_max_kw")), {})
-        r = sim.simulate(data, d0, BLOCK_DAYS, cfg, kn, seed=d0, fc_cache=fc, bank_cache=bank, trace=name == "SG_new")
+        r = sim.simulate(data, d0, BLOCK_DAYS, cfg, kn, seed=d0, fc_cache=fc, bank_cache=bank, trace=name == HEADLINE)
         row[name] = {m: float(np.mean([x.get(m, 0.0) for x in r["metrics"]])) for m in METRICS}
-        if name == "SG_new":
+        if name == HEADLINE:
             example = {k: [round(float(x), 2) for x in r["trace"][k]] for k in ("load", "served", "soc", "batt", "pv", "up")}
     for m in row.values():
         m["value_lost_rs"] = sum(VOLL[v] * m[k] for k, v in TIER.items())
@@ -214,7 +222,7 @@ def summarise(res, sites, blocks, cfgs):
     names = ["B0", *cfgs]
     arr = {c: {m: [[res[k][d]["metrics"][c][m] for d in blocks] for k in sites] for m in ALL} for c in names}
     mean = lambda c, m, i: float(np.mean(arr[c][m][i]))
-    best = "SG_cautious" if "SG_cautious" in cfgs else cfgs[-1]  # recommend on the case the battery vendor would accept
+    best = HEADLINE if HEADLINE in cfgs else cfgs[-1]  # recommend on the case the battery vendor would accept
     out_sites = {}
     for i, k in enumerate(sites):
         q = supply_quality(load_site(k))
@@ -226,8 +234,9 @@ def summarise(res, sites, blocks, cfgs):
                             sustainability=dict(solar_kept_kwh_yr=365 * met[best]["pv_island_kwh"], battery_cycles_yr=365 * thr / BatterySpec(KWH).usable),
                             unserved_change_vs_B0={c: paired_change([arr[c]["unserved_kwh"][i]], [arr["B0"]["unserved_kwh"][i]]) for c in cfgs})
     pairs = [(c, "B0") for c in cfgs] + [(a, b) for a, b in (("SG_before", "B1_rules"), ("SG_before", "B2H_static"), ("SG_solar", "SG_before"),
-             ("SG_solar", "B1_rules_solar"), ("SG_new", "SG_solar"), ("SG_new", "B1_rules_solar"), ("SG_new", "SG_before"), ("SG_cautious", "SG_before"), ("SG_cautious", "B1_rules"), ("SG_cautious", "B1_cautious"), ("B1_cautious", "B1_rules"), ("SG_before", "B2_det")) if a in cfgs and b in cfgs]
-    cmp_ = {f"{a}_vs_{b}": {m: paired_change(arr[a][m], arr[b][m]) for m in ("unserved_kwh", "crit_outage_min", "tier_ess_kwh", "value_lost_rs", "loss_kwh")} for a, b in pairs}
+             ("SG_solar", "B1_rules_solar"), ("SG_new", "SG_solar"), ("SG_new", "B1_rules_solar"), ("SG_new", "SG_before"), ("SG_cautious", "SG_before"), ("SG_cautious", "B1_rules"), ("SG_cautious", "B1_cautious"), ("B1_cautious", "B1_rules"), ("SG_before", "B2_det"), ("SG_value_wear", "B1_cautious"), ("SG_value_wear", "SG_cautious"), ("SG_value_wear", "SG_value"), ("SG_value_wear", "B1_value"), ("B1_value", "B1_cautious"),
+             ("SG_value_crit", "B1_cautious"), ("SG_value_crit", "SG_value_wear")) if a in cfgs and b in cfgs]
+    cmp_ = {f"{a}_vs_{b}": {m: paired_change(arr[a][m], arr[b][m]) for m in ("unserved_kwh", "crit_outage_min", "tier_crit_kwh", "tier_ess_kwh", "value_lost_rs", "loss_kwh")} for a, b in pairs}
     rk = [r for k in sites for d in blocks for r in res[k][d]["risk"]]
     pin = lambda q, y, f: float(np.mean([max(q * (r[y] - r[f]), (q - 1) * (r[y] - r[f])) for r in rk]))
     risk = {f"p{q}": dict(nominal=q / 100, coverage=float(np.mean([r["actual"] <= r[f"p{q}"] + 1e-9 for r in rk])),
@@ -259,7 +268,7 @@ def main(argv=None):
     d0 = max(b for b in blocks if b <= day); o = (day - d0) * N
     out["example_day"] = dict(site="saharsa", date=(START + timedelta(days=day)).strftime("%Y-%m-%d"), chosen="test day with the most 09:00-16:00 outage at Saharsa",
                               **{k: v[o:o + N] for k, v in ex["saharsa", d0].items()})
-    cost = {c: economics.cost_model(KWH, extra_hw_rs=extra_hardware_rs(CONFIGS[c])) for c in ("SG_before", "SG_cautious")}
+    cost = {c: economics.cost_model(KWH, extra_hw_rs=extra_hardware_rs(CONFIGS[c])) for c in ("SG_before", HEADLINE)}
     out["cost"] = {c: {k: v[k] for k in ("capex_rs", "annual_gross_rs", "rs_per_connection_month_gross", "rs_per_connection_month_with_grant")} for c, v in cost.items()}
     out["cost"]["assumptions"] = {k: economics.ASSUMPTIONS[k] for k in ("islanding_kit_rs", "capacitor_rs", "battery_rs_per_kwh", "switchgear_rs")}
     out["meta"] = dict(battery_kwh=KWH, labels=LABELS, test_weeks=[(START + timedelta(days=b)).strftime("%Y-%m-%d") for b in blocks], block_days=BLOCK_DAYS,

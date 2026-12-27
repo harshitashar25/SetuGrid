@@ -28,6 +28,7 @@ from . import settings, db, common, bundle, setushare
 from .db import J
 from .ledger import PgLedger, LedgerDiverged
 from setugrid import sim, export
+from setugrid.economics import wear_rs_per_kwh
 from setugrid.config import BatterySpec, BATTERY_SIZES, SCENARIOS, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1
 
 DM_KEYS = ["unserved_kwh", "tier_crit_kwh", "tier_ess_kwh", "tier_comf_kwh", "crit_outage_min", "hrs_above_80", "hrs_above_90", "peak_kw",
@@ -43,13 +44,15 @@ def log(*a):
 def controller_cfg(conn, dt_id, size, origin):
     """Controller options for one battery size in the epoch starting at origin.
 
-    The ledger refuses a replay that differs from what it stored, so an epoch that already has rows keeps the solar-islanding
-    setting it started with; the current setting applies from the next epoch."""
-    row = conn.execute("select record->'executed' ? 'island_pv_kw' from mv_ledger where dt_id=%s and battery_kwh=%s and chain='live' and ts>=%s "
+    The ledger refuses a replay that differs from what it stored, so an epoch that already has rows keeps the settings it
+    started with (solar in cuts, rationing rule); the current settings apply from the next epoch."""
+    row = conn.execute("select record->'executed' ? 'island_pv_kw', record->'executed' ? 'policy' from mv_ledger where dt_id=%s and battery_kwh=%s and chain='live' and ts>=%s "
                        "order by seq limit 1", (dt_id, size, origin)).fetchone()
     cfg = dict(kind="SG", battery_kwh=size)
     if settings.ISLAND_PV if row is None else row[0]:
         cfg.update(island_pv=True, island_pv_max_kw=BatterySpec(size).island_pv_max_kw)
+    if row is None or row[1]:
+        cfg.update(island_policy="value", wear_rs=wear_rs_per_kwh())
     return cfg
 
 
@@ -269,6 +272,7 @@ class DtRunner:
         return sizes_out
 
     def _record_share_usage(self, conn, target_day, ts, rec):
+        """What homes wanted to use, not what got through: a home whose lane was off has not chosen to share anything."""
         allocation = self.share_entitlements.get(target_day)
         if allocation is None:
             return

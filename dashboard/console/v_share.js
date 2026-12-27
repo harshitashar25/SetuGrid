@@ -95,7 +95,7 @@ function render(data, id, day, seq) {
       </div>
       <div class="card"><h3>Recent sharing rates</h3>
         <div style="overflow:auto;max-height:300px"><table><thead><tr><th>Time</th><th>Rate</th><th>Status</th></tr></thead><tbody>${recentRates || '<tr><td colspan="3" class="muted">No optimizer prices persisted for this day</td></tr>'}</tbody></table></div>
-        <p class="xs muted">Rates are HiGHS balance-constraint duals normalized to Rs/kWh. Solver fallback or invalid dual intervals remain unpriced.</p>
+        <p class="xs muted">With the grid on, the rate is the optimiser's marginal cost of one more kWh. During a cut, it is the assumed value of the most important need not being met. Steps run by the fallback rules have no rate.</p>
       </div>
     </div>
     <div class="card" style="margin-top:14px"><h3>All household records</h3>

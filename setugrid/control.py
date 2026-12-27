@@ -56,6 +56,48 @@ def rule_based_action(feeder, bat, soc, hour, grid_up, net_kw, crit_kw, p_max, s
     return a
 
 
+# ------------------------------------------------------------------ island ration: spend stored energy by expected value
+def outage_survival(durations, elapsed, horizon=72, prior_weight=3.0):
+    """P(the cut is still on h slots from now | it has already lasted `elapsed` slots), h = 0..horizon-1.
+
+    durations: past cut lengths (slots) at this site. A small prior, 'a cut that lasted t lasts another t half the time',
+    keeps the estimate sensible when few or no past cuts were this long."""
+    el, h = max(int(elapsed), 1), np.arange(horizon)
+    dur = np.sort(np.asarray(durations, float))
+    at_risk = len(dur) - np.searchsorted(dur, el)
+    still_on = len(dur) - np.searchsorted(dur, el + h)
+    return (still_on + prior_weight * el / (el + h)) / (at_risk + prior_weight)
+
+
+def value_island_action(feeder, bat, soc, p_max, now, ahead, pv_now, pv_ahead, survival, lane_hist, values, crit_weight=1.0):
+    """Ration one 15-minute island step. Energy goes to a lower tier now only when that is worth more than keeping it for a
+    higher tier later, weighted by the chance that the cut lasts that long (a newsvendor rule per tier).
+
+    now: loads kW this slot; ahead: forecast loads kW [h >= 1]; survival: outage_survival()[1:]; values: Rs/kWh by tier,
+    where values['priority'] is the blended value of the priority lane. crit_weight > 1 keeps more back for that lane."""
+    a = new_action("optimiser")
+    share = np.array(feeder.lane_share)
+    v_crit, v_ess, v_comf = values["priority"] * crit_weight, values["essential"], values["comfort"]
+    keep = lambda need: float(np.maximum(need - pv_ahead, 0).sum() * DT_H)
+    keep_ess = keep(ahead["crit"] * (survival * v_crit >= v_ess))
+    keep_comf = keep(ahead["crit"] * (survival * v_crit >= v_comf) + ahead["ess"] * (survival * v_ess >= v_comf))
+    e_now = max(soc - bat.e_min, 0) * bat.eta_one_way + (pv_now - now["crit"]) * DT_H     # left after this slot's priority lane
+    p_now = p_max + pv_now - now["crit"]
+    room = max(min(p_now, (e_now - keep_ess) / DT_H), 0.0)
+    # essential load: the set of lanes that uses the room best; near-ties go to the lanes that have waited longest
+    sets = [np.array([(i >> l) & 1 for l in range(4)], float) for i in range(16)]
+    kw = np.array([(share * x).sum() * now["ess"] for x in sets])
+    best = kw[kw <= room + 1e-9].max()
+    on = max((x for x, k in zip(sets, kw) if best - 0.08 * now["ess"] - 1e-9 <= k <= room + 1e-9), key=lambda x: (float((x * lane_hist).sum()), float((x * share).sum())))
+    ess_kw, comf_kw = float((share * on).sum() * now["ess"]), float((share * on).sum() * now["comf"])
+    a["shed"] = 1.0 - on
+    room = max(min(p_now, (e_now - keep_comf) / DT_H) - ess_kw, 0.0)
+    a["curtail"] = on * (1.0 - min(room / max(comf_kw, 1e-9), 1.0))
+    a["flex_curtail"] = max(now["flex"] - max(room - comf_kw, 0.0), 0.0)
+    a["batt_kw"] = now["crit"] + ess_kw + min(room, comf_kw + now["flex"]) - pv_now
+    return a
+
+
 # ------------------------------------------------------------------ rung 3: safe defaults
 def safe_default_action(grid_up, soc=None, bat=None, p_max=0.0):
     """Hard-coded safe state: priority lane islanded on outage; otherwise only a gentle (0.25C) top-up charge."""

@@ -36,6 +36,17 @@ class SetuShareUsageTests(unittest.TestCase):
         self.assertEqual(route["physical_supply_added_kwh"], 0.0)
         self.assertTrue(all(row["routed_kwh"] <= row["released_kwh"] + 1e-12 for row in route["households"]))
 
+    def test_homes_have_their_own_habits(self):
+        """Use must not simply follow the allowance, or no home could ever have anything to share."""
+        homes = setushare.synthetic_households("DT-9", 220, 5)
+        ent = setushare.generate_entitlements(homes, "2030-01-02", 750.0, 20.0)["entitlements"]
+        allowed = {e["household_id"]: e["comfort_kwh"] for e in ent}
+        used = setushare.disaggregate_household_usage(homes, ent, 300.0, sum(allowed.values()), 50.0)
+        route = setushare.route_released_comfort(ent, {u["household_id"]: u for u in used}, 20.0)
+        self.assertGreater(route["routed_kwh"], 0)
+        self.assertTrue(0 < sum(h["released_kwh"] > 0 for h in route["households"]) < len(homes))
+        self.assertAlmostEqual(sum(u["comfort_kwh"] for u in used), sum(allowed.values()))
+
     def test_no_forecast_gap_means_no_routing(self):
         route = setushare.route_released_comfort(
             self.allocation["entitlements"], {}, eligible_gap_kwh=0.0

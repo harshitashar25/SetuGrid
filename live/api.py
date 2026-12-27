@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, time as dtime, timedelta
 import hashlib
 import redis.asyncio as aredis
-from fastapi import Depends, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import Request, Depends, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -98,9 +98,14 @@ class ShareSettlementRequest(BaseModel):
 
 
 @app.post("/api/auth/login")
-def login(body: Login):
+def login(body: Login, request: Request):
+    key = (body.username[:64], request.client.host if request.client else "")
+    wait = auth.limiter.wait_s(key)
+    if wait:
+        raise HTTPException(429, "too many wrong passwords", headers={"Retry-After": str(wait)})
     r = auth.authenticate(body.username, body.password)
     if not r:
+        auth.limiter.fail(key)
         raise HTTPException(401, "wrong username or password")
     name, u = r
     return dict(token=auth.make_token(name, u), user=dict(username=name, name=u["name"], role=u["role"], dts=u["dts"]))
@@ -545,7 +550,7 @@ async def ws_dt(ws: WebSocket, dt_id: str):
     if user is None or not auth.can_see(user, dt_id):
         await ws.close(code=4401 if user is None else 4403)
         return
-    await ws.accept()
+    await ws.accept(subprotocol="bearer")
     hub: Hub = app.state.hub
     queue = hub.add(dt_id)                                    # subscribe BEFORE reading `latest` so no event is missed
     try:

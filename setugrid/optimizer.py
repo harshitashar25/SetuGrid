@@ -60,6 +60,7 @@ class PlanInput:
     flex_backlog: float = 0.0
     flex_alpha: float = 0.6
     island_pv_kw: float = 0.0          # most rooftop PV that may run in island periods (0 = PV trips off)
+    wear_rs: float = None              # Rs per kWh moved in or out of the battery (None = LAMBDA['wear'])
 
 
 @dataclass
@@ -169,7 +170,8 @@ def solve_plan(pi: PlanInput) -> PlanOutput:
         setb(f"s{l}", 0, 1); setb(f"r{l}", 0, 1)
     ub[IZ] = np.inf
     cost = np.zeros(NTOT)
-    cost[ci("c")] = LAMBDA["wear"] * dt; cost[ci("d")] = LAMBDA["wear"] * dt
+    wear = LAMBDA["wear"] if pi.wear_rs is None else pi.wear_rs
+    cost[ci("c")] = wear * dt; cost[ci("d")] = wear * dt
     cost[ci("g")] = pi.price * dt
     cost[ci("o80")] = LAMBDA["peak80"] * dt; cost[ci("o90")] = LAMBDA["peak90"] * dt
     cost[ci("uc")] = W_OPT["critical"] * dt

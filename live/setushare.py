@@ -52,6 +52,8 @@ ASSUMPTIONS = {
     "comfort_flex_kwh_per_household_day": 2.5,
     "holdout_fraction": SETTLEMENT_ASSUMPTIONS["holdout_fraction"],
     "need_score_range": [0.0, 1.0],
+    # Comfort use differs between homes for reasons unrelated to their allowance: log-normal spread, no survey behind the figure.
+    "comfort_habit_log_sd": 0.6,
     "archetype_distribution": {
         "high_need": 0.15,
         "essential_need": 0.35,
@@ -99,6 +101,7 @@ def synthetic_households(dt_id, n_households, seed):
             "need_score": need_score,
             "need_weight": 0.75 + 0.75 * need_score,
             "profile_seed": profile_seed,
+            "comfort_habit": rng.lognormvariate(0.0, ASSUMPTIONS["comfort_habit_log_sd"]),
             "holdout": holdout,
             "is_synthetic": True,
         })
@@ -228,7 +231,7 @@ def disaggregate_household_usage(households, entitlements, essential_kwh, comfor
         return parts
 
     ess = split(totals["essential_kwh"], [entitlement_by_id[p["household_id"]]["essential_kwh"] for p in ordered])
-    comf = split(totals["comfort_kwh"], [entitlement_by_id[p["household_id"]]["comfort_kwh"] for p in ordered])
+    comf = split(totals["comfort_kwh"], [p.get("comfort_habit", 1.0) for p in ordered])
     flex = split(totals["flex_kwh"], [p["need_weight"] for p in ordered])
     return [
         {

@@ -18,11 +18,13 @@ class SetuSharePostgresApiTests(unittest.TestCase):
             def cfg():
                 return worker.controller_cfg(conn, "RN-1", 30, origin)
             self.assertEqual(cfg()["island_pv_max_kw"], 9.375)                      # new epoch: current setting
-            for executed, expected in (({"batt_kw": 0}, False), ({"island_pv_kw": 0.0}, True)):
+            self.assertEqual(cfg()["island_policy"], "value")
+            for executed, expected, ration in (({"batt_kw": 0}, False, False), ({"island_pv_kw": 0.0}, True, False), ({"island_pv_kw": 0.0, "policy": "plan"}, True, True)):
                 with conn.transaction(force_rollback=True):
                     conn.execute("insert into mv_ledger(dt_id,battery_kwh,chain,seq,ts,payload,record,prev_hash,hash) "
                                  "values ('RN-1',30,'live',99999999,%s,'{}',%s,'x','y')", (origin, J({"executed": executed})))
                     self.assertEqual("island_pv" in cfg(), expected)
+                    self.assertEqual("island_policy" in cfg(), ration)              # and the rationing rule it started with
 
     def test_bundle_day_start_carries_the_indian_calendar_date(self):
         """The console reads the date from the first ten characters, so a UTC timestamp would show the day before."""

@@ -68,6 +68,7 @@ async function doLogin(u, p) {
   try {
     const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
     if (r.status === 401) { showLogin(u === 'viewer' ? 'The public demo is turned off on this server.' : 'Wrong username or password.', u === 'viewer' ? '' : u); return; }
+    if (r.status === 429) { showLogin('Too many wrong passwords. Wait a few minutes, then try again.', u); return; }
     if (!r.ok) { showLogin('The live service is not running on this server right now. Please try again later.'); return; }
     const j = await r.json();
     sessionStorage.setItem('sg_token', j.token); sessionStorage.setItem('sg_user', JSON.stringify(j.user));
@@ -148,7 +149,7 @@ async function onEvent(id, ev) {
 /* ------------------------------------------------------------------ websockets + REST fallback */
 function connect(id, attempt) {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(`${proto}//${location.host}/ws/dts/${id}?token=${encodeURIComponent(LIVE.token)}`);
+  const ws = new WebSocket(`${proto}//${location.host}/ws/dts/${id}`, ['bearer', LIVE.token]);
   LIVE.ws[id] = ws; let opened = false;
   ws.onopen = () => { opened = true; attempt = 0; update(); };
   ws.onmessage = m => { try { onEvent(id, JSON.parse(m.data)); } catch (e) { console.error(e); } };

@@ -26,7 +26,7 @@ import numpy as np
 import redis
 from . import settings, db, common, bundle, setushare
 from .db import J
-from .ledger import PgLedger
+from .ledger import PgLedger, LedgerDiverged
 from setugrid import sim, export
 from setugrid.config import BatterySpec, BATTERY_SIZES, SCENARIOS, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1
 
@@ -90,6 +90,7 @@ class DtRunner:
         self.share_daily_usage = {}
         self.day_load, self.day_pv, self.day_up = [], [], []   # for B0 running totals
         self.day_idx = None
+        self.abandoned = None                                  # epoch whose stored ledger this code cannot reproduce
         self.expected = None                                    # next (day, slot) expected from the stream
         self.acc = {}                                           # per-size running accumulators for the day summary
 
@@ -369,6 +370,8 @@ def main():
             for mid, fields in entries:
                 msg = json.loads(fields["d"])
                 run = runners[dt_id]
+                if msg["epoch"] == run.abandoned:
+                    r.xack(key, "worker", mid); continue
                 try:
                     run.ensure_epoch(conn, msg)
                     t0 = time.time()
@@ -378,6 +381,9 @@ def main():
                         f"{p['source']:9s} batt={p['batt_kw']:+6.1f}kW soc={p['soc']:5.1f}kWh shed={''.join(map(str, p['shed']))} V={p['vmin']:.3f} "
                         f"{'CRIT-UNSERVED ' if p['crit_un'] > 0.01 else ''}solve={p['solve_ms']:.0f}ms  [{len(SIZES)} cfgs in {(time.time() - t0) * 1000:.0f}ms]  ledger {p['ledger']['h']}"
                         f"{' (backfill)' if msg['backfill'] else ''}")
+                except LedgerDiverged as e:                                       # replaying again would fail the same way
+                    log(f"[{dt_id}] {e}. Leaving epoch {msg['epoch']} as recorded; the controller resumes with the next epoch (restart telemetry to start one now)")
+                    run.abandoned = msg["epoch"]; run.epoch = None; run.expected = None
                 except Exception:                                                  # noqa: BLE001
                     log(f"[{dt_id}] ERROR processing {msg.get('ts')} - dropping controllers, will replay on next reading")
                     traceback.print_exc()

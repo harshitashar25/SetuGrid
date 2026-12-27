@@ -44,7 +44,7 @@ R.overview = function () {
     ['Distribution transformer', `${f0(f.dt_kva)} kVA`, `${f1(f.dt_rating_kw)} kW at 0.9 pf · overloaded above 90% = ${f1(f.dt_limit_kw)} kW`, 'ASM'],
     ['Households', f0(f.n_households), 'no inverter, battery or smart meter', 'SYN'],
     ['Shops', f0(f.n_shops), 'comfort tier, shed first', 'SYN'],
-    ['Rooftop solar', `${f0(f.pv_kwp)} kWp`, 'trips off during an outage (anti-islanding)', 'SYN'],
+    ['Rooftop solar', `${f0(f.pv_kwp)} kWp`, 'in a cut: up to 9.4 kW keeps running in the live feed (30 kWh battery); off in the batch results', 'SYN'],
     ['Critical nodes', f0(f.critical_nodes.length), f.critical_nodes.map(n => n.name).join(' · '), 'SYN'],
     ['LV lanes', f0(f.n_lanes), 'used to rotate comfort-load shedding fairly', 'SYN']
   ];
@@ -66,6 +66,9 @@ R.overview = function () {
         <div class="rung"><b>Rung 3</b>Hard-coded safe defaults: priority lane islanded, battery held safe</div>
         <div class="rung" style="border-color:#e0b3a6;background:#fdf6f4"><b>Always</b>Battery protection is applied after whichever rung ran</div>
       </div></div>
+
+    <div class="sec">Architecture · data, electricity and money</div>
+    <div class="card scroll" style="max-height:none"><img src="architecture.svg" alt="Architecture diagram: data, electricity and money flows between the DISCOM, controller, neighbourhood and local operator" style="display:block;width:100%;min-width:760px;height:auto"></div>
 
     <div class="sec">Test feeder RN-1 ${tag('SYN')}</div>
     <div class="grid g6">${tiles.map(t => `<div class="card kpi"><div class="l" style="margin:0 0 4px">${t[0]} ${tag(t[3])}</div><div class="v">${t[1]}</div><div class="l">${esc(t[2])}</div></div>`).join('')}</div>
@@ -89,7 +92,7 @@ R.overview = function () {
       <div class="card kpi"><h3>Unserved energy ${tag('SIM')}</h3><div class="v">${pc(-sz.unserved_reduction_pct)}</div><div class="ci">90% CI ${pc(-sz.unserved_reduction_ci90[1])} to ${pc(-sz.unserved_reduction_ci90[0])} · pooled sweep, vs B0</div></div>
       <div class="card kpi"><h3>Critical-load outage ${tag('SIM')}</h3><div class="v">${f0(sz.crit_outage_b0)} → ${f1(sz.crit_outage_sg)}<small>min/day</small></div><div class="ci">B0 → SetuGrid</div></div>
       <div class="card kpi"><h3>Benefit-cost ratio ${tag('SIM')} ${tag('ASM')}</h3><div class="v">${f2(sz.bcr_central)}</div><div class="ci">central value of lost load; conservative ${f2(sz.bcr_conservative)}</div></div>
-      <div class="card kpi"><h3>Cost per connection ${tag('ASM')}</h3><div class="v">Rs ${f0(sz.cost.rs_per_connection_month_gross)}<small>/month gross</small></div><div class="ci">Rs ${f0(sz.cost.rs_per_connection_month_with_grant)} with the capital grant</div></div>
+      <div class="card kpi"><h3>Cost per connection ${tag('ASM')}</h3><div class="v">Rs ${f0(sz.cost.rs_per_connection_month_gross)}<small>/month gross</small></div><div class="ci">Rs ${f0(sz.cost.rs_per_connection_month_with_grant)} with the capital grant${D.replay && D.replay.cost && state.size === D.replay.meta.battery_kwh ? ` · with solar islanding equipment Rs ${f0(D.replay.cost.SG_cautious.rs_per_connection_month_gross)} and Rs ${f0(D.replay.cost.SG_cautious.rs_per_connection_month_with_grant)}` : ''}</div></div>
     </div>
     <p class="small muted" style="margin:8px 0 0">Main matrix (separate run set, scenario-weighted): 30 kWh ${pc(-m.SG_30_vs_B0)} · 90 kWh ${pc(-m.SG_90_vs_B0)} vs B0. Against the B2H static 70% reserve baseline SetuGrid is broadly comparable (90 kWh: ${pc(-m.SG_90_vs_B2H)} unserved energy, so no advantage over B2H is claimed). The sweep and the main matrix use different seeds, so the same configuration reads slightly differently in each.</p>
 

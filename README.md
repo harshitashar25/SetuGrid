@@ -7,6 +7,8 @@ loads and a protected critical lane, plus a seven-tab operator console including
 **Two kinds of evidence, never mixed.** The live feed and scenarios S1-S4 are synthetic. The *Real Outages* tab replays **measured** Indian
 supply interruptions (Prayas ESMI) and real weather (NASA POWER) against a **modelled** neighbourhood. No hardware has been tested on a real feeder.
 
+![SetuGrid architecture: data, electricity and money flows](dashboard/architecture.svg)
+
 ## Real-outage replay
 
 ```bash
@@ -46,7 +48,9 @@ esmi@prayaspune.org. Weather from the NASA Langley Research Center POWER project
   needs an ATS / islanding switch, battery PCS, and a safe command channel with protections that are outside this repo.
 * The simulation science (feeder model, forecaster, Gap-at-Risk, LP, power-flow check, scenarios, baselines, economics) is the batch
   prototype's code, reused as is. `setugrid/sim.py` was refactored into a generator (`simulate_iter`) so the same loop can be driven one step at a
-  time; `python -m` regression runs show byte-identical batch results, and `live` decisions equal the batch controller's step for step.
+  time; `python -m` regression runs show byte-identical batch results, and with `ISLAND_PV=0` `live` decisions equal the batch controller's step for step.
+* **Solar during a cut** is on in the live feed (simulated, `ISLAND_PV=1` by default): up to 9.4 kW of rooftop solar with a 30 kWh battery, scaled
+  with battery size. Scenarios S1-S4 and the batch figures do not use it. An epoch already under way when the setting changes keeps its old setting.
 * Demo auth uses three hard-coded accounts with plain-text demo passwords and a dev JWT secret by default. It is not production auth.
 
 ### Run it locally
@@ -119,7 +123,7 @@ docker compose --profile app run --rm --build --no-deps --volume "${tests}:/app/
 
 ### Environment variables
 
-`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PW_*`, `TICK_SECONDS` (default 5), `OFFPEAK_TICK_SECONDS` (default 1), `PORT`, `ROLE` (launcher only).
+`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PW_*`, `ISLAND_PV` (default 1), `TICK_SECONDS` (default 5), `OFFPEAK_TICK_SECONDS` (default 1), `PORT`, `ROLE` (launcher only).
 
 ### Useful checks
 

@@ -7,6 +7,23 @@ from zoneinfo import ZoneInfo
 
 @unittest.skipUnless(os.environ.get("SETUSHARE_DB_TESTS") == "1", "requires the PostgreSQL app container")
 class SetuSharePostgresApiTests(unittest.TestCase):
+    def test_epoch_under_way_keeps_its_solar_setting(self):
+        import psycopg
+
+        from live import settings, worker
+        from live.db import J
+
+        origin = datetime(2098, 1, 1, tzinfo=settings.IST)
+        with psycopg.connect(settings.DATABASE_URL) as conn:
+            def cfg():
+                return worker.controller_cfg(conn, "RN-1", 30, origin)
+            self.assertEqual(cfg()["island_pv_max_kw"], 9.375)                      # new epoch: current setting
+            for executed, expected in (({"batt_kw": 0}, False), ({"island_pv_kw": 0.0}, True)):
+                with conn.transaction(force_rollback=True):
+                    conn.execute("insert into mv_ledger(dt_id,battery_kwh,chain,seq,ts,payload,record,prev_hash,hash) "
+                                 "values ('RN-1',30,'live',99999999,%s,'{}',%s,'x','y')", (origin, J({"executed": executed})))
+                    self.assertEqual("island_pv" in cfg(), expected)
+
     def test_bundle_day_start_carries_the_indian_calendar_date(self):
         """The console reads the date from the first ten characters, so a UTC timestamp would show the day before."""
         import psycopg

@@ -6,7 +6,7 @@ function ledgerRows(S) {
     const pl = r.pl ? r.pl.map((v, i) => v ? i + 1 : 0).filter(Boolean) : [];
     const el = r.el.map((v, i) => v ? i + 1 : 0).filter(Boolean);
     const dev = (r.pb != null && Math.abs(r.pb - r.eb) > 0.5) || pl.join() !== el.join();
-    const flags = [].concat(r.fb ? [r.fb] : [], r.ov || []);
+    const flags = [].concat(r.ipv > 0.05 ? [`solar kept on ${f1(r.ipv)} kW`] : [], r.fb ? [r.fb] : [], r.ov || []);
     return { r, pl, el, dev, flags, event: r.up === 0 || r.src !== 'optimiser' || flags.length > 0 || dev };
   });
   return rows;

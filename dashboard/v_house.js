@@ -4,7 +4,9 @@ let reply = null;
 const h12 = s => { let h = Math.floor(s / 4) % 24; h = h % 12 || 12; return String(h); };
 
 R.house = function () {
-  const dt = DTX(SG.state.home), S = SD(SG.state.home), sm = S.summary, F = dt.forecast, cur = F.curtailment, size = state.size;
+  const dt = DTX(SG.state.home), S = SD(SG.state.home), sm = S.summary, F = dt.forecast, size = state.size;
+  if (!F) { $('#v-house').innerHTML = '<h1>Household view · simulated SetuShare record</h1><div class="card"><p class="muted">Waiting for the first day-ahead forecast for this simulated day.</p></div>'; return; }
+  const cur = F.curtailment;
   const day = dt.day_start && dt.day_start.slice(0, 10), share = D.shareData && D.shareData[SG.state.home];
   if (!share || share.target_day !== day) {
     $('#v-house').innerHTML = `<h1>Household view · simulated SetuShare record</h1><div class="card"><p class="muted">Loading persisted synthetic entitlements and credit balance…</p></div>`;

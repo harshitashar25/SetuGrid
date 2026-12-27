@@ -75,7 +75,8 @@ def _compact_row(x):
                 eb=x["executed"]["batt_kw"], el=x["executed"]["shed_lanes"], ec=x["executed"]["comfort_curtail"],
                 ef=round(x["executed"]["flex_out_kw"] - x["executed"]["flex_in_kw"], 2),
                 load=x["measured"]["load_kw"], dt=x["measured"]["dt_kw"], soc=x["measured"]["soc_kwh"],
-                v=x["measured"]["v_min_pu"], crit=int(x["measured"]["critical_served"]), res=x["reserve_kwh"], h=x["hash"][:8], ph=x["prev"][:8])
+                v=x["measured"]["v_min_pu"], crit=int(x["measured"]["critical_served"]), res=x["reserve_kwh"], h=x["hash"][:8], ph=x["prev"][:8],
+                **({"ipv": x["executed"]["island_pv_kw"]} if "island_pv_kw" in x["executed"] else {}))
 
 
 def build_demo_bundle():

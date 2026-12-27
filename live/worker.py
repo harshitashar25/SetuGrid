@@ -9,6 +9,7 @@ stream `readings:<dt_id>` written by the (simulated) telemetry service and, for 
   * DECIDE     18 h LP, re-solved every step; fallback ladder optimiser -> rules -> safe defaults;
   * CHECK      LinDistFlow + DT loading; battery protection is the final override;
   * ACT        the physical response (SoC, island dispatch, grid import) is SIMULATED here - there is no real actuator;
+  * SOLAR      a capped share of rooftop solar keeps running during a cut (settings.ISLAND_PV; the batch results do not use it);
   * REPORT     rows to optimizer_decisions / battery_state / gap_at_risk / mv_ledger, plus a WebSocket event.
 The DT's installed battery (dts.battery_kwh) and the other sizes of the sweep run side by side as "shadow" configs on
 the same measured stream, so the console's battery selector keeps working live. All five write to the same tables.
@@ -27,7 +28,7 @@ from . import settings, db, common, bundle, setushare
 from .db import J
 from .ledger import PgLedger
 from setugrid import sim, export
-from setugrid.config import BATTERY_SIZES, SCENARIOS, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1
+from setugrid.config import BatterySpec, BATTERY_SIZES, SCENARIOS, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1
 
 DM_KEYS = ["unserved_kwh", "tier_crit_kwh", "tier_ess_kwh", "tier_comf_kwh", "crit_outage_min", "hrs_above_80", "hrs_above_90", "peak_kw",
            "served_kwh", "load_kwh", "batt_throughput_kwh", "n_opt", "n_rules", "n_safe", "n_override", "n_viol", "vmin", "flex_out_kwh"]
@@ -37,6 +38,19 @@ STOP = False
 
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def controller_cfg(conn, dt_id, size, origin):
+    """Controller options for one battery size in the epoch starting at origin.
+
+    The ledger refuses a replay that differs from what it stored, so an epoch that already has rows keeps the solar-islanding
+    setting it started with; the current setting applies from the next epoch."""
+    row = conn.execute("select record->'executed' ? 'island_pv_kw' from mv_ledger where dt_id=%s and battery_kwh=%s and chain='live' and ts>=%s "
+                       "order by seq limit 1", (dt_id, size, origin)).fetchone()
+    cfg = dict(kind="SG", battery_kwh=size)
+    if settings.ISLAND_PV if row is None else row[0]:
+        cfg.update(island_pv=True, island_pv_max_kw=BatterySpec(size).island_pv_max_kw)
+    return cfg
 
 
 class SizeEngine:
@@ -51,7 +65,7 @@ class SizeEngine:
         self.ledger.preload_known(origin)
         n_warm = settings.N_WARM
         self.gen = sim.simulate_iter(
-            data, n_warm, settings.EPOCH_DAYS, dict(kind="SG", battery_kwh=size), kn, seed=common.epoch_seed(dt, epoch), feeder=dt["feeder"],
+            data, n_warm, settings.EPOCH_DAYS, controller_cfg(conn, dt["dt_id"], size, origin), kn, seed=common.epoch_seed(dt, epoch), feeder=dt["feeder"],
             ledger=self.ledger, trace=False, observe=lambda g: self.reading if g >= n_warm * N else None,
             fc_cache=caches["fc"], bank_cache=caches["bank"], want_gar=primary)
         self.g = (n_warm - 1) * N                       # next global step the generator will execute

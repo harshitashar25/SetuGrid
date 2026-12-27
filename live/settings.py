@@ -28,6 +28,9 @@ SIM_ORIGIN = datetime(2026, 6, 1, 0, 0, tzinfo=IST)            # simulated calen
 BATCH_DEMO_DAY = datetime(2026, 5, 31, 0, 0, tzinfo=IST)       # where migrated batch-demo rows are placed (never overlaps live rows)
 SLOT_MIN = 15
 
+# Solar-assisted islanding: keep a capped share of rooftop solar running during a cut (simulated). ISLAND_PV=0 restores the old behaviour.
+ISLAND_PV = os.environ.get("ISLAND_PV", "1") != "0"
+
 # Demo accounts (hard-coded on purpose for this scope; override passwords via env in any shared deployment).
 DEMO_USERS = {
     "discom":    dict(password=os.environ.get("PW_DISCOM", "discom-demo"), role="discom_operator", dts="*", name="DISCOM operator (all DTs)"),

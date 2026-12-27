@@ -95,6 +95,10 @@ class BatterySpec:
     def usable(self): return self.e_max - self.e_min
     @property
     def p_max(self): return max(self.cap_kwh * self.c_rate, self.inv_kw_min)
+    @property
+    def island_pv_max_kw(self):
+        """Most rooftop PV to run while islanded: a battery maker's guideline of 4.8 kWh of lithium per 1.5 kW of AC-coupled PV."""
+        return self.cap_kwh * 1.5 / 4.8
 
 
 BATTERY_SIZES = [30, 45, 60, 90, 120]

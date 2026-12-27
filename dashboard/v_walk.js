@@ -79,7 +79,9 @@ function loadChart(c, which, ymax) {
     { type: 'rect', x0: 17.5, x1: 23.5, color: '#8190a0', opacity: .1, label: 'evening window', lcolor: '#6b7a89' },
     s0 >= 0 ? { type: 'rect', x0: s0 / 4, x1: s1 / 4, color: '#c58a00', opacity: .16, label: 'feeder curtailed', lcolor: '#8a5a00' } :
       (cur ? { type: 'rect', x0: cur.start_slot / 4, x1: (cur.start_slot + cur.dur_slots) / 4, color: '#c58a00', opacity: .07, label: 'curtailment announced', lcolor: '#8a5a00' } : null),
-    { type: 'area', x: HX, y0: served, y1: load, color: '#b3261e', opacity: .5 },
+    // supply above load is shifted pump/charger demand catching up, not unserved energy
+    { type: 'area', x: HX, y0: served.map((v, i) => v == null || load[i] == null ? null : Math.min(v, load[i])), y1: load, color: '#b3261e', opacity: .5 },
+    withS ? { type: 'area', x: HX, y0: HX.map(() => 0), y1: T.pv.map((v, i) => T.up[i] === 0 && v > .05 ? v : null), color: '#c58a00', opacity: .75 } : null,
     { type: 'line', x: HX, y: load, color: '#13202d', width: 1.6, step: true },
     { type: 'line', x: HX, y: served, color: withS ? '#0b7c77' : '#8190a0', width: 2.2, step: true },
     state.slot != null ? { type: 'vline', x: state.slot / 4 + .125, color: '#13202d', width: 1.2, dash: '3 3' } : null
@@ -106,7 +108,7 @@ function readout(c) {
   const shed = T.shed[i].reduce((a, x) => a + x, 0);
   return `<div>Time<b>${hh(i)}</b></div><div>Load / supply<b>${f0(T.load[i])} / ${f0(T.served[i])} kW</b></div>
     <div>Battery<b>${b > 0.05 ? 'discharging ' + f1(b) : b < -0.05 ? 'charging ' + f1(-b) : 'idle'} kW</b></div><div>State of charge<b>${f1(T.soc[i])} kWh</b></div>
-    <div>Grid<b>${down ? 'curtailed / out' : 'available'}</b></div><div>DT import<b>${f0(T.grid[i])} kW</b></div>
+    <div>Grid<b>${down ? 'curtailed / out' : 'available'}${down && T.pv[i] > 0.05 ? ` · solar kept on ${f1(T.pv[i])} kW` : ''}</b></div><div>DT import<b>${f0(T.grid[i])} kW</b></div>
     <div>Lanes shed<b>${shed} of 4</b></div><div>Controller<b>${esc(T.source[i])}${T.crit_un[i] > 0.01 ? ' · CRITICAL UNSERVED' : ''}</b></div>`;
 }
 
@@ -194,7 +196,7 @@ R.walk = function () {
         </div>
         <div class="card" style="margin-top:14px">
           <h3>Load vs supply <span class="sp"></span><span class="faint" style="text-transform:none;letter-spacing:0">scrub the day ↓ <b id="wk-slotlbl" class="num"></b></span></h3>
-          <div class="legend"><span><i style="background:#13202d"></i>total load</span><span><i style="background:#8190a0"></i>supply without</span><span><i style="background:#0b7c77"></i>supply with SetuGrid</span><span><i class="fill" style="background:#b3261e"></i>unserved energy</span><span><i class="fill" style="background:#c58a00"></i>feeder curtailed</span></div>
+          <div class="legend"><span><i style="background:#13202d"></i>total load</span><span><i style="background:#8190a0"></i>supply without</span><span><i style="background:#0b7c77"></i>supply with SetuGrid</span><span><i class="fill" style="background:#b3261e"></i>unserved energy</span><span><i class="fill" style="background:#c58a00"></i>feeder curtailed</span><span><i class="fill" style="background:#c58a00;opacity:1"></i>solar kept on during a cut</span></div>
           <div class="small" style="font-weight:600;margin:2px 0 0">Without SetuGrid <span class="faint" style="font-weight:400" id="wk-t1"></span></div>
           <div class="chartwrap" id="wk-c1"></div>
           <div class="small" style="font-weight:600;margin:6px 0 0">With SetuGrid · ${size} kWh <span class="faint" style="font-weight:400" id="wk-t2"></span></div>

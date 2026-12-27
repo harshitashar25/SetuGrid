@@ -398,6 +398,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                 planned = dict(batt_kw=round(a_opt["batt_kw"], 2), shed_lanes=[int(x > 0.5) for x in a_opt["shed"]],
                                comfort_curtail=[round(float(x), 2) for x in a_opt["curtail"]],
                                flex_out_kw=round(a_opt["flex_out"], 2), flex_in_kw=round(a_opt["flex_in"], 2))
+            isl = dict(island_pv_kw=round(0.0 if up else float(used_pv), 2)) if island_pv else {}    # key present only when the option is on
             ledger.append(dict(
                 t=int(g - n_warm * N), clock=f"{int(hour):02d}:{int((hour % 1) * 60):02d}", day=int(d - n_warm),
                 grid_up=up, source=source, fallback=fall_reason, overrides=guard_reasons,
@@ -405,7 +406,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
                 executed=dict(batt_kw=round(float(bkw), 2),
                               shed_lanes=[int(x > 0.5) for x in shed],
                               comfort_curtail=[round(float(x), 2) for x in cur],
-                              flex_out_kw=round(fo, 2), flex_in_kw=round(fi, 2), flex_curtail_kw=round(float(fcur), 2)),
+                              flex_out_kw=round(fo, 2), flex_in_kw=round(fi, 2), flex_curtail_kw=round(float(fcur), 2), **isl),
                 measured=dict(load_kw=round(sum(loads.values()), 1), pv_kw=round(pvk, 1), dt_kw=round(grid_kw, 1),
                               soc_kwh=round(soc_new, 2), v_min_pu=round(ex["flow"]["v_min"], 4),
                               critical_served=bool(un_crit <= 1e-6)),

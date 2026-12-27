@@ -9,7 +9,7 @@
 - Before committing, run `git config user.name` and `git config user.email`. If either differs, set it with `git config --local`. Never change the global Git config.
 - Do not rewrite teammates' existing commits.
 - Do not put "claude" in branch names. Work on a separate branch and open a pull request into `main`; do not push to `main` directly.
-- Commit or push only when asked.
+- Commit and push each finished, tested piece of work to the open pull request's branch without waiting to be asked. Never merge the pull request yourself.
 - `docs/` holds local working notes and is ignored by Git. Never commit it, force-add it or quote it in a pull request.
 
 ## Evidence

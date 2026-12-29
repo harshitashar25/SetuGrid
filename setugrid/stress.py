@@ -16,7 +16,7 @@ import json, os, sys, time
 from multiprocessing import Pool
 import numpy as np
 
-from . import economics, forecast as F, replay as R, sim
+from . import economics, forecast as F, outage_models as OM, replay as R, sim
 from .config import RN1, BatterySpec, BATTERY_SIZES, VOLL
 from .fetch_real import SITES
 
@@ -38,8 +38,7 @@ def cfg(kwh=30, value=True, **kw):
 def _unit(job):
     key, d0 = job
     data = R.load_site(key)
-    past = [e for e in data["events"] if e["day"] < d0 - 1]
-    kn = sim.Knowledge(F.RiskModel.fit(past, data["regime"][: d0 - 1], d0 - 1), F.residual_library(data, max(F.LAG + 3, d0 - 71), d0 - 1, feeder=RN1))
+    kn = sim.Knowledge(OM.fit_default(data["events"], data["regime"], d0 - 1), F.residual_library(data, max(F.LAG + 3, d0 - 71), d0 - 1, feeder=RN1), rolls_daily=True)
     avg = lambda rows: {k: float(np.mean([x.get(k, 0.0) for x in rows])) for k in KEEP}
     fc, out = {}, {}
     run = lambda c, dat=data, cache=fc: avg(sim.simulate(dat, d0, R.BLOCK_DAYS, c, kn, seed=d0, fc_cache=cache, bank_cache={})["metrics"])

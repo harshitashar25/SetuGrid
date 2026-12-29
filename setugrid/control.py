@@ -7,7 +7,7 @@ cannot be switched off by the optimiser.
 from __future__ import annotations
 import hashlib, json, os
 import numpy as np
-from .config import BatterySpec, Feeder, DT_H
+from .config import BatterySpec, Feeder, DT_H, VOLL
 from . import network
 
 
@@ -96,6 +96,15 @@ def value_island_action(feeder, bat, soc, p_max, now, ahead, pv_now, pv_ahead, s
     a["flex_curtail"] = max(now["flex"] - max(room - comf_kw, 0.0), 0.0)
     a["batt_kw"] = now["crit"] + ess_kw + min(room, comf_kw + now["flex"]) - pv_now
     return a
+
+
+# ------------------------------------------------------------------ what one more kWh is worth right now
+def shortfall_price(un_crit, un_ess, un_comf, crit_fraction):
+    """Rs/kWh that one more kWh in this step would have saved: the value of the highest-valued demand left unmet, 0 when
+    nothing was. This is the dual of the one-step problem "serve the most valuable demand with the energy supplied", so it
+    holds shortfall alone, unlike the dual of the planning LP, which also carries the tariff, wear and reserve terms."""
+    blend = crit_fraction * VOLL["critical"] + (1 - crit_fraction) * VOLL["essential"]
+    return float(next((v for v, u in ((blend, un_crit), (VOLL["essential"], un_ess), (VOLL["comfort"], un_comf)) if u > 1e-6), 0.0))
 
 
 # ------------------------------------------------------------------ rung 3: safe defaults

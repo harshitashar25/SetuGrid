@@ -15,7 +15,7 @@ import json, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta
 import numpy as np
 
-from setugrid import datagen, forecast as F, sim
+from setugrid import datagen, forecast as F, outage_models, sim, stored_value
 from setugrid.config import RN1, SLOTS_PER_DAY as N
 from setugrid.fetch_real import N_DAYS, SITES, START
 from setugrid.replay import load_site, pv_kw
@@ -120,8 +120,8 @@ def knowledge(dt, day):
     """Cut statistics and forecast errors learned from the site's 2017-18 record, only from days before the replayed date where there are enough."""
     data, d0 = load_site(dt["live"]["site"]), recorded_index(day)
     d0 = d0 if d0 >= 80 else N_DAYS                       # April to mid-June: too little record before the date, so the whole year is used
-    past = [e for e in data["events"] if e["day"] < d0 - 1]
-    return sim.Knowledge(F.RiskModel.fit(past, data["regime"][:d0 - 1], d0 - 1), F.residual_library(data, max(F.LAG + 3, d0 - 71), d0 - 1, feeder=RN1))
+    return sim.Knowledge(outage_models.fit_default(data["events"], data["regime"], d0 - 1), F.residual_library(data, max(F.LAG + 3, d0 - 71), d0 - 1, feeder=RN1),
+                         stored_value.start_rate(data["events"], d0 - 1))
 
 
 def weather_for(got, ts, w, slot, n_warm=settings.N_WARM):

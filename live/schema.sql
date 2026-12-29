@@ -180,6 +180,15 @@ CREATE TABLE IF NOT EXISTS share_settlements (
     UNIQUE (dt_id, idempotency_key)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS share_settlements_period_idx ON share_settlements (dt_id, settlement_period);
+-- What was fed into a control step from outside the model (the equipment's SoC or fault, a utility event) and what the equipment
+-- did with the command. A replay reads the same values back, so the ledger reproduces exactly. No rows in the default setup.
+CREATE TABLE IF NOT EXISTS step_inputs (
+  dt_id text NOT NULL, ts timestamptz NOT NULL, soc_kwh double precision, fault text, limit_kw double precision, shed_lanes int,
+  requested_kw double precision, applied_kw double precision, status text, reason text, PRIMARY KEY (dt_id, ts));
+CREATE TABLE IF NOT EXISTS dr_events (
+  event_id text PRIMARY KEY, dt_id text NOT NULL, start_ts timestamptz NOT NULL, duration_min int NOT NULL,
+  load_limit_kw double precision, shed_lanes int, received_by text NOT NULL, received_at timestamptz NOT NULL DEFAULT now());
+
 -- 'live': settled from the running application. 'synthetic_seed': the made-up example day, kept out of live totals.
 ALTER TABLE share_settlements ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'live';
 

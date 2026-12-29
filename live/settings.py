@@ -27,6 +27,10 @@ IST = timezone(timedelta(hours=5, minutes=30))
 SIM_ORIGIN = datetime(2026, 6, 1, 0, 0, tzinfo=IST)            # simulated calendar starts here; the batch demo day is the day before
 BATCH_DEMO_DAY = datetime(2026, 5, 31, 0, 0, tzinfo=IST)       # where migrated batch-demo rows are placed (never overlaps live rows)
 SLOT_MIN = 15
+ACTUATOR = os.environ.get("ACTUATOR", "sim")                  # sim (default) or modbus (SunSpec inverter, see live/adapters)
+MODBUS_HOST = os.environ.get("MODBUS_HOST", "127.0.0.1")
+MODBUS_PORT = int(os.environ.get("MODBUS_PORT", "5020"))
+MODBUS_DT = os.environ.get("MODBUS_DT", "RN-1")               # the one feeder the device serves; the others stay simulated
 AUTO_SETTLE = os.environ.get("AUTO_SETTLE", "0") == "1"     # settle each demo feeder's day by itself once its target day has ended
 
 # Solar-assisted islanding: keep a capped share of rooftop solar running during a cut (simulated). ISLAND_PV=0 restores the old behaviour.

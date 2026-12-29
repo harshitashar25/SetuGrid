@@ -25,6 +25,7 @@ from datetime import timedelta
 import numpy as np
 import redis
 from . import settings, db, common, bundle, live_feed, setushare, sharing, settlement
+from .adapters.base import ActuatorError
 from .db import J
 from .ledger import PgLedger, LedgerDiverged
 from setugrid import sim, export
@@ -84,6 +85,19 @@ class SizeEngine:
         return rec
 
 
+def make_actuator(dt):
+    """The equipment behind this feeder's installed battery, or None when it lives inside the simulator."""
+    if settings.ACTUATOR == "sim":
+        return None
+    if settings.ACTUATOR != "modbus":
+        raise SystemExit(f"ACTUATOR must be 'sim' or 'modbus', not {settings.ACTUATOR!r}")
+    if dt["dt_id"] != settings.MODBUS_DT:
+        return None
+    from .adapters.modbus_bess import ModbusBess                  # optional dependency
+    bat = BatterySpec(dt["battery_kwh"])
+    return ModbusBess(settings.MODBUS_HOST, settings.MODBUS_PORT, bat.cap_kwh, bat.p_max, bat.eta_one_way)
+
+
 class DtRunner:
     def __init__(self, dt, kn):
         self.dt, self.kn = dt, kn
@@ -97,6 +111,7 @@ class DtRunner:
         self.abandoned = None                                  # epoch whose stored ledger this code cannot reproduce
         self.expected = None                                    # next (day, slot) expected from the stream
         self.acc = {}                                           # per-size running accumulators for the day summary
+        self.actuator = make_actuator(dt)
 
     # -- epoch / replay -----------------------------------------------------------------------------------------
     def ensure_epoch(self, conn, msg):
@@ -183,13 +198,16 @@ class DtRunner:
             self.acc = {sz: dict(peak=0.0, lanes=[0, 0, 0, 0], soc1730=None, res1730=None, steps=0) for sz in SIZES}
         self.day_load.append(msg["load_kw"]); self.day_pv.append(msg["solar_kw"]); self.day_up.append(msg["grid_up"])
         reading = dict(loads=msg["components"], pv=msg["solar_kw"], up=msg["grid_up"], tamb=msg["tamb"])
+        act = self.actuator if not msg.get("backfill") else None                  # history is never sent to equipment
+        reading.update(self._step_inputs(conn, ts, msg["grid_up"], act))
         sizes_out, gar_row = {}, None
         primary_rec = None
         wo = common.b0_summary(self.dt['feeder'], self.day_load, self.day_pv, self.day_up)
         fdict = self.dt['feeder'].to_dict()
         with conn.transaction():
             for size, eng in self.engines.items():
-                rec = eng.step(reading, ts)
+                # the equipment holds the installed battery only: the what-if sizes keep their own modelled charge
+                rec = eng.step(reading if eng.primary else {k: v for k, v in reading.items() if k not in ("soc_kwh", "actuator_fault")}, ts)
                 if eng.primary:
                     primary_rec = rec
                 assert rec["live"] and rec["d"] * 0 + rec["g"] == (settings.N_WARM + d) * N + s, "controller out of step with the stream"
@@ -232,6 +250,8 @@ class DtRunner:
                     source=rec["source"], fallback=rec["fallback"], overrides=rec["overrides"], solve_ms=round(rec["solve_ms"], 1), day_metrics=dm,
                     shadow_price_rs_per_kwh=rec["shadow_price_rs_per_kwh"], shadow_price_status=rec["shadow_price_status"],
                     ledger=export._compact_row(led))
+            if act is not None and primary_rec is not None:
+                self._actuate(conn, ts, act, primary_rec["executed_batt_kw"], not msg["grid_up"], reading)
             if primary_rec is not None:
                 current_day = (self.origin + timedelta(days=d)).astimezone(settings.IST).date()
                 self._record_share_usage(conn, current_day, ts, primary_rec)
@@ -251,6 +271,37 @@ class DtRunner:
             r.set(common.LATEST.format(dt=self.dt["dt_id"]), payload)
             r.publish(common.EVENTS.format(dt=self.dt["dt_id"]), payload)
         return sizes_out
+
+    def _step_inputs(self, conn, ts, grid_up, act):
+        """What the controllers must be told besides the meter reading. Stored before use, so a replay is told the same."""
+        dt_id = self.dt["dt_id"]
+        row = conn.execute("select soc_kwh,fault,limit_kw,shed_lanes from step_inputs where dt_id=%s and ts=%s", (dt_id, ts)).fetchone()
+        if row is None:
+            soc = fault = None
+            if act is not None:
+                try:
+                    state = act.read_state()
+                    soc, fault = state["soc"] * self.dt["battery_kwh"], state["fault"]
+                except ActuatorError as e:
+                    fault = f"unreachable ({e})"
+            limit_kw, shed = conn.execute(
+                "select min(load_limit_kw),max(shed_lanes) from dr_events where dt_id=%s and start_ts <= %s "
+                "and start_ts + duration_min * interval '1 minute' > %s", (dt_id, ts, ts)).fetchone()
+            row = (soc, fault, limit_kw, shed)
+            if any(v is not None for v in row):
+                conn.execute("insert into step_inputs(dt_id,ts,soc_kwh,fault,limit_kw,shed_lanes) values (%s,%s,%s,%s,%s,%s) on conflict do nothing",
+                             (dt_id, ts, *row))
+        out = dict(zip(("soc_kwh", "actuator_fault", "limit_kw", "shed_lanes"), row))
+        return {k: v for k, v in out.items() if v is not None}
+
+    def _actuate(self, conn, ts, act, batt_kw, island, reading):
+        result = act.write_setpoint(batt_kw, island)
+        if result["status"] != "accepted":
+            log(f"[{self.dt['dt_id']}] actuator {result['status']}: asked {batt_kw:+.1f} kW, {result['reason']}")
+        conn.execute("insert into step_inputs(dt_id,ts,requested_kw,applied_kw,status,reason) values (%s,%s,%s,%s,%s,%s) "
+                     "on conflict (dt_id,ts) do update set requested_kw=excluded.requested_kw,applied_kw=excluded.applied_kw,"
+                     "status=excluded.status,reason=excluded.reason",
+                     (self.dt["dt_id"], ts, float(batt_kw), result["applied_kw"], result["status"], result["reason"]))
 
     def _auto_settle(self, conn, ended_day):
         """The energy released the day before was routed into the day that has just ended, so that release can be priced now.

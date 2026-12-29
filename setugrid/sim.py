@@ -87,6 +87,12 @@ def simulate(*args, **kwargs):
             return stop.value
 
 
+def next_soc(soc, batt_kw, battery, hours=DT_H):
+    """Stored energy (kWh) after `batt_kw` for one step: + discharges, - charges, with the one-way efficiency."""
+    eta = battery.eta_one_way
+    return soc - batt_kw * hours / eta if batt_kw > 0 else soc - batt_kw * eta * hours
+
+
 def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feeder = RN1, ledger=None, trace=False,
                   observe=None, fc_cache=None, bank_cache=None, want_gar=False):
     """Generator form of the control loop: executes ONE 15-minute step per next() and yields a per-step record; the
@@ -226,6 +232,12 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             if ob is not None:
                 loads = {c: float(ob["loads"][c]) for c in COMPS}
                 pvk = float(ob["pv"]); up = bool(ob["up"]); tamb = float(ob["tamb"])
+        else:
+            ob = None
+        if ob is not None and ob.get("soc_kwh") is not None:          # real equipment: plan from what it reports, not from our model
+            soc = min(max(float(ob["soc_kwh"]), 0.0), bat.cap_kwh)
+        act_fault = None if ob is None else ob.get("actuator_fault")
+        limit_kw, shed_min = (None, 0) if ob is None else (ob.get("limit_kw"), int(ob.get("shed_lanes") or 0))
         out_el = 0 if up else out_el + 1
         if d != last_day:
             lane_hist *= 0.7; last_day = d
@@ -351,6 +363,8 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
 
         def realize(a):
             """Apply guard + island physics to an action; return executed values and check result."""
+            if up and (limit_kw is not None or shed_min):
+                a = C.apply_demand_event(a, bat, soc, p_max, loads, pvk, share, lane_hist, limit_kw, shed_min, hold_h)
             a, _ = C.battery_guard(a, bat, soc, p_max, loads["crit"], up, hold_h=hold_h)
             shed, cur, fcur = a["shed"].copy(), a["curtail"].copy(), a["flex_curtail"]
             ex = dict(a=a, shed=shed, cur=cur, fcur=min(fcur, loads["flex"]), reasons=list(a["overrides"]))
@@ -372,7 +386,9 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             return ex
 
         source = "optimiser"; ex = None; fall_reason = ""
-        if a_opt is not None:
+        if act_fault:                                               # the equipment cannot be trusted this step
+            ex = realize(C.safe_default_action(up, soc, bat, p_max)); source = "safe"; fall_reason = "actuator:" + str(act_fault)
+        elif a_opt is not None:
             ex = realize(a_opt)
             if ex["viol"]:
                 fall_reason = "optimiser:" + ",".join(ex["viol"]); ex = None
@@ -399,14 +415,14 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
         crit_served = ex["crit_served"]
         served_kw = crit_served + ess_served + comf_served + flex_served
         if up:
-            soc_new = soc - bkw * DT_H / eta if bkw > 0 else soc + (-bkw) * eta * DT_H
+            soc_new = next_soc(soc, bkw, bat)
             grid_kw = served_kw - pvk - bkw
             used_pv = pvk
         else:
             bkw = served_kw - pv_isl                                  # battery covers what island PV does not ...
             if bkw < 0:                                               # ... and stores the surplus; the rest is curtailed
                 bkw = -min(-bkw, p_max, max(bat.e_max - soc, 0) / (eta * DT_H))
-            soc_new = soc - bkw * DT_H / eta if bkw > 0 else soc - bkw * eta * DT_H
+            soc_new = next_soc(soc, bkw, bat)
             grid_kw = 0.0; used_pv = served_kw - bkw
         soc_new = min(max(soc_new, bat.e_min - 1e-6), bat.e_max + 1e-6)
         flex_backlog += (fo - fi) * DT_H

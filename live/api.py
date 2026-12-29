@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Literal
-from . import settings, db, common, auth, bundle, setushare, settlement
+from . import settings, db, common, auth, bundle, setushare, settlement, events
 from .ledger import verify_chain
 
 ROOT = os.path.dirname(db.HERE)
@@ -418,6 +418,17 @@ def runs(run_set: str, config: str | None = None, user=Depends(auth.current_user
 
 
 # ------------------------------------------------------------------ admin: demo clock (DISCOM operator only)
+@app.post("/api/dts/{dt_id}/events")
+def demand_event(dt_id: str, body: events.DemandEvent, user=Depends(auth.require_discom)):
+    """Receive a utility load-limit or shed request (OpenADR-style, not OpenADR compliant)."""
+    with app.state.pool.connection() as c:
+        if not c.execute("select 1 from dts where dt_id=%s", (dt_id,)).fetchone():
+            raise HTTPException(404, "unknown transformer")
+        with c.transaction():
+            new = events.store(c, dt_id, body, user["sub"])
+    return dict(event_id=body.event_id, status="accepted" if new else "duplicate")
+
+
 class Clock(BaseModel):
     speed: float
 

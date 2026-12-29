@@ -12,7 +12,8 @@ Branch `feature/part-a`, cut from `feature/real-outage-replay` (85a2a7a). Not pu
 | 3 Controller vs rules | done |
 | 4 Carbon and battery life | done (card checked in a browser) |
 | 5 SetuShare credits | done |
-| 6-8 | not started |
+| 6 Modbus adapter and events | done against the mock only |
+| 7-8 | not started |
 
 ## Phase 0: baseline on unchanged code
 
@@ -178,4 +179,12 @@ over the rules fell from 7.4% (clear) to 7.0% (not clear: 90% range -13.7 to +2.
 - Automatic settlement attaches no evidence, and a day can be settled only once, so evidence cannot be added to it afterwards.
 - The console opens the example until a neighbourhood has earned credits.
 - Seen, not changed: after a fast-clock run the console redraws many times a second while the worker catches up.
+
+## Phase 6: Modbus adapter and events
+
+- The prompt says to move the worker's battery simulation into `sim.py`; the worker had none. It lives in the controller loop (`setugrid/sim.py`), which the batch runs share, so only the charge arithmetic was factored out (`next_soc`) and `live/adapters/sim.py` uses it.
+- Default path unchanged: 144 worker steps on a fresh database gave identical `battery_state` and ledger digests before and after.
+- `tests/test_modbus_adapter.py` over real TCP: accept, clip, reject, island interlock, timeout, dropped link and recovery, revert timer, a full worker day with a four-step link loss (safe rung, then recovery; zero breaches recorded by the mock), and a replay that matches the ledger.
+- Derate thresholds (45 C half power, 55 C none) and the ramp default (the rating, per step) are assumptions.
+- Not verified on any real inverter. Command signing is added in Phase 7 and ends at the adapter.
 

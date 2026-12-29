@@ -152,7 +152,32 @@ docker compose --profile app run --rm --build --no-deps --volume "${tests}:/app/
 
 `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PW_*`, `ISLAND_PV` (default 1), `TICK_SECONDS` (default 5), `OFFPEAK_TICK_SECONDS` (default 1), `PORT`, `ROLE` (launcher only), `AUTO_SETTLE` (default 0; `1` makes the worker settle each demo neighbourhood's day by itself once the day its energy was routed into has ended, with no evidence attached).
 
+`ACTUATOR` (default `sim`), `MODBUS_HOST` (127.0.0.1), `MODBUS_PORT` (5020), `MODBUS_DT` (RN-1): see "Battery equipment" below.
+
 `live.migrate_static` also creates one settled **simulated example day** per demo neighbourhood by running the real allowance, routing, pricing and settlement functions on a simulated day with an evening cut. It is stored with `source='synthetic_seed'`, badged in the console and left out of live credit balances. Running the migration again adds nothing.
+
+### Battery equipment (Modbus, optional)
+
+By default the battery lives inside the simulator. `ACTUATOR=modbus` makes the worker drive one feeder's installed battery over Modbus TCP
+using SunSpec models 704, 802 and 803, with register offsets read from the official model definitions in `pysunspec2`. It has only been
+run against the included mock inverter, **not against any real equipment**.
+
+```bash
+pip install -r requirements-modbus.txt
+python -m live.adapters.mock_inverter --port 5020 --kwh 30 --follow RN-1 &
+ACTUATOR=modbus python -m live.worker
+```
+
+* Sign: battery kW is **+ discharging, - charging**. SunSpec does not define a direction for `WSet`; check a device's manual first.
+* Island mode is **not** standard SunSpec: it uses a vendor block at register 50000 (command) and 50001 (transfer switch open), which a real device will replace with its own.
+* A command is clipped to the power rating, temperature derating, state-of-charge window and (grid connected) ramp limit; a malformed or stale one is rejected; every write is read back; a revert timer is set.
+* If the device cannot be read or reports an alarm, that step takes the safe-default rung. What was read and applied is stored in `step_inputs`, so a restarted worker replays the same day.
+* The M&V ledger records the controller's command. Where the device applied something else, `step_inputs.applied_kw` has it.
+
+### Utility events (OpenADR-style, not OpenADR compliant)
+
+`POST /api/dts/{dt_id}/events` (DISCOM operator only) with `event_id`, `start` (simulated clock, with time zone), `duration_min` and exactly one of
+`load_limit_kw` or `shed_lanes`. A repeated `event_id` is ignored. Events apply step by step while the grid is up; the optimiser does not plan ahead for them, and the priority lane is never shed.
 
 ### Useful checks
 

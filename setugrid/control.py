@@ -107,6 +107,35 @@ def shortfall_price(un_crit, un_ess, un_comf, crit_fraction):
     return float(next((v for v, u in ((blend, un_crit), (VOLL["essential"], un_ess), (VOLL["comfort"], un_comf)) if u > 1e-6), 0.0))
 
 
+# ------------------------------------------------------------------ a utility's load limit or shed request
+def apply_demand_event(a, bat: BatterySpec, soc, p_max, loads, pv_kw, lane_share, lane_hist, limit_kw=None, shed_lanes=0, hold_h=1.0):
+    """Fit an action under an event while the grid is up. Returns a changed copy; the priority lane is never shed.
+
+    A shed request sheds at least that many ordinary lanes, those that have waited least first. A load limit is met by discharging
+    the battery down to the critical-hold floor, then by shedding lanes until the grid import fits. The optimiser does not plan
+    ahead for events: this is a constraint applied to each step as it happens."""
+    a = dict(a, shed=np.array(a["shed"], float))
+    order = np.argsort(lane_hist)                             # least shed so far goes first
+    for i in order[:shed_lanes]:
+        a["shed"][i] = 1.0
+    if limit_kw is None:
+        return a
+
+    def import_kw():
+        on = 1.0 - np.clip(a["shed"], 0, 1)
+        served = loads["crit"] + float((lane_share * on).sum()) * (loads["ess"] + loads["comf"]) + loads["flex"]
+        return served - pv_kw - a["batt_kw"]
+
+    floor = bat.e_min + loads["crit"] * hold_h / bat.eta_one_way
+    room = min(p_max, max(soc - floor, 0.0) * bat.eta_one_way / DT_H)
+    a["batt_kw"] = max(a["batt_kw"], min(a["batt_kw"] + max(import_kw() - limit_kw, 0.0), room))
+    for i in order:
+        if import_kw() <= limit_kw + 1e-9:
+            break
+        a["shed"][i] = 1.0
+    return a
+
+
 # ------------------------------------------------------------------ rung 3: safe defaults
 def safe_default_action(grid_up, soc=None, bat=None, p_max=0.0):
     """Hard-coded safe state: priority lane islanded on outage; otherwise only a gentle (0.25C) top-up charge."""

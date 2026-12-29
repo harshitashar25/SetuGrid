@@ -76,3 +76,50 @@ Decisions: the rolling models are refitted for every forecast day on days <= d-2
 week, which was not "rolling"). Short history: all days available; none at all: only announced cuts, empty durations.
 The model is now the default in the replay, stress study, batch simulations (`sim.make_knowledge`) and LIVE-1. The one
 exception is `phase2.py`, RiskModel's own regime-conditioned worked example. RiskModel stays as an ablation row.
+
+## Phase 3: controller comparison, tune split (days 22-28)
+
+`python -m setugrid.replay --split tune --oracle --configs B1_rules,B1_cautious,B1_value,SG_value_wear,SG_survival,SG_hybrid`
+-> `out/tune/replay_tune.json`. 54 site-weeks. Demand is modelled; supply on/off is measured.
+
+| Config | Rs lost | essential kWh unserved | total kWh unserved | energy Rs | battery wear Rs | vs B1_value, Rs lost [95%] |
+|---|---|---|---|---|---|---|
+| B0 (no system) | 2347.5 | 23.34 | 52.03 | 10821 | 0 | |
+| B1_rules | 1117.0 | 13.79 | 36.62 | 10976 | 108 | loses, +370.4 [+129.8, +722.3] |
+| B1_cautious | 794.7 | 9.98 | 29.48 | 10973 | 107 | loses, +48.0 [+18.0, +90.7] |
+| B1_value | 746.7 | 9.16 | 27.60 | 10994 | 121 | reference |
+| SG_value_wear (LP) | 744.1 | 9.16 | 27.59 | 10174 | 121 | ties, -2.6 [-10.3, +2.4] |
+| SG_survival (LP + outage value) | 756.7 | 9.36 | 28.06 | 10163 | 117 | ties, +10.1 [-4.8, +25.6] |
+| SG_hybrid | 746.7 | 9.16 | 27.60 | 10994 | 121 | identical: the gate never opened |
+
+All figures are means per site-day. LP solve about 10-12 ms. hrs_above_80 is zero everywhere.
+
+Perfect-foresight headroom over B1_value (3a): Saharsa 17.8%, Ghaziabad 14.5%, Jhansi 20.2%, Agra 23.5%, Hoshangabad 23.7%,
+Udaipur 14.5%. No site is under the 2% "effectively optimal" line. The bound knows outages in advance, so most of this is
+not available to any controller.
+
+The stored-energy value (3b) did not help on tune: it is slightly worse than the LP without it.
+
+### Synthetic congested feeder (tune split)
+
+Same command with `--load-scale 1.4` (SYNTHETIC: modelled demand multiplied by 1.4; time-of-day tariff as before)
+-> `out/tune/replay_tune_load1.4.json`. Per site-day.
+
+| Config | Rs lost | essential kWh | energy Rs | battery wear Rs | h above 80% | vs B1_value, Rs lost [95%] |
+|---|---|---|---|---|---|---|
+| B1_value | 1363.5 | 17.45 | 15707 | 138 | 0.45 | reference |
+| SG_value_wear | 1358.3 | 17.36 | 14582 | 125 | 0.10 | ties, -5.2 [-15.0, +1.3] |
+| SG_survival | 1366.7 | 17.55 | 14573 | 123 | 0.07 | ties, +3.2 [-11.1, +16.6] |
+| SG_hybrid (LP on 96% of steps) | 1364.7 | 17.50 | 14615 | 124 | 0.08 | ties, +1.2 [-12.1, +11.6] |
+
+### Gate decision (frozen before the test run)
+
+No gate earns its place. On tune the ungated LP is never worse than `B1_value` on Rs lost, at either loading, and it costs
+about 7% less in energy under the (assumed) time-of-day tariff. The loading gate (`SG_hybrid`: 7-day peak net demand >= 0.8 of
+the transformer rating) never opens at the six replay sites, so it only gives up that saving; on the scaled feeder it opens
+96% of the time and gains nothing. So the controller stays `SG_value_wear`, without the stored-energy value, and the case for
+the LP is energy cost and transformer hours under a time-of-day tariff, not supply reliability. A flat tariff was not tested.
+`SG_hybrid` stays in the test run as an ablation row, with its threshold unchanged.
+
+Frozen: forecaster `rolling60_tod`; LP horizon, weights and terminal terms as in `SG_value_wear`; no stored-energy value;
+gate threshold 0.8 over 7 days (ablation row only).

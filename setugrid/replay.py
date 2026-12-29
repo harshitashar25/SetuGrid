@@ -103,7 +103,7 @@ def load_site(key, feeder=RN1):
 
 
 MONTHS = [(2017, m) for m in range(7, 13)] + [(2018, m) for m in (1, 2, 3)]
-FIRST_DAY = dict(test=8, tune=22)       # test weeks are days 8-14 of each month; every choice is made on days 22-28
+FIRST_DAY = dict(test=8, tune=22, extra=15)   # test: days 8-14 of each month; every choice on days 22-28; extra: days 15-21, a confirmation set
 
 
 def week_blocks(split="test", limit=None):
@@ -416,18 +416,28 @@ def summarise(res, sites, blocks, cfgs):
                 risk_calibration=dict(n_site_days=len(rk), model=OM.DEFAULT, **risk, ablation={k: v for k, v in table.items() if k not in ("model", "history_kwh_60d")}), solar_forecast_mae_kw=dict(model=float(sol[0]), persistence=float(sol[1])), losses=loss)
 
 
+def default_out(split, risk_only=False, load_scale=None):
+    """A synthetic or confirmation run never lands on the file the headline results are read from."""
+    if risk_only:
+        return os.path.join(ROOT, "out", "tune", f"risk_{split}.json")
+    tag = f"_load{load_scale:g}" if load_scale else ""
+    if split == "tune":
+        return os.path.join(ROOT, "out", "tune", f"replay_tune{tag}.json")
+    return os.path.join(ROOT, "out", f"replay{'_extra' if split == 'extra' else ''}{tag}.json")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--blocks", type=int, default=None, help="use only this many of the 9 test weeks (quick check)")
     ap.add_argument("--procs", type=int, default=min(6, os.cpu_count() or 2))
-    ap.add_argument("--split", choices=("test", "tune"), default="test", help="tune: days 22-28, for every choice; test: days 8-14, run once")
+    ap.add_argument("--split", choices=("test", "tune", "extra"), default="test", help="tune: days 22-28, for every choice; test: days 8-14, run once; extra: days 15-21, confirmation")
     ap.add_argument("--risk-only", action="store_true", help="outage-forecast calibration only, no controller runs")
     ap.add_argument("--out", default=None)
     ap.add_argument("--configs", default=None, help="comma-separated subset of configurations")
     ap.add_argument("--oracle", action="store_true", help="add the perfect-foresight bound")
     ap.add_argument("--load-scale", type=float, default=None, help="SYNTHETIC: multiply the modelled demand (congested feeder)")
     a = ap.parse_args(argv)
-    a.out = a.out or os.path.join(ROOT, "out", *(("replay.json",) if a.split == "test" and not a.risk_only else ("tune", f"{'risk' if a.risk_only else 'replay'}_{a.split}.json")))
+    a.out = a.out or default_out(a.split, a.risk_only, a.load_scale)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     sites, blocks, cfgs = list(SITES), week_blocks(a.split, a.blocks), a.configs.split(",") if a.configs else list(CONFIGS)
     extra = dict(split=a.split, risk_only=a.risk_only, oracle=a.oracle, load_scale=a.load_scale)
@@ -455,7 +465,7 @@ def main(argv=None):
     cost = {c: economics.cost_model(KWH, extra_hw_rs=extra_hardware_rs(CONFIGS[c])) for c in ("SG_before", HEADLINE)}
     out["cost"] = {c: {k: v[k] for k in ("capex_rs", "annual_gross_rs", "rs_per_connection_month_gross", "rs_per_connection_month_with_grant")} for c, v in cost.items()}
     out["cost"]["assumptions"] = {k: economics.ASSUMPTIONS[k] for k in ("islanding_kit_rs", "capacitor_rs", "battery_rs_per_kwh", "switchgear_rs")}
-    out["meta"] = dict(battery_kwh=KWH, split=a.split, labels=LABELS, test_weeks=[(START + timedelta(days=b)).strftime("%Y-%m-%d") for b in blocks], block_days=BLOCK_DAYS,
+    out["meta"] = dict(battery_kwh=KWH, split=a.split, load_scale=a.load_scale, labels=LABELS, test_weeks=[(START + timedelta(days=b)).strftime("%Y-%m-%d") for b in blocks], block_days=BLOCK_DAYS,
                        n_site_days=len(sites) * len(blocks) * BLOCK_DAYS, real="Supply on/off and voltage: Prayas (Energy Group) ESMI, FY2017-18. Irradiance and temperature: NASA POWER.",
                        modelled="Neighbourhood load, PV system, battery and LV network. Value of lost load and costs are assumptions.",
                        caveats=["One monitor per site, at a consumer's socket: a local fault can look like a feeder outage.", "2017-18 supply; many feeders have improved since.",

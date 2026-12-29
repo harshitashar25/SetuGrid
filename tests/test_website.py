@@ -65,12 +65,12 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn(f"<b>{pct:.0f}%</b>", self.files[page])
 
     def test_evidence_page_wording_still_matches_the_results(self):
-        """The prose says SetuGrid loses clearly less value than the rules, critical services are a tie, and the protective setting wins on both."""
+        """The prose says SetuGrid loses clearly less value than the rules and critical services are a tie, also in the protective setting."""
         with open(os.path.join(build.ROOT, "out", "replay.json")) as f: p = json.load(f)["pooled"]["comparisons"]
         c, w, o = (p[k] for k in ("SG_value_wear_vs_B1_cautious", "SG_value_crit_vs_B1_cautious", "SG_value_wear_vs_B1_value"))
         self.assertLess(c["value_lost_rs"]["ci90"][1], 0); self.assertLess(c["tier_ess_kwh"]["ci90"][1], 0)
         self.assertTrue(c["crit_outage_min"]["ci90"][0] < 0 < c["crit_outage_min"]["ci90"][1])
-        self.assertLess(w["crit_outage_min"]["ci90"][1], 0); self.assertLess(w["value_lost_rs"]["ci90"][1], 0)
+        self.assertTrue(w["crit_outage_min"]["ci90"][0] < 0 < w["crit_outage_min"]["ci90"][1]); self.assertLess(w["value_lost_rs"]["ci90"][1], 0)
         self.assertTrue(o["value_lost_rs"]["ci90"][0] < 0 < o["value_lost_rs"]["ci90"][1])
         from setugrid.economics import ASSUMPTIONS
         self.assertEqual(build.CYCLE_LIFE, ASSUMPTIONS["cycle_life"])

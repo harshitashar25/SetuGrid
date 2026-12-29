@@ -32,7 +32,8 @@ from setugrid.economics import wear_rs_per_kwh
 from setugrid.config import BatterySpec, BATTERY_SIZES, SCENARIOS, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1
 
 DM_KEYS = ["unserved_kwh", "tier_crit_kwh", "tier_ess_kwh", "tier_comf_kwh", "crit_outage_min", "hrs_above_80", "hrs_above_90", "peak_kw",
-           "served_kwh", "load_kwh", "batt_throughput_kwh", "n_opt", "n_rules", "n_safe", "n_override", "n_viol", "vmin", "flex_out_kwh"]
+           "served_kwh", "load_kwh", "batt_throughput_kwh", "n_opt", "n_rules", "n_safe", "n_override", "n_viol", "vmin", "flex_out_kwh",
+           "pv_island_kwh", "cut_solar_kwh", "cut_grid_kwh", "shift_kwh", "other_dis_kwh"]
 SIZES = list(BATTERY_SIZES)
 STOP = False
 

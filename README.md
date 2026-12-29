@@ -28,8 +28,15 @@ python -m setugrid.fetch_real                                # optional: re-down
   chance comes from past cuts at the same site (`control.outage_survival`). It is a short deterministic rule, not a trained model.
 * **If either fails:** fixed rules, then a safe default that supplies only the priority lane.
 
-The rationing rule was designed on days 22-28 of each month and then run once on the published test weeks (days 8-14). The need for it came from an earlier
-result on those test weeks, where simple rules beat the optimiser on total value, so the test weeks were not entirely unseen when the work began.
+The rationing rule, the outage model and the controller settings were chosen on days 22-28 of each month, frozen, and then run once on the published test
+weeks (days 8-14). The need for this came from earlier results on those test weeks, so they were not entirely unseen when the work began. Days 15-21 had not
+been used for anything and are a confirmation set.
+
+```bash
+python -m setugrid.replay --split tune               # days 22-28: where every choice is made  -> out/tune/
+python -m setugrid.replay --split extra              # days 15-21: confirmation                -> out/replay_extra.json
+python -m setugrid.replay --split test --load-scale 1.4   # SYNTHETIC busier feeder            -> out/replay_load1.4.json
+```
 
 `dashboard/assets/island.js` is a port of the same rules for the browser. `tests/test_island_sim.py` runs both on 120 random cuts and fails if they differ.
 

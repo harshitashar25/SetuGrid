@@ -83,6 +83,21 @@ function kpisHtml() {
         <div class="l">${size} kWh reserve · B0 would lose ${f0(sm.crit_outage_min_without)} min so far</div></div>
     </div>`;
 }
+function healthHtml() {
+  const h = SD(state.dt).health, head = `<h3>Battery health &amp; emissions ${tag('SIM')}</h3>`;
+  if (!h) return `<div class="card">${head}<p class="small muted" style="margin:0">No battery history yet. Figures appear after the first simulated step.</p></div>`;
+  const two = (o, f) => { const a = f(o.low), b = f(o.high); return a === b ? a : `${a} to ${b}`; };
+  const co2 = h.co2_kg, signed = v => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + f1(Math.abs(v));
+  const row = (n, v, bold) => `<tr><td>${bold ? '<b>' + n + '</b>' : n}</td><td class="r num">${bold ? '<b>' : ''}${signed(v)}${bold ? '</b>' : ''}</td></tr>`;
+  return `<div class="card">${head}
+    <div class="grid g4">
+      <div><div class="l">equivalent cycles so far</div><div class="v" style="font-size:20px">${f1(h.cycles)}</div><div class="ci">${f0(h.cycles_per_year)} a year at this rate, over ${f1(h.days)} day${h.days >= 1.05 ? 's' : ''}</div></div>
+      <div><div class="l">state of health, estimated from cycles</div><div class="v" style="font-size:20px">${two(h.soh, v => f1(100 * v))}%</div><div class="ci">not measured; ignores age and heat</div></div>
+      <div><div class="l">projected life at this rate</div><div class="v" style="font-size:20px">${two(h.life_y, v => f1(v))} years</div><div class="ci">assumed LFP cycle ratings, capped at 10 years</div></div>
+      <div><div class="l">net CO₂ avoided, kg (− means added)</div>${co2 ? `<table class="small"><tbody>${row('Solar used in cuts, vs diesel', co2.cuts_solar)}${row('Grid charge used in cuts, vs diesel', co2.cuts_grid)}${row('Solar hours to evening (assumed factors)', co2.shift)}${row('Other battery losses', co2.other)}${row('Net', co2.net, 1)}</tbody></table>` : '<div class="ci">not recorded for this history</div>'}</div>
+    </div>
+    <p class="small muted" style="margin:6px 0 0">Covers every day on record up to when this page was loaded.</p></div>`;
+}
 function clockHtml() {
   const dt = DTX(state.dt), k = dt.clock || {}, on = !!(window.LIVE && window.LIVE.connected);
   return `<span class="live-pill ${on ? 'on' : 'off'}">${on ? 'Live' : 'Offline'}</span> ${SG.D.dts[state.dt].live ? 'real' : 'simulated'} time <b class="num">${esc(k.clock || '--:--')}</b> ${SG.D.dts[state.dt].live ? ' · live weather, recorded cuts, modelled demand (not hardware)' : ` · day ${k.day != null ? k.day + 1 : '–'} of the run · feed: <b>simulator</b> (not hardware)`}`;
@@ -90,6 +105,7 @@ function clockHtml() {
 function tick() {
   if (!$('#dc-kpis')) return;
   $('#dc-kpis').innerHTML = kpisHtml();
+  $('#dc-health').innerHTML = healthHtml();
   $('#dc-clock').innerHTML = clockHtml();
   drawChart();
   const sc = $('#dc-ledger'), top = sc ? sc.scrollTop : 0;
@@ -104,6 +120,7 @@ R.discom = function () {
     </div>
     <p class="small muted" style="margin:0 0 12px">Scenario: ${esc(dt.scenario_name)}. Battery ${state.size} kWh. ${tag('SIM')} ${tag('SYN')} Each neighbourhood runs on its own clock.</p>
     <div id="dc-kpis"></div>
+    <div id="dc-health" style="margin-top:14px"></div>
 
     <div class="card" style="margin-top:14px">
       <h3>24 h forecast · load, solar and Gap-at-Risk ${tag('SIM')} <span class="sp"></span><label class="small" style="text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="dc-act" ${state.showActual ? 'checked' : ''}> show what actually happened (dotted)</label></h3>

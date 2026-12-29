@@ -10,10 +10,12 @@ const ratio = v => v < 1 && v >= .995 ? 'just under 1' : f2(v);
 const lakh = x => (x / 1e5).toFixed(1), less = x => f0(x) + '%';
 
 const prices = Object.keys(Object.values(P.sites)[0].bcr_central_by_kit_price_rs).sort((a, b) => a - b);
-const sites = Object.values(P.sites).sort((a, b) => b.bcr.SG_value_wear.central - a.bcr.SG_value_wear.central), top = Math.ceil(Math.max(...sites.map(s => s.bcr_central_by_kit_price_rs[prices[0]])));
+// payback at the battery life this much cycling allows (out/stress.json); the bar uses the lower cycle rating
+const at = (s, c, p) => d.life[Object.keys(P.sites).find(k => P.sites[k] === s)][c].bcr_by_kit_price_rs[p];
+const sites = Object.values(P.sites).sort((a, b) => at(b, 'low', prices[0]) - at(a, 'low', prices[0])), top = Math.max(1, Math.ceil(Math.max(...sites.map(s => at(s, 'high', prices[0])))));
 function kit(p) {
   $$('#kit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
-  $('#kit-chart').innerHTML = sites.map(s => { const v = s.bcr_central_by_kit_price_rs[p]; return `<div class="bar${v >= 1 ? ' on' : ''}"><div><span>${esc(s.name)}</span><span class="num">${ratio(v)}</span></div><div style="position:relative"><i style="width:${100 * v / top}%"></i><span style="position:absolute;left:${100 / top}%;top:-4px;height:20px;border-left:2px solid #b3261e"></span></div></div>`; }).join('') + '<p class="small muted" style="margin:0">The red line marks break-even.</p>';
+  $('#kit-chart').innerHTML = sites.map(s => { const v = at(s, 'low', p), hi = at(s, 'high', p); return `<div class="bar${v >= 1 ? ' on' : ''}"><div><span>${esc(s.name)}</span><span class="num">${ratio(v)} to ${ratio(hi)}</span></div><div style="position:relative"><i style="width:${100 * v / top}%"></i><span style="position:absolute;left:${100 / top}%;top:-4px;height:20px;border-left:2px solid #b3261e"></span></div></div>`; }).join('') + '<p class="small muted" style="margin:0">The red line marks break-even.</p>';
 }
 $('#kit').innerHTML = prices.map(p => `<button type="button" data-p="${p}">${p === '0' ? 'Free' : '₹' + p / 1e5 + ' lakh'}</button>`).join('');
 $$('#kit button').forEach(b => b.addEventListener('click', () => kit(b.dataset.p)));

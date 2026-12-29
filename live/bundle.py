@@ -37,6 +37,15 @@ def current_window(conn, dt_id):
     return settings.BATCH_DEMO_DAY, dict(live=False, epoch=-2, day=0, slot=N - 1, ts=None, clock="23:45", source="batch_demo")
 
 
+def _health(conn, dt_id, size):
+    """Battery account over every day on record: the last running total of each day (Indian time)."""
+    day = "(ts at time zone 'Asia/Kolkata')::date"
+    totals = [r[0] for r in conn.execute(f"select distinct on ({day}) day_metrics from battery_state where dt_id=%s and battery_kwh=%s and day_metrics is not null "
+                                         f"order by {day}, ts desc", (dt_id, size)).fetchall()]
+    steps = conn.execute("select count(*) from battery_state where dt_id=%s and battery_kwh=%s", (dt_id, size)).fetchone()[0]
+    return export._health(totals, steps, size)
+
+
 def dt_row(conn, dt_id):
     r = conn.execute("select dt_id,name,kva,n_households,n_shops,pv_kwp,scenario,battery_kwh,blurb,feeder,config from dts where dt_id=%s", (dt_id,)).fetchone()
     if not r:
@@ -121,7 +130,8 @@ def day_bundle(conn, dt_id):
             tr["source"][slot] = source; tr["vmin"][slot] = vm; tr["dt_load"][slot] = dl; tr["reserve"][slot] = res
             if dm:
                 last_dm = dm
-        sizes[str(size)] = dict(trace=tr, summary=_summary(tr, last_dm, wsum, feeder, share), ledger=_compact_ledger(conn, dt_id, size, day_start, live))
+        sizes[str(size)] = dict(trace=tr, summary=_summary(tr, last_dm, wsum, feeder, share), health=_health(conn, dt_id, size),
+                                ledger=_compact_ledger(conn, dt_id, size, day_start, live))
     entry = dict(id=dt_id, blurb=dt["blurb"], feeder=feeder, scenario=dt["scenario"], scenario_name=_scn_name(dt["scenario"]), installed_battery_kwh=dt["battery_kwh"],
                  sizes=sizes, without=wo, forecast=_forecast(conn, dt_id, day_start, full), clock=clock, day_start=day_start.astimezone(settings.IST).isoformat(), data_source=src,
                  crit_evening_kw=None)

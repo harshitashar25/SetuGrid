@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 from .config import (RN1, Feeder, BatterySpec, Scenario, SLOTS_PER_DAY as N, DT_H, EVENING_START as W0,
                      EVENING_END as W1, VOLL)
-from . import forecast as F, datagen, optimizer as O, control as C, network, outage_models as OM, stored_value as SV
+from . import forecast as F, datagen, optimizer as O, control as C, network, outage_models as OM, stored_value as SV, sustainability as SU
 
 COMPS = ("crit", "ess", "comf", "flex")
 PRICE_TOD = np.array([1.0] * 24)
@@ -198,6 +198,7 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
     inj = np.random.default_rng(777 + seed)
     p_fail, p_rules_fail, p_bad = cfg.get("inject_optimiser_fail_p", 0.0), cfg.get("inject_rules_fail_p", 0.0), cfg.get("inject_bad_plan_p", 0.0)
     soc = bat.e_max * 0.9
+    origin = SU.StoredOrigin(soc)
     lane_hist = np.zeros(4)
     credit = np.zeros(4)
     flex_backlog = 0.0
@@ -208,7 +209,8 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
     metrics = [dict(unserved_kwh=0.0, tier_crit_kwh=0.0, tier_ess_kwh=0.0, tier_comf_kwh=0.0, crit_outage_min=0.0,
                     hrs_above_80=0.0, hrs_above_90=0.0, peak_kw=0.0, served_kwh=0.0, load_kwh=0.0,
                     batt_throughput_kwh=0.0, energy_cost_rs=0.0, n_lp=0, n_opt=0, n_rules=0, n_safe=0, n_override=0, n_viol=0, solve_ms=0.0,
-                    vmin=9.0, flex_out_kwh=0.0, energy_err=0.0, loss_kwh=0.0, pv_island_kwh=0.0, reasons={}) for _ in range(n_eval)]
+                    vmin=9.0, flex_out_kwh=0.0, energy_err=0.0, loss_kwh=0.0, pv_island_kwh=0.0,
+                    cut_solar_kwh=0.0, cut_grid_kwh=0.0, shift_kwh=0.0, other_dis_kwh=0.0, reasons={}) for _ in range(n_eval)]
     tr = {k: [] for k in ("g", "load", "served", "unserved", "soc", "batt", "grid", "pv", "up", "crit_un", "shed",
                           "source", "vmin", "dt_load", "plan_batt", "reserve")} if trace else None
     daily_gar = {}
@@ -420,6 +422,20 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             lhs = served_kw + max(-bkw, 0); rhs = used_pv + max(bkw, 0)
         err = abs(lhs - rhs)
 
+        # where the delivered energy came from, for the emissions account (runs through the warm-up too)
+        chg_kwh, dis_kwh = max(-bkw, 0.0) * DT_H, max(bkw, 0.0) * DT_H
+        solar_chg = chg_kwh if not up else min(chg_kwh, max(pvk - served_kw, 0.0) * DT_H)
+        origin.charge(solar_chg, chg_kwh - solar_chg, hour, eta)
+        out_of = origin.discharge(dis_kwh, eta)
+        cut_solar = cut_grid = shifted = other_dis = 0.0
+        if not up:
+            direct_pv = max(min(used_pv, served_kw), 0.0) * DT_H
+            cut_solar, cut_grid = direct_pv + out_of["solar"], out_of["day"] + out_of["other"]
+        elif SU.EVENING_HOURS[0] <= hour < SU.EVENING_HOURS[1]:
+            shifted, other_dis = out_of["solar"] + out_of["day"], out_of["other"]
+        else:
+            other_dis = dis_kwh
+
         if g >= n_warm * N:
             m = metrics[d - n_warm]
             m["unserved_kwh"] += un_crit + un_ess + un_comf
@@ -446,6 +462,8 @@ def simulate_iter(data, n_warm, n_eval, cfg, kn: Knowledge, seed=0, feeder: Feed
             m["loss_kwh"] += (ex["flow"]["loss_kw"] + (CAP_LOSS_KW_PER_KVAR * cap_kvar if up else 0.0)) * DT_H
             m["pv_island_kwh"] += 0.0 if up else used_pv * DT_H
             m["energy_err"] = max(m["energy_err"], err)
+            m["cut_solar_kwh"] += cut_solar; m["cut_grid_kwh"] += cut_grid
+            m["shift_kwh"] += shifted; m["other_dis_kwh"] += other_dis
         if trace and g >= n_warm * N:
             for k_, v_ in (("g", g - n_warm * N), ("load", sum(loads.values())), ("served", served_kw),
                            ("unserved", (un_crit + un_ess + un_comf) / DT_H), ("soc", soc_new), ("batt", bkw),

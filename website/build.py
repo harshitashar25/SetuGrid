@@ -63,10 +63,57 @@ def hourbars(s):
     return "".join(o) + "</svg>"
 
 
+def sustainability_facts(st):
+    """Battery life and CO2 as text, from out/stress.json."""
+    meta, carbon, life = st["meta"], st["carbon"].values(), st["replay_at_cycle_life"].values()
+    def span(xs, nd=1):
+        if max(abs(x) for x in xs) < 1.0:                                # under a kilogram a year: say so plainly
+            return "none"
+        return f"{min(xs) / 1000:+.{nd}f} to {max(xs) / 1000:+.{nd}f}".replace("-", "−")
+    ef = meta["grid_ef"]
+    short = {k: v for k, v in st["replay_at_cycle_life"].items() if v["low"]["life_y"] < 10}
+    return dict(
+        n_short=words(len(short)), short_names=" and ".join(st["sizing"][k]["name"].split(", ")[0] for k in short) or "none",
+        short_life=f"{min((v['low']['life_y'] for v in short.values()), default=10):.0f} to {max((v['high']['life_y'] for v in short.values()), default=10):.0f}",
+        lfp_lo=f"{meta['lfp_cycle_life']['low']:,}", lfp_hi=f"{meta['lfp_cycle_life']['high']:,}", dod=f"{100 * meta['rated_dod']:.0f}",
+        grid_ef=f"{ef['kg_per_kwh']:.3f}", grid_ef_ref=f"{ef['source']}, version {ef['version']}, {ef['published']}, {ef['year']}", diesel_ef=f"{meta['diesel_kg_per_kwh']:.2f}",
+        co2_cut_solar=span([c["cuts"]["kg_net_solar"] for c in carbon]), co2_cut_grid=span([c["cuts"]["kg_net_grid"] for c in carbon]),
+        co2_shift=span([c["kg_shift"]["central"] for c in carbon], 2), shift_note=shift_note(st),
+        co2_other=span([c["kg_other_discharge"] for c in carbon], 2), co2_net=span([c["kg_net"]["central"] for c in carbon]))
+
+
+def comparison_facts(rp, extra, loaded):
+    """The LP against the value rule (B1_value) on the test weeks, the confirmation weeks and the synthetic busier feeder."""
+    def one(r):
+        rows, diff = r["ablation"]["rows"], r["ablation"]["differences"]["SG_value_wear"]
+        return diff["verdict"], -100 * diff["value_lost_rs"]["diff"] / rows["B1_value"]["value_lost_rs"], 100 * (1 - rows["SG_value_wear"]["energy_cost_rs"] / rows["B1_value"]["energy_cost_rs"])
+    said = lambda v, gain: {"beats": f"was ahead by {gain:.1f}%", "ties": "could not be told apart from it", "loses": f"was behind by {-gain:.1f}%"}[v]
+    cal = rp["risk_calibration"]
+    mean = lambda key: sum(cal[f"p{q}"][key] for q in (50, 80, 90)) / 3
+    out = dict(pin_mean=f"{mean('pinball'):.1f}", pinn_mean=f"{mean('naive_pinball'):.1f}")
+    for name, r in (("test", rp), ("extra", extra), ("busy", loaded)):
+        verdict, gain, saving = one(r)
+        out[f"lp_{name}"], out[f"lp_{name}_saving"] = said(verdict, gain), f"{saving:.0f}%"
+    return out
+
+
+def shift_note(st):
+    """What the evening-shift row means, said for whichever case the results show."""
+    carbon = st["carbon"].values()
+    if max(c["shifted_kwh_yr"] for c in carbon) < 1.0:
+        return ("At these six sites the battery discharged only during cuts, so it moved no solar energy to the evening. "
+                "Shifting pump load to cheaper hours is not counted here.")
+    values = [v / 1000 for c in carbon for v in c["kg_shift"].values()]
+    return (f"The evening row uses assumed hourly factors, not CEA figures; across our low, central and high cases it runs from "
+            f"{min(values):+.2f} to {max(values):+.2f} tonnes.".replace("-", "−"))
+
+
 def stress_table(st):
     """Benefit / cost at 30 kWh for each site with one assumption changed at a time (setugrid.stress)."""
-    cols = [("As assumed", lambda k: st["sizing"][k]["options"][0]["bcr"]), ("Out of service 10% of the time", lambda k: st["bcr_30kwh_by_availability"][k]["0.9"]), ("Battery lasts 5 years", lambda k: st["bcr_30kwh_by_battery_life"][k]["5"]),
-            ("Demand 25% lower", lambda k: st["bcr_30kwh_by_demand"][k]["0.75"]), ("Demand 25% higher", lambda k: st["bcr_30kwh_by_demand"][k]["1.25"])]
+    life = lambda case: lambda k: st["bcr_30kwh_at_cycle_life"][k][case]["bcr"]
+    cols = [("Life set by cycling, 3,000 cycles", life("low")), ("Life set by cycling, 4,000 cycles", life("high")),
+            ("Battery lasts 10 years", lambda k: st["sizing"][k]["options"][0]["bcr"]), ("10 years, out of service 10% of the time", lambda k: st["bcr_30kwh_by_availability"][k]["0.9"]), ("Battery lasts 5 years", lambda k: st["bcr_30kwh_by_battery_life"][k]["5"]),
+            ("10 years, demand 25% lower", lambda k: st["bcr_30kwh_by_demand"][k]["0.75"]), ("10 years, demand 25% higher", lambda k: st["bcr_30kwh_by_demand"][k]["1.25"])]
     rows = "".join(f'<tr><td>{st["sizing"][k]["name"].split(", ")[-1]}</td>' + "".join(f'<td class="r num">{fn(k):.2f}</td>' for _, fn in cols) + "</tr>" for k in sorted(st["sizing"], key=lambda k: -cols[0][1](k)))
     return "<table><thead><tr><th>Site</th>" + "".join(f'<th class="r">{n}</th>' for n, _ in cols) + f"</tr></thead><tbody>{rows}</tbody></table>"
 
@@ -87,7 +134,6 @@ def facts():
         best_min=f"{sites[-1]['supply']['outage_min_per_day']:.0f}", best_name=sites[-1]["name"], n_deploy=words(tiers.count("Deploy")), n_pilot=words(tiers.count("Pilot")), n_monitor=words(tiers.count("Monitor")),
         r_un=signed(rules["unserved_kwh"]["pct"]), r_crit=signed(rules["crit_outage_min"]["pct"]), r_ess=signed(rules["tier_ess_kwh"]["pct"]), r_val=signed(rules["value_lost_rs"]["pct"], 1), r_val_ci=" to ".join(signed(v) for v in rules["value_lost_rs"]["ci90"]),
         r_val_abs=f"{abs(rules['value_lost_rs']['pct']):.0f}%", c_crit=f"{abs(c['SG_value_crit_vs_B1_cautious']['crit_outage_min']['pct']):.0f}%", c_val=f"{abs(c['SG_value_crit_vs_B1_cautious']['value_lost_rs']['pct']):.0f}%",
-        cycles=f"{CYCLE_LIFE:,}", life_w=f"{CYCLE_LIFE / worst['sustainability']['battery_cycles_yr']:.0f}",
         rules_un=f"{abs(c['B1_cautious_vs_B0']['unserved_kwh']['pct']):.0f}%" if "B1_cautious_vs_B0" in c else f"{100 * (1 - m['B1_cautious']['unserved_kwh'] / m['B0']['unserved_kwh']):.0f}%",
         rules_crit=f"{m['B1_cautious']['crit_outage_min']:.0f}", p90=f"{100 * cal['p90']['coverage']:.0f}", p90n=f"{100 * cal['p90']['naive_coverage']:.0f}", pin=f"{cal['p90']['pinball']:.1f}", pinn=f"{cal['p90']['naive_pinball']:.1f}",
         sol_mae=f"{rp['solar_forecast_mae_kw']['model']:.1f}", sol_per=f"{rp['solar_forecast_mae_kw']['persistence']:.1f}", solve=f"{p3['lp']['mean_solve_ms']:.0f}", ac_err=f"{ac['max_abs_vmin_error_pu']:.3f}", ac_n=ac["n_cases"],
@@ -97,8 +143,8 @@ def facts():
     st = load("out", "stress.json")
     base, pc = st["pooled"]["size_30"], lambda k: signed(100 * (st["pooled"][k]["value_lost_rs"] / st["pooled"]["size_30"]["value_lost_rs"] - 1), 1)
     f.update(h_short=pc("history_3x_too_short").lstrip("+"), h_long=pc("history_3x_too_long").lstrip("+"), crit_kw=f"{st['crit_peak_kw']:.0f}", hold_h=f"{st['priority_hold_h']:.0f}", stress_table=stress_table(st),
-             co2_lo=f"{min(c['kg_saved_vs_diesel'] for c in st['carbon'].values()) / 1000:.1f}", co2_hi=f"{max(c['kg_saved_vs_diesel'] for c in st['carbon'].values()) / 1000:.1f}")
-    data = dict(replay=rp, ac=ac, econ=dict(sizes=batch['sizes'], assumptions=res["assumptions"], feeder={k: res["feeder"][k] for k in ("n_households", "n_shops")}))
+             **sustainability_facts(st), **comparison_facts(rp, load("out", "replay_extra.json"), load("out", "replay_load1.4.json")))
+    data = dict(life=st["replay_at_cycle_life"], replay=rp, ac=ac, econ=dict(sizes=batch['sizes'], assumptions=res["assumptions"], feeder={k: res["feeder"][k] for k in ("n_households", "n_shops")}))
     return f, data
 
 

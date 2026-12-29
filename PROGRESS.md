@@ -8,9 +8,10 @@ Branch `feature/part-a`, cut from `feature/real-outage-replay` (85a2a7a). Not pu
 |---|---|
 | 0 Read and baseline | done |
 | 1 Quick bugs | done |
-| 2 Risk forecast | tune-split choice made; test confirmation waits for Phase 3's single run |
-| 3 Controller vs rules | in progress |
-| 4-8 | not started |
+| 2 Risk forecast | done (tune choice, confirmed in the single test run) |
+| 3 Controller vs rules | done |
+| 4 Carbon and battery life | code done; console card to be checked in a browser |
+| 5-8 | not started |
 
 ## Phase 0: baseline on unchanged code
 
@@ -123,3 +124,47 @@ the LP is energy cost and transformer hours under a time-of-day tariff, not supp
 
 Frozen: forecaster `rolling60_tod`; LP horizon, weights and terminal terms as in `SG_value_wear`; no stored-energy value;
 gate threshold 0.8 over 7 days (ablation row only).
+
+## Phase 3 result: the single test run (days 8-14, from commit 6b253cf)
+
+`out/replay.json`, 378 site-days. Per site-day; difference from `B1_value` in Rs lost, paired by site-week, 95% bootstrap by site.
+Earlier results on these weeks motivated this work, so the test set is not fully untouched.
+
+| Config | Rs lost | essential kWh | total kWh unserved | energy Rs | wear Rs | LP ms | vs B1_value |
+|---|---|---|---|---|---|---|---|
+| B0 | 2661.9 | 26.28 | 58.93 | 10815 | 0 | | |
+| B1_rules | 1250.3 | 16.01 | 41.70 | 10986 | 121 | | loses, +370 [+98, +818] |
+| B1_value | 880.1 | 10.94 | 32.61 | 11002 | 131 | | reference |
+| SG_value_wear | 878.2 | 10.89 | 32.56 | 10191 | 132 | 10.3 | **ties**, -2.0 [-8.7, +2.7] |
+| SG_survival | 897.1 | 11.11 | 32.97 | 10181 | 128 | 13.1 | loses, +17.0 [+3.4, +30.6] |
+| SG_hybrid | 880.1 | 10.94 | 32.61 | 11002 | 131 | | identical (gate never opened) |
+
+Days 15-21 (`out/replay_extra.json`): SG_value_wear beats B1_value, -6.4 [-13.6, -0.6]. Synthetic 1.4x demand on test weeks
+(`out/replay_load1.4.json`): beats, -16.5 [-28.9, -5.8], essential kWh -0.15. On the tune weeks of the same synthetic case it tied,
+so the busier-feeder advantage is real on this run but about 1% and not seen on every set. hrs_above_80 there: 0.47 -> 0.10.
+
+The energy saving (about 7%) is from moving flexible pump load to cheaper hours. The battery never discharges with the grid up.
+Perfect-foresight headroom over B1_value on test: 15% (Saharsa) to 34% (Udaipur).
+
+Forecast calibration on test (p50/p80/p90 coverage): rolling60_tod 59.0/80.2/89.7%, mean pinball 17.87; old RiskModel
+55.0/85.4/92.3%, 18.73; 60-day kWh history 56.1/79.6/88.4%, 17.65. Better than RiskModel except at p50 coverage, still not
+better than the plain history.
+
+Against the published figures: SG_value_wear total unserved 32.91 -> 32.56 kWh, critical minutes 11.16 -> 10.08, Rs lost
+891.0 -> 878.2; B1_value 890.45 -> 880.1; B1_cautious unchanged at 928.1. The "holds back more" setting's critical-minute gain
+over the rules fell from 7.4% (clear) to 7.0% (not clear: 90% range -13.7 to +2.1); website wording and its test changed.
+
+## Phase 4: battery life and emissions (`out/stress.json`)
+
+* Life = min(10, LFP cycles x 0.8 x 30 kWh / (usable-window cycles a year x 25.5 kWh)), cycles 3,000-4,000 [ASM]. The task's
+  2.7-3.6 years treats usable-window cycles as nameplate cycles; matching units gives 3.1-3.8 at Saharsa. Only Saharsa is
+  under 10 years. Its 30 kWh BCR goes 6.0 -> 3.1 (3,000) / 3.8 (4,000).
+* No double counting: the yearly cost annualises the battery once; `wear_rs_per_kwh` (6,000 cycles, unchanged) is used only in
+  control and replay reporting, never added to the BCR cost.
+* Grid factor 0.675 kg/kWh, CEA User Guide v22.0 (August 2026), FY 2025-26, read from the official PDF. v22 has no small-DG
+  default, so diesel 0.70 is now tagged [ASM].
+* Emissions are for the LP controller. Net 0.17 (Agra) to 6.93 t/yr (Saharsa); the old figures were 0.11 to 6.00 (rule
+  charging, older factors). Grid-charged energy used in cuts is slightly negative against diesel. Solar-hours-to-evening shift is
+  zero because the battery discharges only in cuts.
+* Battery Waste rules text read: 2022 rules, 2023, March and June 2024, 2025 amendments. The 3 December 2024 amendment
+  (S.O. 5210(E)) is only known from a reference in the 2025 text.

@@ -6,9 +6,10 @@
 * wrong_history: the ration rule fed cut lengths 3x too long or 3x too short
 * demand       : the modelled demand 25 % lower or higher (demand is the main thing we have not measured)
 * availability : the kit out of service for part of the year
-* battery_life : the benefit-cost ratio if the battery must be replaced sooner than the 10 years we assume
-* carbon       : against a diesel generator serving the same energy during cuts
-Uses the ration rule with rule-based charging, which matches the full controller on value lost and solves no LP, so it is quick.
+* battery_life : the benefit-cost ratio at 5, 7 and 10 years, and at the life this much cycling allows an LFP battery
+* carbon       : net CO2 during cuts (against diesel) and from shifting solar-hour energy to the evening, kept separate
+The sweeps use the ration rule with rule-based charging, which matches the full controller on value lost and solves no LP, so they are quick.
+Emissions are those of the LP controller SetuGrid runs (one extra run), because only it moves energy while the grid is up.
 Supply on/off and weather are measured; demand, solar, battery and network are modelled; costs and value of lost load are assumptions.
 """
 from __future__ import annotations
@@ -16,17 +17,15 @@ import json, os, sys, time
 from multiprocessing import Pool
 import numpy as np
 
-from . import economics, forecast as F, outage_models as OM, replay as R, sim
+from . import economics, forecast as F, outage_models as OM, replay as R, sim, sustainability as SU
 from .config import RN1, BatterySpec, BATTERY_SIZES, VOLL
 from .fetch_real import SITES
 
 TIERS = tuple(R.TIER)
-KEEP = ("unserved_kwh", "crit_outage_min", *TIERS, "batt_throughput_kwh", "pv_island_kwh", "energy_err")
+KEEP = ("unserved_kwh", "crit_outage_min", *TIERS, "batt_throughput_kwh", "pv_island_kwh", "energy_err",
+        "cut_solar_kwh", "cut_grid_kwh", "shift_kwh", "other_dis_kwh")
 DEMAND = (0.75, 1.0, 1.25)
 LIFE_YEARS = (5, 7, 10)
-# Central Electricity Authority, CO2 Baseline Database User Guide v19.0 (Dec 2023): grid average including renewables, FY 2022-23 (Table S-2),
-# and the default for diesel units of 0.1-1 MW (Appendix B). Smaller generators are usually worse, so this favours diesel.
-CO2_GRID, CO2_DIESEL = 0.716, 0.70                       # kg per kWh
 HISTORY = {"3x_too_short": 1 / 3, "3x_too_long": 3.0}
 
 
@@ -44,6 +43,7 @@ def _unit(job):
     run = lambda c, dat=data, cache=fc: avg(sim.simulate(dat, d0, R.BLOCK_DAYS, c, kn, seed=d0, fc_cache=cache, bank_cache={})["metrics"])
     for kwh in BATTERY_SIZES:
         out[f"size_{kwh}"] = run(cfg(kwh))
+    out["controller_30"] = run(R.CONFIGS[R.HEADLINE], cache={})                # the frozen LP controller, for what it does with the battery
     for name, x in HISTORY.items():
         out[f"history_{name}"] = run(cfg(cut_length_scale=x))
     for m in DEMAND:
@@ -55,6 +55,45 @@ def _unit(job):
     return key, d0, out
 
 
+def replay_at_cycle_life(replay):
+    """The replay's own payback figures, restated for the life its own cycling allows (pays the battery off sooner; nothing else changes)."""
+    usable, out = BatterySpec(30).usable, {}
+    for k, s in replay["sites"].items():
+        cycles = s["sustainability"]["battery_cycles_yr"]
+        out[k] = dict(cycles_yr=cycles)
+        for case, rating in SU.LFP_CYCLE_LIFE.items():
+            years = SU.life_years(cycles, 30, usable, rating)
+            by_price = {}
+            for price, value_ in s["bcr_central_by_kit_price_rs"].items():
+                extra = R.extra_hardware_rs(R.CONFIGS[R.HEADLINE], float(price))
+                yearly = lambda life: economics.cost_model(30, dict(economics.ASSUMPTIONS, battery_life_y=life), extra)["annual_gross_rs"]
+                by_price[price] = value_ * yearly(economics.ASSUMPTIONS["battery_life_y"]) / yearly(years)
+            out[k][case] = dict(life_y=years, bcr_by_kit_price_rs=by_price)
+    return out
+
+
+def derived_life(option, kwh, extra):
+    """Life this much cycling allows, and the benefit-cost ratio if the battery is paid off over that life."""
+    out = dict(cycles_yr=option["cycles_yr"])
+    for case, rating in SU.LFP_CYCLE_LIFE.items():
+        years = SU.life_years(option["cycles_yr"], kwh, BatterySpec(kwh).usable, rating)
+        cost = economics.cost_model(kwh, dict(economics.ASSUMPTIONS, battery_life_y=years), extra)["annual_gross_rs"]
+        out[case] = dict(life_y=years, annual_cost_rs=cost, bcr=option["annual_benefit_rs"] / cost)
+    return out
+
+
+def carbon_account(m, b0, eta_rt):
+    """A year of the 30 kWh system's CO2, by category (positive = avoided). No kWh is counted twice."""
+    served = 365 * (b0["unserved_kwh"] - m["unserved_kwh"])
+    delivered = m["cut_solar_kwh"] + m["cut_grid_kwh"]
+    cuts = SU.cut_co2(served, served * m["cut_solar_kwh"] / delivered if delivered > 0 else 0.0, eta_rt)
+    shifted, other = 365 * m["shift_kwh"], 365 * m["other_dis_kwh"]
+    shift = {case: SU.shift_co2(shifted, eta_rt, case) for case in SU.SHIFT_EF}
+    losses = SU.other_discharge_co2(other, eta_rt)
+    return dict(served_in_cuts_kwh_yr=served, cuts=cuts, shifted_kwh_yr=shifted, kg_shift=shift, other_discharge_kwh_yr=other,
+                kg_other_discharge=losses, kg_net={case: cuts["kg_net"] + shift[case] + losses for case in SU.SHIFT_EF})
+
+
 def value(m):
     return sum(VOLL[v] * m[k] for k, v in R.TIER.items())
 
@@ -64,6 +103,14 @@ def derive(out):
     a30, bat = economics.cost_model(30, extra_hw_rs=R.extra_hardware_rs(cfg()))["annual_gross_rs"], BatterySpec(30)
     out["bcr_30kwh_by_demand"] = {k: {str(m): 365 * (s[f"b0_{m}"]["value_lost_rs"] - s[f"demand_{m}"]["value_lost_rs"]) / a30 for m in DEMAND} for k, s in out["sites"].items()}
     crit = R.load_site(next(iter(SITES)))["crit"]
+    extra = R.extra_hardware_rs(cfg())
+    for s in out["sizing"].values():
+        for o in s["options"]:
+            o["at_cycle_life"] = derived_life(o, o["battery_kwh"], extra)
+        best = max(s["options"], key=lambda o: o["annual_benefit_rs"] - o["at_cycle_life"]["low"]["annual_cost_rs"])
+        s["best_kwh_at_cycle_life"] = best["battery_kwh"] if best["annual_benefit_rs"] > best["at_cycle_life"]["low"]["annual_cost_rs"] else None
+    with open(os.path.join(R.ROOT, "out", "replay.json"), encoding="utf-8") as f:
+        out["replay_at_cycle_life"] = replay_at_cycle_life(json.load(f))
     out["crit_peak_kw"] = float(crit.max())
     out["priority_hold_h"] = float(bat.usable * bat.eta_one_way / crit.mean())
     return out
@@ -99,14 +146,13 @@ def main():
     avail = {k: {str(a): (a * sizing[k]["options"][0]["annual_benefit_rs"]) / sizing[k]["options"][0]["annual_cost_rs"] for a in (1.0, 0.95, 0.9, 0.8)} for k in sites}
     life = {k: {str(y): sizing[k]["options"][0]["annual_benefit_rs"] / economics.cost_model(30, dict(economics.ASSUMPTIONS, battery_life_y=y), extra)["annual_gross_rs"]
                 for y in LIFE_YEARS} for k in sites}
-    carbon = {}
-    for k in sites:
-        m, b0 = site[k]["size_30"], site[k]["b0_1.0"]
-        served = 365 * (b0["unserved_kwh"] - m["unserved_kwh"]); solar = min(365 * m["pv_island_kwh"], served)
-        kg = CO2_GRID / BatterySpec(30).eta_one_way ** 2 * (served - solar)
-        carbon[k] = dict(served_in_cuts_kwh_yr=served, solar_kwh_yr=solar, kg_setugrid=kg, kg_diesel=CO2_DIESEL * served, kg_saved_vs_diesel=CO2_DIESEL * served - kg)
-    out = dict(carbon=carbon, bcr_30kwh_by_battery_life=life, pooled=pooled, sites=site, sizing=sizing, bcr_30kwh_by_availability=avail,
-               meta=dict(n_site_days=len(rows) * R.BLOCK_DAYS, note="Measured cuts and weather; modelled demand, solar, battery and network; assumed costs and value of lost load."))
+    derived = {k: derived_life(sizing[k]["options"][0], 30, extra) for k in sites}
+    eta_rt = BatterySpec(30).eta_one_way ** 2
+    carbon = {k: carbon_account(site[k]["controller_30"], site[k]["b0_1.0"], eta_rt) for k in sites}                 # the controller SetuGrid runs
+    carbon_rules = {k: carbon_account(site[k]["size_30"], site[k]["b0_1.0"], eta_rt) for k in sites}                # ration rule, rule-based charging
+    out = dict(carbon=carbon, carbon_rule_charging=carbon_rules, bcr_30kwh_by_battery_life=life, bcr_30kwh_at_cycle_life=derived, pooled=pooled, sites=site, sizing=sizing, bcr_30kwh_by_availability=avail,
+               meta=dict(n_site_days=len(rows) * R.BLOCK_DAYS, grid_ef=SU.GRID_EF, diesel_kg_per_kwh=SU.DIESEL_KG_PER_KWH,
+                         lfp_cycle_life=SU.LFP_CYCLE_LIFE, rated_dod=SU.RATED_DOD, shift_ef=SU.SHIFT_EF, note="Measured cuts and weather; modelled demand, solar, battery and network; assumed costs and value of lost load."))
     save(out)
     for n in names:
         print(f"{n:24}" + "  ".join(f"{q} {pooled[n][q]:8.1f}" for q in ("unserved_kwh", "crit_outage_min", "tier_ess_kwh", "value_lost_rs")))

@@ -20,13 +20,19 @@ def _arr(n=N):
     return [None] * n
 
 
+def _ist(ts):
+    """The same instant in Indian time. PostgreSQL returns timestamptz values aware, in whatever zone the session uses; the only
+    naive times in this project are the simulator's Indian wall-clock times (see migrate_static), so a naive one is read as IST."""
+    return ts.replace(tzinfo=settings.IST) if ts.tzinfo is None else ts.astimezone(settings.IST)
+
+
 def current_window(conn, dt_id):
     """Start of the DT's current simulated day and where we are in it. Falls back to the migrated batch demo day when
     the simulator has not produced anything yet (so a freshly deployed console still has something truthful to show)."""
     r = conn.execute("select ts, epoch, day_idx, slot from readings where dt_id=%s and source='simulator' order by ts desc limit 1", (dt_id,)).fetchone()
     if r:
         ts, epoch, day_idx, slot = r
-        return ts - timedelta(minutes=settings.SLOT_MIN * slot), dict(live=True, epoch=epoch, day=day_idx, slot=slot, ts=ts.isoformat(),
+        return ts - timedelta(minutes=settings.SLOT_MIN * slot), dict(live=True, epoch=epoch, day=day_idx, slot=slot, ts=_ist(ts).isoformat(),
                                                                      clock=f"{slot // 4:02d}:{(slot % 4) * 15:02d}", source="simulator")
     return settings.BATCH_DEMO_DAY, dict(live=False, epoch=-2, day=0, slot=N - 1, ts=None, clock="23:45", source="batch_demo")
 

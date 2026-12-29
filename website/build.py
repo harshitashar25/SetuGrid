@@ -23,7 +23,7 @@ MARK = ('<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rec
 
 
 def load(*p):
-    with open(os.path.join(ROOT, *p)) as f:
+    with open(os.path.join(ROOT, *p), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -104,7 +104,7 @@ def facts():
 
 def bundle():
     """The batch results as the console bundle carries them (setugrid.export)."""
-    with open(os.path.join(OUT, "data.js")) as f:
+    with open(os.path.join(OUT, "data.js"), encoding="utf-8") as f:
         s = f.read()
     return json.loads(s[s.index("{"):s.rindex("}") + 1])
 
@@ -160,7 +160,8 @@ def next_link(meta, root):
 
 def render(name, facts_):
     """name is the page file without .html; returns (path under dashboard/, html)."""
-    src = open(os.path.join(PAGES, name + ".html")).read()
+    with open(os.path.join(PAGES, name + ".html"), encoding="utf-8") as fh:
+        src = fh.read()
     head, body = src.split("\n---\n", 1)
     meta = json.loads(head)
     slug = "" if name == "home" else name
@@ -209,6 +210,6 @@ if __name__ == "__main__":
     for path, text in build().items():
         full = os.path.join(OUT, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
-        with open(full, "w") as fh:
+        with open(full, "w", encoding="utf-8") as fh:
             fh.write(text)
         print(f"{len(text) // 1024:5d} KB  dashboard/{path}")

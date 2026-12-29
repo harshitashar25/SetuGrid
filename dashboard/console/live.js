@@ -11,7 +11,7 @@
 (function () {
 'use strict';
 const SCRIPTS = ['../assets/lib.js', 'core.js', 'v_ops.js', 'v_walk.js', 'v_discom.js', 'v_house.js', 'v_share.js', 'boot.js'];
-const LIVE = window.LIVE = { token: null, user: null, connected: false, ws: {}, polling: null, lastOk: null, apiDown: false, loaded: false };
+const LIVE = window.LIVE = { token: null, user: null, connected: false, ws: {}, ping: {}, polling: null, lastOk: null, apiDown: false, loaded: false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let D = null;
@@ -149,19 +149,21 @@ async function onEvent(id, ev) {
 
 /* ------------------------------------------------------------------ websockets + REST fallback */
 function connect(id, attempt) {
+  clearInterval(LIVE.ping[id]);                             // one keep-alive timer per neighbourhood, however often it reconnects
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const ws = new WebSocket(`${proto}//${location.host}/ws/dts/${id}`, ['bearer', LIVE.token]);
   LIVE.ws[id] = ws; let opened = false;
   ws.onopen = () => { opened = true; attempt = 0; update(); };
   ws.onmessage = m => { try { onEvent(id, JSON.parse(m.data)); } catch (e) { console.error(e); } };
   ws.onclose = ev => {
+    clearInterval(LIVE.ping[id]);
     update();
     if (ev.code === 4401) { logout(); return; }
     if (ev.code === 4403) return;
     setTimeout(() => connect(id, (attempt || 0) + 1), Math.min(1000 * 2 ** (attempt || 0), 15000));
   };
   ws.onerror = () => { };
-  setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 25000);
+  LIVE.ping[id] = setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 25000);
 }
 function update() {
   const open = Object.values(LIVE.ws).filter(w => w.readyState === 1).length;

@@ -180,6 +180,8 @@ CREATE TABLE IF NOT EXISTS share_settlements (
     UNIQUE (dt_id, idempotency_key)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS share_settlements_period_idx ON share_settlements (dt_id, settlement_period);
+-- 'live': settled from the running application. 'synthetic_seed': the made-up example day, kept out of live totals.
+ALTER TABLE share_settlements ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'live';
 
 CREATE TABLE IF NOT EXISTS share_credit_journal (
     id                       bigserial PRIMARY KEY,

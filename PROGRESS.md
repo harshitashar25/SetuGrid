@@ -10,8 +10,9 @@ Branch `feature/part-a`, cut from `feature/real-outage-replay` (85a2a7a). Not pu
 | 1 Quick bugs | done |
 | 2 Risk forecast | done (tune choice, confirmed in the single test run) |
 | 3 Controller vs rules | done |
-| 4 Carbon and battery life | code done; console card to be checked in a browser |
-| 5-8 | not started |
+| 4 Carbon and battery life | done (card checked in a browser) |
+| 5 SetuShare credits | done |
+| 6-8 | not started |
 
 ## Phase 0: baseline on unchanged code
 
@@ -168,3 +169,13 @@ over the rules fell from 7.4% (clear) to 7.0% (not clear: 90% range -13.7 to +2.
   zero because the battery discharges only in cuts.
 * Battery Waste rules text read: 2022 rules, 2023, March and June 2024, 2025 amendments. The 3 December 2024 amendment
   (S.O. 5210(E)) is only known from a reference in the 2025 text.
+
+## Phase 5: SetuShare credits
+
+- Settlement moved to `live/settlement.py` and the sharing writes to `live/sharing.py`, so the API, the worker and the seed use the same functions.
+- Example day (source 2026-05-01, settled, `source='synthetic_seed'`), fresh database: RN-1 Rs 42.31, RN-2 Rs 92.65, RN-3 Rs 108.02. A second migration added nothing. LIVE-1 has no example; the console shows a neighbour's, labelled.
+- `AUTO_SETTLE=1` checked on a local run at 50x: live days settled once each after their target day ended. Many settled at Rs 0 (lambda 0: no shortfall in the target evening). The last day of a simulator epoch has no following day to route into and is stored as unpriced.
+- Automatic settlement attaches no evidence, and a day can be settled only once, so evidence cannot be added to it afterwards.
+- The console opens the example until a neighbourhood has earned credits.
+- Seen, not changed: after a fast-clock run the console redraws many times a second while the worker catches up.
+

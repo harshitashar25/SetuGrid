@@ -117,7 +117,7 @@ The current versioned demo assumptions are deliberately visible in the API and U
 
 * The daily entitlement budget is 75% of forecast q50 feeder energy (`sum(q50 kW × slot hours)`); each synthetic household receives a 1.0 kWh essential floor first. Essential top-ups and comfort allowances use a seeded fuzzy need score; comfort is distributed only from the remaining budget.
 * Under-used comfort allowance is disaggregated from simulator readings, recorded separately from physical supply, and routed up to the following day’s p80 forecast gap. The accounting record explicitly reports zero added physical supply.
-* `λ(t)` is the HiGHS power-balance dual normalized to Rs/kWh. A settlement uses only valid, authoritative optimizer intervals in the target-day 17:30–23:30 window; missing/fallback prices are unpriced.
+* `λ(t)` is the shortfall price in Rs/kWh: what one more kWh would have saved in that interval (the value of the most important demand left unmet), and 0 when nothing was unmet. A settlement uses only valid, authoritative optimizer intervals in the target-day 17:30–23:30 window; missing/fallback prices are unpriced.
 * Evidence multipliers are E0=0.5, E1=0.8, E2=1.0. The value proxy uses the existing comfort VOLL; the payout guard is `credits ≤ 0.50 × Value`, with a Rs 50 per-household/per-period cap. Holdouts are deterministically seeded at 10%; claims above 110% of persisted routed energy are flagged and accepted energy remains capped at the persisted amount.
 * Hardship is a protective flag for average essential use below 80% of the essential floor over at least three observed days in a seven-day window; it is not treated as misconduct. The hybrid allocation reserves a 40% need-weighted Nash floor and distributes the remaining pool by exact Shapley values. Current coalition values are additive routed comfort value (cross-archetype synergies are not modeled). VNM allocates simulated community PV/battery value pro-rata by synthetic entitlement kWh, using valid λ intervals only; it is not real meter netting.
 
@@ -150,7 +150,9 @@ docker compose --profile app run --rm --build --no-deps --volume "${tests}:/app/
 
 ### Environment variables
 
-`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PW_*`, `ISLAND_PV` (default 1), `TICK_SECONDS` (default 5), `OFFPEAK_TICK_SECONDS` (default 1), `PORT`, `ROLE` (launcher only).
+`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `PW_*`, `ISLAND_PV` (default 1), `TICK_SECONDS` (default 5), `OFFPEAK_TICK_SECONDS` (default 1), `PORT`, `ROLE` (launcher only), `AUTO_SETTLE` (default 0; `1` makes the worker settle each demo neighbourhood's day by itself once the day its energy was routed into has ended, with no evidence attached).
+
+`live.migrate_static` also creates one settled **simulated example day** per demo neighbourhood by running the real allowance, routing, pricing and settlement functions on a simulated day with an evening cut. It is stored with `source='synthetic_seed'`, badged in the console and left out of live credit balances. Running the migration again adds nothing.
 
 ### Useful checks
 

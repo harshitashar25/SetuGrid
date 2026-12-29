@@ -40,9 +40,9 @@ def current_window(conn, dt_id):
 def _health(conn, dt_id, size):
     """Battery account over every day on record: the last running total of each day (Indian time)."""
     day = "(ts at time zone 'Asia/Kolkata')::date"
-    totals = [r[0] for r in conn.execute(f"select distinct on ({day}) day_metrics from battery_state where dt_id=%s and battery_kwh=%s and day_metrics is not null "
-                                         f"order by {day}, ts desc", (dt_id, size)).fetchall()]
-    steps = conn.execute("select count(*) from battery_state where dt_id=%s and battery_kwh=%s", (dt_id, size)).fetchone()[0]
+    totals = [r[0] for r in conn.execute(f"select distinct on ({day}) day_metrics from battery_state where dt_id=%s and battery_kwh=%s and day_metrics is not null and ts >= %s "
+                                         f"order by {day}, ts desc", (dt_id, size, settings.BATCH_DEMO_DAY)).fetchall()]
+    steps = conn.execute("select count(*) from battery_state where dt_id=%s and battery_kwh=%s and ts >= %s", (dt_id, size, settings.BATCH_DEMO_DAY)).fetchone()[0]
     return export._health(totals, steps, size)
 
 

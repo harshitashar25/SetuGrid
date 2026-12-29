@@ -15,7 +15,7 @@ from __future__ import annotations
 import csv, io, json, os, sys
 from datetime import datetime, timedelta
 
-from . import db, settings
+from . import db, settings, seed_example, worker
 from .db import J
 from setugrid import export
 from setugrid.config import RN1
@@ -175,6 +175,13 @@ def migrate(conn, log=print):
     else:
         n["ledger_rows_rn1_demo"] = f"skipped (already loaded={have > 0}, jsonl chain ok={ok})"
     n["ledger_jsonl_chain_verified"] = ok
+
+    # ---- one settled example sharing day per demo feeder, made by the real sharing functions (see seed_example)
+    for dt in export.DTS:
+        size = LIVE_DT_CONFIG[dt["id"]]["battery_kwh"]
+        cfg = worker.controller_cfg(conn, dt["id"], size, settings.BATCH_DEMO_DAY - timedelta(days=30))
+        done = seed_example.seed(conn, dt, cfg)
+        n[f"example_credits_rs_{dt['id']}"] = "already seeded" if done is None else round(done["credits_total_rs"], 2)
     conn.commit()
     for k, v in n.items():
         log(f"  {k:32s} {v}")

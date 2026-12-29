@@ -15,7 +15,7 @@ from __future__ import annotations
 import csv, io, json, os, sys
 from datetime import datetime, timedelta
 
-from . import db, settings, seed_example, worker
+from . import db, settings, seed_example, worker, passwords
 from .db import J
 from setugrid import export
 from setugrid.config import RN1
@@ -42,6 +42,11 @@ def slot_time(day0, i):
 
 def migrate(conn, log=print):
     db.apply_schema(conn)
+    # accounts: re-hashed on every run, so a changed PW_* takes effect at the next deploy
+    for username, a in settings.ACCOUNTS.items():
+        conn.execute("insert into users(username,role,dts,name,pw_hash) values (%s,%s,%s,%s,%s) on conflict (username) do update "
+                     "set role=excluded.role,dts=excluded.dts,name=excluded.name,pw_hash=excluded.pw_hash",
+                     (username, a["role"], db.J(a["dts"]), a["name"], passwords.hash_password(os.environ.get(a["env"]) or a["demo"])))
     D = load_bundle()
     res = json.load(open(os.path.join(ROOT, "results.json")))
     ev = json.load(open(os.path.join(ROOT, "out", "evaluation.json")))

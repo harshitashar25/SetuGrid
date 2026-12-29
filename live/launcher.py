@@ -14,17 +14,22 @@ import subprocess
 import sys
 import time
 
+from live import settings
+
 PY = sys.executable
 PORT = os.environ.get("PORT", "8000")
 CMDS = {
     "migrate": [PY, "-m", "live.migrate_static"],
     "worker": [PY, "-m", "live.worker"],
     "telemetry": [PY, "-m", "live.telemetry"],
-    "api": [PY, "-m", "uvicorn", "live.api:app", "--host", "0.0.0.0", "--port", PORT, "--proxy-headers", "--forwarded-allow-ips", "*"],
+    "api": [PY, "-m", "uvicorn", "live.api:app", "--host", "0.0.0.0", "--port", PORT, "--proxy-headers",
+            # X-Forwarded-For is believed only from these addresses (comma separated), never from anyone
+            "--forwarded-allow-ips", os.environ.get("TRUSTED_PROXY") or "127.0.0.1"],
 }
 
 
 def main():
+    settings.check_production()
     role = os.environ.get("ROLE", "all")
     if role in ("api", "telemetry", "worker"):
         os.execv(PY, CMDS[role])

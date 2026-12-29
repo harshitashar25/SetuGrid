@@ -166,6 +166,33 @@ class SimAdapterAndFallback(unittest.TestCase):
             self.assertEqual(shed[k]["crit_unserved_kw"], 0.0)
 
 
+def scratch_database(test):
+    """A database of the test's own, dropped afterwards: this test writes ledger rows, which are append-only and would
+    stop the worker of whatever database the other tests use."""
+    import psycopg
+    from psycopg.conninfo import make_conninfo
+
+    from live import db, settings
+
+    name = f"setugrid_modbus_test_{os.getpid()}"
+    with psycopg.connect(settings.DATABASE_URL, autocommit=True) as admin:
+        admin.execute(f"create database {name}")
+    url = make_conninfo(settings.DATABASE_URL, dbname=name)
+
+    def drop():
+        with psycopg.connect(settings.DATABASE_URL, autocommit=True) as admin:
+            admin.execute(f"drop database {name} with (force)")
+
+    test.addCleanup(drop)
+    with psycopg.connect(url, autocommit=True) as conn, psycopg.connect(settings.DATABASE_URL) as source:
+        db.apply_schema(conn)
+        columns = "dt_id,name,kva,n_households,n_shops,pv_kwp,scenario,battery_kwh,blurb,feeder,config"
+        for row in source.execute(f"select {columns} from dts where dt_id='RN-1'").fetchall():
+            conn.execute(f"insert into dts({columns}) values ({','.join(['%s'] * len(row))})",
+                         [db.J(v) if isinstance(v, (dict, list)) else v for v in row])
+    return url
+
+
 @unittest.skipUnless(os.environ.get("SETUSHARE_DB_TESTS") == "1" and MockInverter is not None,
                      "requires the PostgreSQL app container and requirements-modbus.txt")
 class WorkerDay(unittest.TestCase):
@@ -179,12 +206,10 @@ class WorkerDay(unittest.TestCase):
         dev = MockInverter(port=free_port(), kwh=30, rating_kw=30, eta=BAT.eta_one_way, soc=0.9).start()
         old = settings.ACTUATOR, settings.MODBUS_PORT, settings.MODBUS_DT
         settings.ACTUATOR, settings.MODBUS_PORT, settings.MODBUS_DT = "modbus", dev.port, "RN-1"
+        url = scratch_database(self)
+        origin = settings.BATCH_DEMO_DAY + timedelta(days=400)
         try:
-            with psycopg.connect(settings.DATABASE_URL, autocommit=True) as conn:
-                # the ledger is append-only, so every run takes days after anything already recorded
-                last = conn.execute("select max(ts) from mv_ledger where dt_id='RN-1'").fetchone()[0] or settings.BATCH_DEMO_DAY
-                origin = (max(last, settings.BATCH_DEMO_DAY).astimezone(settings.IST) + timedelta(days=3)).replace(hour=0, minute=0, second=0, microsecond=0)
-                conn.execute("delete from dr_events where event_id='test-limit'")
+            with psycopg.connect(url, autocommit=True) as conn:
                 new = events.DemandEvent(event_id="test-limit", start=origin + timedelta(hours=8), duration_min=60, load_limit_kw=25)
                 self.assertTrue(events.store(conn, "RN-1", new, "test"))
                 self.assertFalse(events.store(conn, "RN-1", new, "test"))       # the same ID again is ignored

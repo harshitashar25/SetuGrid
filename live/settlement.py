@@ -6,7 +6,7 @@ import hashlib
 import json
 from datetime import date, datetime, time as dtime, timedelta
 
-from . import settings, db, setushare
+from . import settings, db, setushare, audit
 
 
 class SettlementError(Exception):
@@ -63,6 +63,7 @@ def settle(conn, dt_id: str, settlement_period: date, idempotency_key: str, evid
                 raise SettlementError(409, "idempotency key was already used with a different request")
             return previous[2]
         settlement_id = inserted[0]
+        audit.record(c, actor, role, "settlement", dict(dt_id=dt_id, idempotency_key=idempotency_key, source=source, **request_payload))
         release_summary = c.execute(
             "select target_day,eligible_gap_kwh,released_kwh,routed_kwh,unrouted_kwh from share_release_days "
             "where dt_id=%s and source_day=%s",

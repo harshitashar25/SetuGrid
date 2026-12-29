@@ -20,11 +20,12 @@ restarted worker replays the epoch deterministically up to the current reading w
 Run:  python -m live.worker
 """
 from __future__ import annotations
-import json, signal, sys, time, traceback
+import json, secrets, signal, sys, time, traceback
 from datetime import timedelta
 import numpy as np
 import redis
-from . import settings, db, common, bundle, live_feed, setushare, sharing, settlement
+from . import settings, db, common, bundle, live_feed, setushare, sharing, settlement, audit
+from .adapters import signing
 from .adapters.base import ActuatorError
 from .db import J
 from .ledger import PgLedger, LedgerDiverged
@@ -85,6 +86,9 @@ class SizeEngine:
         return rec
 
 
+ACTUATOR_KEY = settings.ACTUATOR_KEY.encode() or secrets.token_bytes(32)    # signer and checker share this process
+
+
 def make_actuator(dt):
     """The equipment behind this feeder's installed battery, or None when it lives inside the simulator."""
     if settings.ACTUATOR == "sim":
@@ -95,7 +99,7 @@ def make_actuator(dt):
         return None
     from .adapters.modbus_bess import ModbusBess                  # optional dependency
     bat = BatterySpec(dt["battery_kwh"])
-    return ModbusBess(settings.MODBUS_HOST, settings.MODBUS_PORT, bat.cap_kwh, bat.p_max, bat.eta_one_way)
+    return ModbusBess(settings.MODBUS_HOST, settings.MODBUS_PORT, bat.cap_kwh, bat.p_max, bat.eta_one_way, key=ACTUATOR_KEY, feeder=dt["dt_id"])
 
 
 class DtRunner:
@@ -295,13 +299,16 @@ class DtRunner:
         return {k: v for k, v in out.items() if v is not None}
 
     def _actuate(self, conn, ts, act, batt_kw, island, reading):
-        result = act.write_setpoint(batt_kw, island)
+        result = act.write_setpoint(**signing.command(ACTUATOR_KEY, self.dt["dt_id"], batt_kw, island))
         if result["status"] != "accepted":
             log(f"[{self.dt['dt_id']}] actuator {result['status']}: asked {batt_kw:+.1f} kW, {result['reason']}")
-        conn.execute("insert into step_inputs(dt_id,ts,requested_kw,applied_kw,status,reason) values (%s,%s,%s,%s,%s,%s) "
-                     "on conflict (dt_id,ts) do update set requested_kw=excluded.requested_kw,applied_kw=excluded.applied_kw,"
-                     "status=excluded.status,reason=excluded.reason",
-                     (self.dt["dt_id"], ts, float(batt_kw), result["applied_kw"], result["status"], result["reason"]))
+        with conn.transaction():
+            conn.execute("insert into step_inputs(dt_id,ts,requested_kw,applied_kw,status,reason) values (%s,%s,%s,%s,%s,%s) "
+                         "on conflict (dt_id,ts) do update set requested_kw=excluded.requested_kw,applied_kw=excluded.applied_kw,"
+                         "status=excluded.status,reason=excluded.reason",
+                         (self.dt["dt_id"], ts, float(batt_kw), result["applied_kw"], result["status"], result["reason"]))
+            if result["status"] != "accepted":                   # the equipment did something other than what was asked
+                audit.record(conn, "system", "system", "actuator_override", dict(dt_id=self.dt["dt_id"], ts=ts, **result))
 
     def _auto_settle(self, conn, ended_day):
         """The energy released the day before was routed into the day that has just ended, so that release can be priced now.
@@ -357,6 +364,7 @@ def _parse(iso):
 
 def main():
     global STOP
+    settings.check_production()
     db.wait_for_db()
     r = redis.Redis.from_url(settings.REDIS_URL, decode_responses=True)
     conn = db.connect(autocommit=True)

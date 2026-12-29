@@ -13,7 +13,8 @@ Branch `feature/part-a`, cut from `feature/real-outage-replay` (85a2a7a). Not pu
 | 4 Carbon and battery life | done (card checked in a browser) |
 | 5 SetuShare credits | done |
 | 6 Modbus adapter and events | done against the mock only |
-| 7-8 | not started |
+| 7 Security | done |
+| 8 Final verification | not started |
 
 ## Phase 0: baseline on unchanged code
 
@@ -187,4 +188,13 @@ over the rules fell from 7.4% (clear) to 7.0% (not clear: 90% range -13.7 to +2.
 - `tests/test_modbus_adapter.py` over real TCP: accept, clip, reject, island interlock, timeout, dropped link and recovery, revert timer, a full worker day with a four-step link loss (safe rung, then recovery; zero breaches recorded by the mock), and a replay that matches the ledger.
 - Derate thresholds (45 C half power, 55 C none) and the ramp default (the rating, per step) are assumptions.
 - Not verified on any real inverter. Command signing is added in Phase 7 and ends at the adapter.
+
+## Phase 7: security
+
+- Passwords: scrypt hashes in `users`; `DEMO_USERS` removed. The viewer password stays public on purpose (demo button).
+- `ENV=prod` checks; set in `render.yaml` and `fly.toml`. `docker-compose.yml` is the local demo and leaves it unset.
+- The launcher used to trust `X-Forwarded-For` from anyone (`--forwarded-allow-ips "*"`); now only from `TRUSTED_PROXY`. **Decision needed:** the right value for Render/Fly is not known to us and was not guessed; until set, the sign-in limit is per account across all visitors behind the proxy.
+- Audit log, signed commands, headers. Inventory before writing the policy: no inline scripts (one `onsubmit` attribute on the simulator page, moved into its script), inline `style` attributes on most pages and in console templates, `data:` icons, no external resources.
+- Checked in the browser: console sign-in, live clocks, five screens and the website pages with no policy violations; API, worker and telemetry logs hold no `Authorization`, `Bearer`, token or `Sec-WebSocket-Protocol` text at the default log level.
+- Seen, not changed: closing a console tab logs a harmless "Task exception was never retrieved (WebSocketDisconnect)" in the API.
 

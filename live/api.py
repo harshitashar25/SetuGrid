@@ -6,16 +6,17 @@
 * Data origin: the DT-meter feed is a SIMULATOR (live/telemetry.py), not hardware - /api/health says so and so does the UI.
 """
 from __future__ import annotations
-import asyncio, json, os, time
+import asyncio, json, os, re, time
 from contextlib import asynccontextmanager
 from datetime import date, datetime, time as dtime, timedelta
+import redis
 import redis.asyncio as aredis
 from fastapi import Request, Depends, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Literal
-from . import settings, db, common, auth, bundle, setushare, settlement, events
+from . import settings, db, common, auth, bundle, setushare, settlement, events, audit
 from .ledger import verify_chain
 
 ROOT = os.path.dirname(db.HERE)
@@ -68,7 +69,25 @@ async def lifespan(app):
     app.state.pool.close()
 
 
+settings.check_production()
 app = FastAPI(title="SetuGrid API", lifespan=lifespan)
+
+# Everything the pages load is our own. Inline style attributes are used throughout; there are no inline scripts.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
+       "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; connect-src 'self'")
+HOST = re.compile(r"^[A-Za-z0-9.\-\[\]:]{1,255}$")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "same-origin"
+    if request.url.path not in ("/docs", "/redoc"):                # FastAPI's API pages load their viewer from a CDN
+        host = request.headers.get("host", "")
+        live = f" ws://{host} wss://{host}" if HOST.match(host) else ""     # for browsers whose 'self' leaves WebSockets out
+        response.headers["Content-Security-Policy"] = CSP + live
+    return response
 
 
 def q(fn):
@@ -99,14 +118,16 @@ class ShareSettlementRequest(BaseModel):
 
 @app.post("/api/auth/login")
 def login(body: Login, request: Request):
-    key = (body.username[:64], request.client.host if request.client else "")
-    wait = auth.limiter.wait_s(key)
+    # A plain "def" endpoint: FastAPI runs it in a worker thread, so the slow password hash does not stall the event loop.
+    who = (body.username[:64], request.client.host if request.client else "")     # behind TRUSTED_PROXY this is the forwarded address
+    wait = auth.limiter.attempt(*who)
     if wait:
         raise HTTPException(429, "too many wrong passwords", headers={"Retry-After": str(wait)})
-    r = auth.authenticate(body.username, body.password)
+    with app.state.pool.connection() as c:
+        r = auth.authenticate(c, body.username, body.password)
     if not r:
-        auth.limiter.fail(key)
         raise HTTPException(401, "wrong username or password")
+    auth.limiter.clear(*who)
     name, u = r
     return dict(token=auth.make_token(name, u), user=dict(username=name, name=u["name"], role=u["role"], dts=u["dts"]))
 
@@ -119,7 +140,7 @@ def me(user=Depends(auth.current_user)):
 @app.get("/api/demo-accounts")
 def demo_accounts():
     """Listed on the login screen on purpose: these are public DEMO accounts (hard-coded, read-only or scoped)."""
-    return [dict(username=k, name=v["name"], role=v["role"], hint=("password shown on the login screen" if k == "viewer" else "see README")) for k, v in settings.DEMO_USERS.items()]
+    return [dict(username=k, name=v["name"], role=v["role"], hint=("password shown on the login screen" if k == "viewer" else "see README")) for k, v in settings.ACCOUNTS.items()]
 
 
 @app.get("/api/health")
@@ -426,6 +447,8 @@ def demand_event(dt_id: str, body: events.DemandEvent, user=Depends(auth.require
             raise HTTPException(404, "unknown transformer")
         with c.transaction():
             new = events.store(c, dt_id, body, user["sub"])
+            if new:
+                audit.record(c, user["sub"], user["role"], "event", dict(dt_id=dt_id, **body.model_dump(mode="json")))
     return dict(event_id=body.event_id, status="accepted" if new else "duplicate")
 
 
@@ -442,7 +465,13 @@ async def get_clock(user=Depends(auth.current_user)):
 async def set_clock(body: Clock, user=Depends(auth.require_discom)):
     if not (0 <= body.speed <= 50):
         raise HTTPException(400, "speed must be between 0 (pause) and 50")
-    await app.state.redis.set(common.CLOCK_SPEED, body.speed)
+    def change():
+        # written to the audit log in one transaction with the change: no log, no change; no change, no log
+        with app.state.pool.connection() as c, c.transaction():
+            audit.record(c, user["sub"], user["role"], "clock", dict(speed=body.speed))
+            redis.Redis.from_url(settings.REDIS_URL, socket_timeout=2).set(common.CLOCK_SPEED, body.speed)
+
+    await asyncio.to_thread(change)
     return dict(speed=body.speed)
 
 

@@ -79,5 +79,6 @@ $('#play').addEventListener('click', () => {
 });
 el('step').addEventListener('input', () => { stop(); step(); });
 $('#sim-form').addEventListener('input', update);
+$('#sim-form').addEventListener('submit', event => event.preventDefault());
 update();
 })();

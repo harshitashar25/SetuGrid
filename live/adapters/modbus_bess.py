@@ -4,13 +4,14 @@ Every operation shares a time budget so a dead or slow device cannot hold up the
 A revert timer is set with each command, so the device returns to zero power by itself if the controller goes quiet."""
 from __future__ import annotations
 
+import hmac
 import logging
 import time
 from datetime import datetime, timezone
 
 from pymodbus.client import ModbusTcpClient
 
-from . import sunspec as S
+from . import signing, sunspec as S
 from .base import ACCEPTED, CLIPPED, REJECTED, TIMEOUT, Actuator, ActuatorError, ack, limit, reject_reason
 
 MODELS = (704, 802, 803)
@@ -18,12 +19,13 @@ logging.getLogger("pymodbus").setLevel(logging.CRITICAL)     # it dumps every fr
 
 
 class ModbusBess(Actuator):
-    def __init__(self, host, port, energy_kwh, rating_kw, eta, unit=1, ramp_kw=None, revert_s=1200, timeout=0.25, budget_s=0.8):
+    def __init__(self, host, port, energy_kwh, rating_kw, eta, unit=1, ramp_kw=None, revert_s=1200, timeout=0.25, budget_s=0.8, key=None, feeder=None):
         self.energy_kwh, self.rating_kw, self.eta, self.unit = energy_kwh, rating_kw, eta, unit
         self.ramp_kw = rating_kw if ramp_kw is None else ramp_kw
         self.revert_s, self.budget_s = revert_s, budget_s
         self.client = ModbusTcpClient(host, port=port, timeout=timeout, retries=0, reconnect_delay=0)
         self.base = {}
+        self.key, self.feeder, self.last_seq = key, feeder, -1   # with a key, only signed commands are obeyed
 
     def close(self):
         self.client.close()
@@ -97,8 +99,20 @@ class ModbusBess(Actuator):
         return dict(soc=soc, kw=self._point(bat, 802, "W") / 1000.0, v=self._point(bat, 802, "V"), temp_c=self._point(lib, 803, "ModTmpMax"),
                     fault=",".join(bad) or None, ts=datetime.now(timezone.utc), grid_disconnected=disconnected)
 
-    def write_setpoint(self, batt_kw, island_mode, issued_ts=None):
+    def _authentic(self, batt_kw, island_mode, issued_ts, seq, signature):
+        if issued_ts is None or not isinstance(seq, int) or not isinstance(signature, str) or not signature.isascii():
+            return "unsigned command"
+        if not hmac.compare_digest(signing.signature(self.key, self.feeder, batt_kw, island_mode, issued_ts, seq), signature):
+            return "bad signature"
+        if seq <= self.last_seq:
+            return "repeated or out-of-order command"
+        self.last_seq = seq
+        return None
+
+    def write_setpoint(self, batt_kw, island_mode, issued_ts=None, seq=None, signature=None):
         why = reject_reason(batt_kw, island_mode, issued_ts)
+        if not why and self.key is not None:
+            why = self._authentic(batt_kw, island_mode, issued_ts, seq, signature)
         if why:
             return ack(batt_kw, None, REJECTED, why)
         deadline = time.monotonic() + self.budget_s

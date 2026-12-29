@@ -107,7 +107,21 @@ docker compose --profile app up --build             # website at http://localhos
 | `community` | `community-demo` | Community operator: RN-1 only (other DTs return 403) |
 | `viewer` | `viewer-demo` | Public viewer: all DTs, read-only (also the "Open the public demo" button) |
 
-Override with `PW_DISCOM`, `PW_COMMUNITY`, `PW_VIEWER`; set `JWT_SECRET` to a long random value in any deployment.
+Override with `PW_DISCOM`, `PW_COMMUNITY`, `PW_VIEWER`. `live.migrate_static` stores only a scrypt hash of each in the `users` table, so run it again after changing one.
+
+### Security settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ENV` | `dev` | `prod` refuses to start unless `JWT_SECRET` is at least 32 bytes and not the development value, and `PW_DISCOM` and `PW_COMMUNITY` are set to something other than the demo passwords. `render.yaml` and `fly.toml` set it. |
+| `JWT_SECRET` | `dev-only-change-me` | Signs sign-in tokens. |
+| `TRUSTED_PROXY` | `127.0.0.1` | Addresses (comma separated) whose `X-Forwarded-For` the launcher believes. Behind a hosting proxy that is not listed, everyone shares the proxy's address, so eight wrong passwords for an account lock that account for everyone for 5 minutes. |
+| `ACTUATOR_KEY` | random per process | Signs actuator commands (`ACTUATOR=modbus`). With `ENV=prod` it must be at least 32 bytes and differ from `JWT_SECRET`. |
+
+* Sign-in: 8 attempts per account and address in 300 s, counted in Redis (in memory, with a warning, if Redis is down).
+* `audit_log` (user, role, action, SHA-256 of the request, time) records clock changes, settlements, utility events and actuator overrides; the database refuses updates and deletes. A database owner can still drop the trigger.
+* Actuator commands are HMAC signed, and the adapter rejects bad, stale or repeated ones. **The protection ends at the adapter**: Modbus carries no signature, so the device's port must be on an isolated network.
+* Responses carry `X-Content-Type-Options`, `Referrer-Policy` and a `Content-Security-Policy` (own files only; inline style attributes allowed; `/docs` and `/redoc` are exempt).
 
 ### SetuShare simulation
 
@@ -195,12 +209,12 @@ only needs that container plus a PostgreSQL and a Redis. The services still comm
 **I have not deployed it for you: that needs your account, and nothing here fabricates a URL.**
 
 *Render (blueprint in `render.yaml`)*: push the repo to GitHub, Render dashboard -> New -> Blueprint -> pick the repo -> set `PW_DISCOM` and
-`PW_COMMUNITY` when prompted -> Apply. Render creates the web service, a PostgreSQL and a Key Value (Redis) instance and wires `DATABASE_URL`/`REDIS_URL`.
+`PW_COMMUNITY` when prompted (not the demo values, or the service refuses to start) -> Apply. Render creates the web service, a PostgreSQL and a Key Value (Redis) instance and wires `DATABASE_URL`/`REDIS_URL`.
 Your URL is `https://setugrid-<id>.onrender.com`. Free web services sleep when idle (the simulated clocks pause and catch up from the database on wake)
 and free databases may expire; use a paid instance for a demo that must run unattended.
 
 *Railway*: New Project -> Deploy from GitHub repo (it builds the `Dockerfile`), add the PostgreSQL and Redis plugins, set variables
-`DATABASE_URL=${{Postgres.DATABASE_URL}}`, `REDIS_URL=${{Redis.REDIS_URL}}`, `JWT_SECRET`, `PW_DISCOM`, `PW_COMMUNITY`, then Settings -> Networking -> Generate Domain.
+`ENV=prod`, `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `REDIS_URL=${{Redis.REDIS_URL}}`, `JWT_SECRET`, `PW_DISCOM`, `PW_COMMUNITY`, then Settings -> Networking -> Generate Domain.
 
 *Fly.io (`fly.toml`)*: `fly launch --no-deploy --copy-config`, create Postgres and Redis (`fly redis create`), `fly secrets set DATABASE_URL=... REDIS_URL=... JWT_SECRET=... PW_DISCOM=... PW_COMMUNITY=...`, `fly deploy`.
 

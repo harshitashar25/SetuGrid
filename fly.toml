@@ -9,6 +9,7 @@ primary_region = "sin"
 
 [env]
   ROLE = "all"
+  ENV = "prod"                # refuses to start on missing or demo secrets
   PORT = "8000"
 
 [http_service]

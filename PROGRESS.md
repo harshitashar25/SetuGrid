@@ -14,7 +14,7 @@ Branch `feature/part-a`, cut from `feature/real-outage-replay` (85a2a7a). Not pu
 | 5 SetuShare credits | done |
 | 6 Modbus adapter and events | done against the mock only |
 | 7 Security | done |
-| 8 Final verification | not started |
+| 8 Final verification | done |
 
 ## Phase 0: baseline on unchanged code
 
@@ -197,4 +197,12 @@ over the rules fell from 7.4% (clear) to 7.0% (not clear: 90% range -13.7 to +2.
 - Audit log, signed commands, headers. Inventory before writing the policy: no inline scripts (one `onsubmit` attribute on the simulator page, moved into its script), inline `style` attributes on most pages and in console templates, `data:` icons, no external resources.
 - Checked in the browser: console sign-in, live clocks, five screens and the website pages with no policy violations; API, worker and telemetry logs hold no `Authorization`, `Bearer`, token or `Sec-WebSocket-Protocol` text at the default log level.
 - Seen, not changed: closing a console tab logs a harmless "Task exception was never retrieved (WebSocketDisconnect)" in the API.
+
+## Phase 8: final verification (clean checkout of this branch, fresh database)
+
+- `python -m unittest discover -s tests`: 132 tests, OK (10 skipped without the database). With `SETUSHARE_DB_TESTS=1`: OK (1 skipped).
+- `python -m setugrid.stress` and `python -m website.build`: completed; no tracked file changed.
+- The test split was not rerun.
+- Full stack (worker, telemetry, API as local processes): `/api/health` `ok`, five console screens and the two linked website pages, no policy violations, no worker errors.
+- Not run: `docker compose --profile app` or an image build, any real Modbus device, a hosted deployment.
 

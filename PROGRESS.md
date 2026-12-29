@@ -160,8 +160,8 @@ over the rules fell from 7.4% (clear) to 7.0% (not clear: 90% range -13.7 to +2.
 ## Phase 4: battery life and emissions (`out/stress.json`)
 
 * Life = min(10, LFP cycles x 0.8 x 30 kWh / (usable-window cycles a year x 25.5 kWh)), cycles 3,000-4,000 [ASM]. The task's
-  2.7-3.6 years treats usable-window cycles as nameplate cycles; matching units gives 3.1-3.8 at Saharsa. Only Saharsa is
-  under 10 years. Its 30 kWh BCR goes 6.0 -> 3.1 (3,000) / 3.8 (4,000).
+  2.7-3.6 years treats usable-window cycles as nameplate cycles; matching units gives 3.1-4.2 at Saharsa. Only Saharsa is
+  under 10 years. Its 30 kWh BCR goes 6.0 -> 3.8 (3,000) / 4.4 (4,000).
 * No double counting: the yearly cost annualises the battery once; `wear_rs_per_kwh` (6,000 cycles, unchanged) is used only in
   control and replay reporting, never added to the BCR cost.
 * Grid factor 0.675 kg/kWh, CEA User Guide v22.0 (August 2026), FY 2025-26, read from the official PDF. v22 has no small-DG

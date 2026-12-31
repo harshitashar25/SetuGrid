@@ -47,6 +47,16 @@ class SetuShareUsageTests(unittest.TestCase):
         self.assertTrue(0 < sum(h["released_kwh"] > 0 for h in route["households"]) < len(homes))
         self.assertAlmostEqual(sum(u["comfort_kwh"] for u in used), sum(allowed.values()))
 
+    def test_rounding_never_gives_a_negative_share(self):
+        """The database rejects a negative share, which stopped the worker when the last home released nothing."""
+        for count in range(3, 60):
+            with self.subTest(count=count):
+                ent = [{"household_id": f"hh-{i:03d}", "comfort_kwh": 0.1 + 0.07 * i} for i in range(count)]
+                last = ent[-1]
+                usage = {last["household_id"]: {"comfort_kwh": last["comfort_kwh"]}}
+                route = setushare.route_released_comfort(ent, usage, eligible_gap_kwh=count * 0.31)
+                self.assertGreaterEqual(min(h["routed_kwh"] for h in route["households"]), 0.0)
+
     def test_no_forecast_gap_means_no_routing(self):
         route = setushare.route_released_comfort(
             self.allocation["entitlements"], {}, eligible_gap_kwh=0.0

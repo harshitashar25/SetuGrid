@@ -264,7 +264,9 @@ def route_released_comfort(entitlements, daily_usage, eligible_gap_kwh, target_d
     for row in releases:
         row["routed_kwh"] = row["released_kwh"] * ratio
     if releases and routed_total > 0:
-        releases[-1]["routed_kwh"] += routed_total - sum(row["routed_kwh"] for row in releases)
+        residual = routed_total - sum(row["routed_kwh"] for row in releases)
+        # Rounding can leave a tiny negative residual; the database rejects a negative share.
+        releases[-1]["routed_kwh"] = max(0.0, releases[-1]["routed_kwh"] + residual)
     return {
         "source_day": None,
         "target_day": target_day.isoformat() if hasattr(target_day, "isoformat") else target_day,

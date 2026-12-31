@@ -1,0 +1,3244 @@
+{
+ "carbon": {
+  "saharsa": {
+   "served_in_cuts_kwh_yr": 32675.893034140085,
+   "cuts": {
+    "solar_kwh": 10223.403366761733,
+    "grid_kwh": 22452.48966737835,
+    "kg_emitted": 15942.596213523091,
+    "kg_net_solar": 7156.382356733213,
+    "kg_net_grid": -225.8534463582455,
+    "kg_net": 6930.528910374967
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 6930.528910374967,
+    "central": 6930.528910374967,
+    "high": 6930.528910374967
+   }
+  },
+  "ghaziabad": {
+   "served_in_cuts_kwh_yr": 6079.967280355517,
+   "cuts": {
+    "solar_kwh": 1716.5994934068929,
+    "grid_kwh": 4363.367786948624,
+    "kg_emitted": 3098.249316176538,
+    "kg_net_solar": 1201.619645384825,
+    "kg_net_grid": -43.89186531250152,
+    "kg_net": 1157.727780072324
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 1157.727780072324,
+    "central": 1157.727780072324,
+    "high": 1157.727780072324
+   }
+  },
+  "jhansi": {
+   "served_in_cuts_kwh_yr": 5010.493749629185,
+   "cuts": {
+    "solar_kwh": 1169.9186965713402,
+    "grid_kwh": 3840.575053057845,
+    "kg_emitted": 2727.0355406327894,
+    "kg_net_solar": 818.943087599938,
+    "kg_net_grid": -38.63300349229803,
+    "kg_net": 780.3100841076398
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 780.3100841076398,
+    "central": 780.3100841076398,
+    "high": 780.3100841076398
+   }
+  },
+  "agra": {
+   "served_in_cuts_kwh_yr": 1557.1662651017907,
+   "cuts": {
+    "solar_kwh": 254.5869040481845,
+    "grid_kwh": 1302.5793610536061,
+    "kg_emitted": 924.9084220498979,
+    "kg_net_solar": 178.21083283372914,
+    "kg_net_grid": -13.102869312373741,
+    "kg_net": 165.1079635213556
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 165.1079635213556,
+    "central": 165.1079635213556,
+    "high": 165.1079635213556
+   }
+  },
+  "hoshangabad": {
+   "served_in_cuts_kwh_yr": 4086.8073344594586,
+   "cuts": {
+    "solar_kwh": 1432.9080665026484,
+    "grid_kwh": 2653.89926795681,
+    "kg_emitted": 1884.4255157089776,
+    "kg_net_solar": 1003.0356465518538,
+    "kg_net_grid": -26.69602813921074,
+    "kg_net": 976.3396184126434
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 976.3396184126434,
+    "central": 976.3396184126434,
+    "high": 976.3396184126434
+   }
+  },
+  "udaipur": {
+   "served_in_cuts_kwh_yr": 8345.824236490716,
+   "cuts": {
+    "solar_kwh": 2232.99538376151,
+    "grid_kwh": 6112.828852729206,
+    "kg_emitted": 4340.4701912870105,
+    "kg_net_solar": 1563.0967686330569,
+    "kg_net_grid": -61.489994376566756,
+    "kg_net": 1501.606774256491
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 1501.606774256491,
+    "central": 1501.606774256491,
+    "high": 1501.606774256491
+   }
+  }
+ },
+ "carbon_rule_charging": {
+  "saharsa": {
+   "served_in_cuts_kwh_yr": 32534.76929745475,
+   "cuts": {
+    "solar_kwh": 10304.440337029833,
+    "grid_kwh": 22230.328960424915,
+    "kg_emitted": 15784.84896598219,
+    "kg_net_solar": 7213.108235920883,
+    "kg_net_grid": -223.61869368474981,
+    "kg_net": 6989.489542236133
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 6989.489542236133,
+    "central": 6989.489542236133,
+    "high": 6989.489542236133
+   }
+  },
+  "ghaziabad": {
+   "served_in_cuts_kwh_yr": 6062.825257208343,
+   "cuts": {
+    "solar_kwh": 1716.5904918368426,
+    "grid_kwh": 4346.2347653715005,
+    "kg_emitted": 3086.0838570685214,
+    "kg_net_solar": 1201.6133442857897,
+    "kg_net_grid": -43.71952130847103,
+    "kg_net": 1157.893822977318
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 1157.893822977318,
+    "central": 1157.893822977318,
+    "high": 1157.893822977318
+   }
+  },
+  "jhansi": {
+   "served_in_cuts_kwh_yr": 5009.176924920852,
+   "cuts": {
+    "solar_kwh": 1172.927043557729,
+    "grid_kwh": 3836.2498813631228,
+    "kg_emitted": 2723.9644128022173,
+    "kg_net_solar": 821.0489304904102,
+    "kg_net_grid": -38.589495848031675,
+    "kg_net": 782.4594346423787
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 782.4594346423787,
+    "central": 782.4594346423787,
+    "high": 782.4594346423787
+   }
+  },
+  "agra": {
+   "served_in_cuts_kwh_yr": 1582.1680273252775,
+   "cuts": {
+    "solar_kwh": 254.5869040481844,
+    "grid_kwh": 1327.5811232770932,
+    "kg_emitted": 942.6611526227882,
+    "kg_net_solar": 178.21083283372909,
+    "kg_net_grid": -13.354366328823062,
+    "kg_net": 164.85646650490594
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 164.85646650490594,
+    "central": 164.85646650490594,
+    "high": 164.85646650490594
+   }
+  },
+  "hoshangabad": {
+   "served_in_cuts_kwh_yr": 4116.965908125805,
+   "cuts": {
+    "solar_kwh": 1432.6639117972222,
+    "grid_kwh": 2684.301996328583,
+    "kg_emitted": 1906.0132518309467,
+    "kg_net_solar": 1002.8647382580555,
+    "kg_net_grid": -27.001854400938782,
+    "kg_net": 975.8628838571165
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 975.8628838571165,
+    "central": 975.8628838571165,
+    "high": 975.8628838571165
+   }
+  },
+  "udaipur": {
+   "served_in_cuts_kwh_yr": 8343.678775181193,
+   "cuts": {
+    "solar_kwh": 2304.915769126554,
+    "grid_kwh": 6038.76300605464,
+    "kg_emitted": 4287.87905755359,
+    "kg_net_solar": 1613.4410383885877,
+    "kg_net_grid": -60.74495331534308,
+    "kg_net": 1552.6960850732448
+   },
+   "shifted_kwh_yr": 0.0,
+   "kg_shift": {
+    "low": 0.0,
+    "central": 0.0,
+    "high": 0.0
+   },
+   "other_discharge_kwh_yr": 0.0,
+   "kg_other_discharge": -0.0,
+   "kg_net": {
+    "low": 1552.6960850732448,
+    "central": 1552.6960850732448,
+    "high": 1552.6960850732448
+   }
+  }
+ },
+ "bcr_30kwh_by_battery_life": {
+  "saharsa": {
+   "5": 4.735629507204112,
+   "7": 5.394639586887532,
+   "10": 5.997943372505571
+  },
+  "ghaziabad": {
+   "5": 0.8082708274147735,
+   "7": 0.9207497748430052,
+   "10": 1.023720847483325
+  },
+  "jhansi": {
+   "5": 0.6140131378537669,
+   "7": 0.6994591902292989,
+   "10": 0.7776824654924627
+  },
+  "agra": {
+   "5": 0.20538954590848185,
+   "7": 0.23397154980244828,
+   "10": 0.26013750944613545
+  },
+  "hoshangabad": {
+   "5": 0.515156329758868,
+   "7": 0.5868454712779319,
+   "10": 0.6524747109504652
+  },
+  "udaipur": {
+   "5": 0.9096065814084994,
+   "7": 1.036187409740335,
+   "10": 1.1520683276102845
+  }
+ },
+ "bcr_30kwh_at_cycle_life": {
+  "saharsa": {
+   "cycles_yr": 904.1752786132497,
+   "low": {
+    "life_y": 3.1227677625683428,
+    "annual_cost_rs": 632497.2282493667,
+    "bcr": 3.7513509431694336
+   },
+   "high": {
+    "life_y": 4.163690350091124,
+    "annual_cost_rs": 544716.915256554,
+    "bcr": 4.355875514950361
+   }
+  },
+  "ghaziabad": {
+   "cycles_yr": 174.131176906237,
+   "low": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 1.023720847483325
+   },
+   "high": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 1.023720847483325
+   }
+  },
+  "jhansi": {
+   "cycles_yr": 156.7675412301661,
+   "low": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 0.7776824654924627
+   },
+   "high": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 0.7776824654924627
+   }
+  },
+  "agra": {
+   "cycles_yr": 53.419682510551354,
+   "low": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 0.26013750944613545
+   },
+   "high": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 0.26013750944613545
+   }
+  },
+  "hoshangabad": {
+   "cycles_yr": 108.58413795363887,
+   "low": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 0.6524747109504652
+   },
+   "high": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 0.6524747109504652
+   }
+  },
+  "udaipur": {
+   "cycles_yr": 247.2613512013009,
+   "low": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 1.1520683276102845
+   },
+   "high": {
+    "life_y": 10.0,
+    "annual_cost_rs": 395588.77541622054,
+    "bcr": 1.1520683276102845
+   }
+  }
+ },
+ "pooled": {
+  "size_30": {
+   "unserved_kwh": 32.60968026469174,
+   "crit_outage_min": 10.119047619047619,
+   "tier_crit_kwh": 0.8702498778044272,
+   "tier_ess_kwh": 10.940583803968869,
+   "tier_comf_kwh": 20.798846582918447,
+   "batt_throughput_kwh": 38.29282994939377,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 5.21628595696899e-15,
+   "cut_solar_kwh": 7.847545414336239,
+   "cut_grid_kwh": 18.476465631424592,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 880.1435325731956
+  },
+  "size_45": {
+   "unserved_kwh": 25.54477898711542,
+   "crit_outage_min": 6.984126984126984,
+   "tier_crit_kwh": 0.5927249667181077,
+   "tier_ess_kwh": 7.418100734245911,
+   "tier_comf_kwh": 17.5339532861514,
+   "batt_throughput_kwh": 47.14972436180776,
+   "pv_island_kwh": 10.641545402337414,
+   "energy_err": 5.23508338384095e-15,
+   "cut_solar_kwh": 10.724682082416813,
+   "cut_grid_kwh": 22.664230240920347,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 648.6420736698236
+  },
+  "size_60": {
+   "unserved_kwh": 21.50449430630366,
+   "crit_outage_min": 5.357142857142857,
+   "tier_crit_kwh": 0.441324558850902,
+   "tier_ess_kwh": 5.767584261421912,
+   "tier_comf_kwh": 15.29558548603085,
+   "batt_throughput_kwh": 50.561396535862514,
+   "pv_island_kwh": 12.94235314525402,
+   "energy_err": 5.1880898166610495e-15,
+   "cut_solar_kwh": 13.05578435570694,
+   "cut_grid_kwh": 24.37341264844197,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 526.3358365749746
+  },
+  "size_90": {
+   "unserved_kwh": 15.717306836159466,
+   "crit_outage_min": 3.8492063492063484,
+   "tier_crit_kwh": 0.3100443909581044,
+   "tier_ess_kwh": 3.8945052407997416,
+   "tier_comf_kwh": 11.512757204401622,
+   "batt_throughput_kwh": 56.37988019845102,
+   "pv_island_kwh": 15.968704421780275,
+   "energy_err": 5.23508338384095e-15,
+   "cut_solar_kwh": 16.02096226685159,
+   "cut_grid_kwh": 27.195422207441524,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 374.9782263417296
+  },
+  "size_120": {
+   "unserved_kwh": 12.262607512967199,
+   "crit_outage_min": 3.1746031746031744,
+   "tier_crit_kwh": 0.2612839904599937,
+   "tier_ess_kwh": 2.976818333129566,
+   "tier_comf_kwh": 9.024505189377637,
+   "batt_throughput_kwh": 61.82094399764845,
+   "pv_island_kwh": 16.776191793218644,
+   "energy_err": 5.131697536045168e-15,
+   "cut_solar_kwh": 16.797024044890225,
+   "cut_grid_kwh": 29.874059752595148,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 293.63290973484624
+  },
+  "controller_30": {
+   "unserved_kwh": 32.561019209915244,
+   "crit_outage_min": 10.079365079365079,
+   "tier_crit_kwh": 0.8709321101184684,
+   "tier_ess_kwh": 10.886450777045797,
+   "tier_comf_kwh": 20.803636322750975,
+   "batt_throughput_kwh": 38.39914274212088,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 5.470051219740453e-15,
+   "cut_solar_kwh": 7.776443795001055,
+   "cut_grid_kwh": 18.596228305536282,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 878.1523924408667
+  },
+  "history_3x_too_short": {
+   "unserved_kwh": 32.330556612078205,
+   "crit_outage_min": 11.626984126984127,
+   "tier_crit_kwh": 0.9849620400349016,
+   "tier_ess_kwh": 11.926047636915778,
+   "tier_comf_kwh": 19.41954693512753,
+   "batt_throughput_kwh": 38.92892047245245,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 5.300874377892811e-15,
+   "cut_solar_kwh": 7.844224740321046,
+   "cut_grid_kwh": 18.758909958053312,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 916.0794155087793
+  },
+  "history_3x_too_long": {
+   "unserved_kwh": 36.77384145192173,
+   "crit_outage_min": 8.61111111111111,
+   "tier_crit_kwh": 0.720126805658779,
+   "tier_ess_kwh": 12.812379747802602,
+   "tier_comf_kwh": 23.241334898460362,
+   "batt_throughput_kwh": 29.81873636616865,
+   "pv_island_kwh": 7.755420786961565,
+   "energy_err": 4.63356572393822e-15,
+   "cut_solar_kwh": 7.810951649056406,
+   "cut_grid_kwh": 14.348898209474427,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 969.1342342378263
+  },
+  "b0_0.75": {
+   "unserved_kwh": 44.20026848283943,
+   "crit_outage_min": 91.07142857142857,
+   "tier_crit_kwh": 6.227568667686764,
+   "tier_ess_kwh": 19.70867756099552,
+   "tier_comf_kwh": 18.264022254157144,
+   "batt_throughput_kwh": 0.0,
+   "pv_island_kwh": 0.0,
+   "energy_err": 0.0,
+   "cut_solar_kwh": 0.0,
+   "cut_grid_kwh": 0.0,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 1996.4427364051926
+  },
+  "demand_0.75": {
+   "unserved_kwh": 19.987595027002488,
+   "crit_outage_min": 7.142857142857142,
+   "tier_crit_kwh": 0.45734687543575503,
+   "tier_ess_kwh": 6.0928410507222495,
+   "tier_comf_kwh": 13.43740710084448,
+   "batt_throughput_kwh": 34.142563563064606,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 3.9662570699836276e-15,
+   "cut_solar_kwh": 8.516176733779607,
+   "cut_grid_kwh": 15.696496722057338,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 513.8767798569204
+  },
+  "rules_0.75": {
+   "unserved_kwh": 20.264850617520278,
+   "crit_outage_min": 8.015873015873014,
+   "tier_crit_kwh": 0.5215233208313077,
+   "tier_ess_kwh": 6.475610096067857,
+   "tier_comf_kwh": 13.267717200621107,
+   "batt_throughput_kwh": 33.249029054176056,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 3.975655783419608e-15,
+   "cut_solar_kwh": 8.521580374419573,
+   "cut_grid_kwh": 15.41383749089958,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 536.268659976727
+  },
+  "b0_1.0": {
+   "unserved_kwh": 58.93369131045258,
+   "crit_outage_min": 91.07142857142857,
+   "tier_crit_kwh": 8.303424890249019,
+   "tier_ess_kwh": 26.278236747994026,
+   "tier_comf_kwh": 24.352029672209525,
+   "batt_throughput_kwh": 0.0,
+   "pv_island_kwh": 0.0,
+   "energy_err": 0.0,
+   "cut_solar_kwh": 0.0,
+   "cut_grid_kwh": 0.0,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 2661.9236485402566
+  },
+  "demand_1.0": {
+   "unserved_kwh": 32.60968026469174,
+   "crit_outage_min": 10.119047619047619,
+   "tier_crit_kwh": 0.8702498778044272,
+   "tier_ess_kwh": 10.940583803968869,
+   "tier_comf_kwh": 20.798846582918447,
+   "batt_throughput_kwh": 38.29282994939377,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 5.21628595696899e-15,
+   "cut_solar_kwh": 7.847545414336239,
+   "cut_grid_kwh": 18.476465631424592,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 880.1435325731956
+  },
+  "rules_1.0": {
+   "unserved_kwh": 34.45158434431337,
+   "crit_outage_min": 9.682539682539682,
+   "tier_crit_kwh": 0.8275592792740573,
+   "tier_ess_kwh": 11.985091618616927,
+   "tier_comf_kwh": 21.63893344642238,
+   "batt_throughput_kwh": 34.41974927444217,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 4.9907168345054644e-15,
+   "cut_solar_kwh": 7.844751116680556,
+   "cut_grid_kwh": 16.637355849458654,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 928.1215583321214
+  },
+  "b0_1.25": {
+   "unserved_kwh": 73.66711413806571,
+   "crit_outage_min": 91.07142857142857,
+   "tier_crit_kwh": 10.379281112811276,
+   "tier_ess_kwh": 32.84779593499254,
+   "tier_comf_kwh": 30.440037090261907,
+   "batt_throughput_kwh": 0.0,
+   "pv_island_kwh": 0.0,
+   "energy_err": 0.0,
+   "cut_solar_kwh": 0.0,
+   "cut_grid_kwh": 0.0,
+   "shift_kwh": 0.0,
+   "other_dis_kwh": 0.0,
+   "value_lost_rs": 3327.4045606753216
+  },
+  "demand_1.25": {
+   "unserved_kwh": 46.542294427795326,
+   "crit_outage_min": 15.595238095238097,
+   "tier_crit_kwh": 1.427344880655305,
+   "tier_ess_kwh": 16.972134350789478,
+   "tier_comf_kwh": 28.142815196350544,
+   "batt_throughput_kwh": 39.903596366091215,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 6.42871999021043e-15,
+   "cut_solar_kwh": 7.785222562121613,
+   "cut_grid_kwh": 19.339597148148773,
+   "shift_kwh": 0.04234867879100245,
+   "other_dis_kwh": 0.09640487694939616,
+   "value_lost_rs": 1315.129334075133
+  },
+  "rules_1.25": {
+   "unserved_kwh": 49.300977563727265,
+   "crit_outage_min": 13.80952380952381,
+   "tier_crit_kwh": 1.2722652386803213,
+   "tier_ess_kwh": 18.110034488950188,
+   "tier_comf_kwh": 29.918677836096766,
+   "batt_throughput_kwh": 34.25691026614933,
+   "pv_island_kwh": 7.785226563065219,
+   "energy_err": 6.2971380021067074e-15,
+   "cut_solar_kwh": 7.785226563065219,
+   "cut_grid_kwh": 16.580910011273225,
+   "shift_kwh": 0.04175388315573467,
+   "other_dis_kwh": 0.09824951645750368,
+   "value_lost_rs": 1364.0213329015073
+  }
+ },
+ "sites": {
+  "saharsa": {
+   "size_30": {
+    "unserved_kwh": 124.94399489340402,
+    "crit_outage_min": 45.71428571428571,
+    "tier_crit_kwh": 3.740091819055557,
+    "tier_ess_kwh": 43.61169880651788,
+    "tier_comf_kwh": 77.5922042678306,
+    "batt_throughput_kwh": 126.33681975144037,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 9.98143366901093e-15,
+    "cut_solar_kwh": 28.23134338912283,
+    "cut_grid_kwh": 60.90501085047923,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 3469.364789136508
+   },
+   "size_45": {
+    "unserved_kwh": 97.74629684909051,
+    "crit_outage_min": 35.476190476190474,
+    "tier_crit_kwh": 2.933179514367432,
+    "tier_ess_kwh": 30.557417469608783,
+    "tier_comf_kwh": 64.25569986511431,
+    "batt_throughput_kwh": 163.7230398673521,
+    "pv_island_kwh": 37.46618441172042,
+    "energy_err": 1.0037825949626811e-14,
+    "cut_solar_kwh": 37.70852758330523,
+    "cut_grid_kwh": 78.62552470061036,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 2626.1091239161806
+   },
+   "size_60": {
+    "unserved_kwh": 80.85244945968728,
+    "crit_outage_min": 30.0,
+    "tier_crit_kwh": 2.466243174065169,
+    "tier_ess_kwh": 24.60631661463666,
+    "tier_comf_kwh": 53.77988967098545,
+    "batt_throughput_kwh": 184.06041595540688,
+    "pv_island_kwh": 44.44616049956894,
+    "energy_err": 1.0263395072090334e-14,
+    "cut_solar_kwh": 44.638001195864994,
+    "cut_grid_kwh": 88.58989847745381,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 2160.8874857600235
+   },
+   "size_90": {
+    "unserved_kwh": 59.99052325684266,
+    "crit_outage_min": 22.619047619047617,
+    "tier_crit_kwh": 1.81175256003639,
+    "tier_ess_kwh": 17.548801929561805,
+    "tier_comf_kwh": 40.62996876724448,
+    "batt_throughput_kwh": 210.01062957659315,
+    "pv_island_kwh": 52.569164894334854,
+    "energy_err": 9.868649107779169e-15,
+    "cut_solar_kwh": 52.58654109642776,
+    "cut_grid_kwh": 101.50328477973568,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1583.1644926965978
+   },
+   "size_120": {
+    "unserved_kwh": 48.21462492935005,
+    "crit_outage_min": 18.80952380952381,
+    "tier_crit_kwh": 1.555577292908177,
+    "tier_ess_kwh": 13.644031910681324,
+    "tier_comf_kwh": 33.01501572576055,
+    "batt_throughput_kwh": 230.83753586046538,
+    "pv_island_kwh": 54.42693969073613,
+    "energy_err": 9.643079985315644e-15,
+    "cut_solar_kwh": 54.369570449702984,
+    "cut_grid_kwh": 111.49615375395304,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1274.3231062498876
+   },
+   "controller_30": {
+    "unserved_kwh": 124.55735451892366,
+    "crit_outage_min": 45.476190476190474,
+    "tier_crit_kwh": 3.7155297369543123,
+    "tier_ess_kwh": 43.259309764279365,
+    "tier_comf_kwh": 77.58251501768997,
+    "batt_throughput_kwh": 127.15070038139606,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 1.0714533317017384e-14,
+    "cut_solar_kwh": 28.009324292497904,
+    "cut_grid_kwh": 61.51367032158454,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 3451.439576379671
+   },
+   "history_3x_too_short": {
+    "unserved_kwh": 123.71909716696581,
+    "crit_outage_min": 53.095238095238095,
+    "tier_crit_kwh": 4.308570759303024,
+    "tier_ess_kwh": 49.5127899317021,
+    "tier_comf_kwh": 69.8977364759607,
+    "batt_throughput_kwh": 129.20703665520043,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 1.0037825949626811e-14,
+    "cut_solar_kwh": 28.218759364363674,
+    "cut_grid_kwh": 62.14249260167659,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 3675.263258302948
+   },
+   "history_3x_too_long": {
+    "unserved_kwh": 140.19562163918738,
+    "crit_outage_min": 42.38095238095238,
+    "tier_crit_kwh": 3.4441747440807045,
+    "tier_ess_kwh": 54.037875532013324,
+    "tier_comf_kwh": 82.71357136309335,
+    "batt_throughput_kwh": 95.64173092407489,
+    "pv_island_kwh": 27.85838823398239,
+    "energy_err": 7.782134724991574e-15,
+    "cut_solar_kwh": 28.06918442452833,
+    "cut_grid_kwh": 45.81554306929037,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 3918.8448033390387
+   },
+   "b0_0.75": {
+    "unserved_kwh": 160.56026184975454,
+    "crit_outage_min": 352.3809523809524,
+    "tier_crit_kwh": 24.022763911574582,
+    "tier_ess_kwh": 73.03986750299852,
+    "tier_comf_kwh": 63.49763043518146,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 7477.47374338385
+   },
+   "demand_0.75": {
+    "unserved_kwh": 77.11754793175888,
+    "crit_outage_min": 33.57142857142857,
+    "tier_crit_kwh": 2.057391037257984,
+    "tier_ess_kwh": 24.78094450063729,
+    "tier_comf_kwh": 50.2792123938636,
+    "batt_throughput_kwh": 115.58047045278575,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 7.838527005607455e-15,
+    "cut_solar_kwh": 30.42320709878791,
+    "cut_grid_kwh": 53.01950681920778,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 2054.034621522143
+   },
+   "rules_0.75": {
+    "unserved_kwh": 76.98229918714095,
+    "crit_outage_min": 40.238095238095234,
+    "tier_crit_kwh": 2.551848440939623,
+    "tier_ess_kwh": 26.924314221253088,
+    "tier_comf_kwh": 47.50613652494824,
+    "batt_throughput_kwh": 114.61738957598462,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 7.782134724991574e-15,
+    "cut_solar_kwh": 30.481974913573588,
+    "cut_grid_kwh": 53.09598774904001,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 2172.3418828652907
+   },
+   "b0_1.0": {
+    "unserved_kwh": 214.08034913300608,
+    "crit_outage_min": 352.3809523809524,
+    "tier_crit_kwh": 32.03035188209944,
+    "tier_ess_kwh": 97.38649000399802,
+    "tier_comf_kwh": 84.66350724690862,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 9969.964991178465
+   },
+   "demand_1.0": {
+    "unserved_kwh": 124.94399489340402,
+    "crit_outage_min": 45.71428571428571,
+    "tier_crit_kwh": 3.740091819055557,
+    "tier_ess_kwh": 43.61169880651788,
+    "tier_comf_kwh": 77.5922042678306,
+    "batt_throughput_kwh": 126.33681975144037,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 9.98143366901093e-15,
+    "cut_solar_kwh": 28.23134338912283,
+    "cut_grid_kwh": 60.90501085047923,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 3469.364789136508
+   },
+   "rules_1.0": {
+    "unserved_kwh": 128.9070625919801,
+    "crit_outage_min": 48.80952380952381,
+    "tier_crit_kwh": 4.050947794985926,
+    "tier_ess_kwh": 48.755855871029915,
+    "tier_comf_kwh": 76.10025892596421,
+    "batt_throughput_kwh": 117.99810390400567,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 9.530295424083881e-15,
+    "cut_solar_kwh": 28.2363711456717,
+    "cut_grid_kwh": 56.936915395354326,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 3699.380287978549
+   },
+   "b0_1.25": {
+    "unserved_kwh": 267.6004364162576,
+    "crit_outage_min": 352.3809523809524,
+    "tier_crit_kwh": 40.037939852624305,
+    "tier_ess_kwh": 121.73311250499754,
+    "tier_comf_kwh": 105.82938405863577,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 12462.456238973084
+   },
+   "demand_1.25": {
+    "unserved_kwh": 176.13213159424694,
+    "crit_outage_min": 73.57142857142858,
+    "tier_crit_kwh": 6.166247277261278,
+    "tier_ess_kwh": 68.50332401333169,
+    "tier_comf_kwh": 101.46256030365393,
+    "batt_throughput_kwh": 129.9574843715591,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 1.0827317878249147e-14,
+    "cut_solar_kwh": 28.037198884942672,
+    "cut_grid_kwh": 63.43110593706802,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 5187.008456677268
+   },
+   "rules_1.25": {
+    "unserved_kwh": 182.23063704975596,
+    "crit_outage_min": 70.71428571428572,
+    "tier_crit_kwh": 6.088047405581534,
+    "tier_ess_kwh": 71.96092957041243,
+    "tier_comf_kwh": 104.18166007376202,
+    "batt_throughput_kwh": 117.53767487671838,
+    "pv_island_kwh": 28.037222890604312,
+    "energy_err": 1.0150610510858574e-14,
+    "cut_solar_kwh": 28.037222890604312,
+    "cut_grid_kwh": 57.33257647589731,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 5354.369194760157
+   }
+  },
+  "ghaziabad": {
+   "size_30": {
+    "unserved_kwh": 26.213143402367734,
+    "crit_outage_min": 6.19047619047619,
+    "tier_crit_kwh": 0.5495322660337002,
+    "tier_ess_kwh": 8.486033989408046,
+    "tier_comf_kwh": 17.17757714692599,
+    "batt_throughput_kwh": 24.330657595118048,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 4.229421046191073e-15,
+    "cut_solar_kwh": 4.702987648868065,
+    "cut_grid_kwh": 11.907492507867131,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 679.5348566852667
+   },
+   "size_45": {
+    "unserved_kwh": 21.530414227110665,
+    "crit_outage_min": 2.3809523809523814,
+    "tier_crit_kwh": 0.237344757976761,
+    "tier_ess_kwh": 5.87026173602832,
+    "tier_comf_kwh": 15.422807733105584,
+    "batt_throughput_kwh": 29.975868685593444,
+    "pv_island_kwh": 6.526821147956199,
+    "energy_err": 4.229421046191073e-15,
+    "cut_solar_kwh": 6.7861971328639115,
+    "cut_grid_kwh": 14.507012199128354,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 501.75429913423073
+   },
+   "size_60": {
+    "unserved_kwh": 19.102804834047493,
+    "crit_outage_min": 1.4285714285714284,
+    "tier_crit_kwh": 0.1451096568140638,
+    "tier_ess_kwh": 4.310488904497721,
+    "tier_comf_kwh": 14.64720627273571,
+    "batt_throughput_kwh": 31.126240050354316,
+    "pv_island_kwh": 8.179663271079098,
+    "energy_err": 4.454990168654596e-15,
+    "cut_solar_kwh": 8.63991983694381,
+    "cut_grid_kwh": 15.080898888111632,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 413.89409879305407
+   },
+   "size_90": {
+    "unserved_kwh": 14.273258996985293,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.7454322518055867,
+    "tier_comf_kwh": 11.527826745179704,
+    "batt_throughput_kwh": 36.75916264609443,
+    "pv_island_kwh": 10.366457238355343,
+    "energy_err": 4.849736132965763e-15,
+    "cut_solar_kwh": 10.936194186986398,
+    "cut_grid_kwh": 17.61417037513124,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 282.734691249919
+   },
+   "size_120": {
+    "unserved_kwh": 11.142361759001203,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.0123243489958234,
+    "tier_comf_kwh": 9.130037410005379,
+    "batt_throughput_kwh": 41.334108769170925,
+    "pv_island_kwh": 11.098951198181428,
+    "energy_err": 4.736951571734001e-15,
+    "cut_solar_kwh": 11.660329810065392,
+    "cut_grid_kwh": 20.02093199003634,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 217.44353510991363
+   },
+   "controller_30": {
+    "unserved_kwh": 26.166178955389174,
+    "crit_outage_min": 6.19047619047619,
+    "tier_crit_kwh": 0.5442450393388011,
+    "tier_ess_kwh": 8.430133842482418,
+    "tier_comf_kwh": 17.19180007356795,
+    "batt_throughput_kwh": 24.428314671940363,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 4.567774729886358e-15,
+    "cut_solar_kwh": 4.70301231070382,
+    "cut_grid_kwh": 11.95443229300994,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 676.7191107036361
+   },
+   "history_3x_too_short": {
+    "unserved_kwh": 25.974405250903544,
+    "crit_outage_min": 7.380952380952381,
+    "tier_crit_kwh": 0.6229414382910363,
+    "tier_ess_kwh": 8.452816316949217,
+    "tier_comf_kwh": 16.898647495663294,
+    "batt_throughput_kwh": 24.846713525847385,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 4.229421046191073e-15,
+    "cut_solar_kwh": 4.697542765463882,
+    "cut_grid_kwh": 12.151675542735505,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 685.0335808565735
+   },
+   "history_3x_too_long": {
+    "unserved_kwh": 28.672395528440607,
+    "crit_outage_min": 3.8095238095238093,
+    "tier_crit_kwh": 0.27855019640362966,
+    "tier_ess_kwh": 8.669718196373967,
+    "tier_comf_kwh": 19.72412713566301,
+    "batt_throughput_kwh": 19.2352653525707,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 4.11663648495931e-15,
+    "cut_solar_kwh": 4.713886277908973,
+    "cut_grid_kwh": 9.437341752753351,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 684.4331643504482
+   },
+   "b0_0.75": {
+    "unserved_kwh": 32.1177176693272,
+    "crit_outage_min": 54.04761904761905,
+    "tier_crit_kwh": 3.905730302910568,
+    "tier_ess_kwh": 13.309880484393998,
+    "tier_comf_kwh": 14.902106882022634,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1341.7863680426847
+   },
+   "demand_0.75": {
+    "unserved_kwh": 16.47852439407982,
+    "crit_outage_min": 3.571428571428571,
+    "tier_crit_kwh": 0.25638513961936604,
+    "tier_ess_kwh": 4.892203921342365,
+    "tier_comf_kwh": 11.329935333118081,
+    "batt_throughput_kwh": 22.443994294751445,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 3.4399291175687386e-15,
+    "cut_solar_kwh": 5.134138427243385,
+    "cut_grid_kwh": 10.505054848003997,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 404.0949577933707
+   },
+   "rules_0.75": {
+    "unserved_kwh": 17.23347617067954,
+    "crit_outage_min": 3.571428571428571,
+    "tier_crit_kwh": 0.2679166706483648,
+    "tier_ess_kwh": 4.9022056848089814,
+    "tier_comf_kwh": 12.063353815222195,
+    "batt_throughput_kwh": 20.60813685599735,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 3.4399291175687386e-15,
+    "cut_solar_kwh": 5.034188099455982,
+    "cut_grid_kwh": 9.850053399191676,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 417.2260352179469
+   },
+   "b0_1.0": {
+    "unserved_kwh": 42.82362355910292,
+    "crit_outage_min": 54.04761904761905,
+    "tier_crit_kwh": 5.207640403880756,
+    "tier_ess_kwh": 17.74650731252533,
+    "tier_comf_kwh": 19.869475842696843,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1789.048490723579
+   },
+   "demand_1.0": {
+    "unserved_kwh": 26.213143402367734,
+    "crit_outage_min": 6.19047619047619,
+    "tier_crit_kwh": 0.5495322660337002,
+    "tier_ess_kwh": 8.486033989408046,
+    "tier_comf_kwh": 17.17757714692599,
+    "batt_throughput_kwh": 24.330657595118048,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 4.229421046191073e-15,
+    "cut_solar_kwh": 4.702987648868065,
+    "cut_grid_kwh": 11.907492507867131,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 679.5348566852667
+   },
+   "rules_1.0": {
+    "unserved_kwh": 27.855389625724968,
+    "crit_outage_min": 4.0476190476190474,
+    "tier_crit_kwh": 0.4220383090063478,
+    "tier_ess_kwh": 8.840508943055593,
+    "tier_comf_kwh": 18.59284237366303,
+    "batt_throughput_kwh": 20.834518210114673,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 3.947459643111668e-15,
+    "cut_solar_kwh": 4.722324379323172,
+    "cut_grid_kwh": 10.245909554054794,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 695.8187396781213
+   },
+   "b0_1.25": {
+    "unserved_kwh": 53.52952944887866,
+    "crit_outage_min": 54.04761904761905,
+    "tier_crit_kwh": 6.509550504850946,
+    "tier_ess_kwh": 22.183134140656662,
+    "tier_comf_kwh": 24.836844803371058,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 2236.310613404474
+   },
+   "demand_1.25": {
+    "unserved_kwh": 36.520269259973226,
+    "crit_outage_min": 8.571428571428571,
+    "tier_crit_kwh": 0.9393940920898728,
+    "tier_ess_kwh": 12.324715533461285,
+    "tier_comf_kwh": 23.256159634422065,
+    "batt_throughput_kwh": 25.283040319481973,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 5.752012622819859e-15,
+    "cut_solar_kwh": 4.681088631558717,
+    "cut_grid_kwh": 12.328171557346721,
+    "shift_kwh": 0.10950594273336424,
+    "other_dis_kwh": 0.09336296329712719,
+    "value_lost_rs": 982.7401296682633
+   },
+   "rules_1.25": {
+    "unserved_kwh": 38.728986183241624,
+    "crit_outage_min": 5.238095238095237,
+    "tier_crit_kwh": 0.6580035341968222,
+    "tier_ess_kwh": 13.399490714913702,
+    "tier_comf_kwh": 24.6714919341311,
+    "batt_throughput_kwh": 20.766592705967597,
+    "pv_island_kwh": 4.681088631558717,
+    "energy_err": 5.526443500356335e-15,
+    "cut_solar_kwh": 4.681088631558717,
+    "cut_grid_kwh": 10.119454634078327,
+    "shift_kwh": 0.1117172904548215,
+    "other_dis_kwh": 0.09115161557566995,
+    "value_lost_rs": 1004.752537738038
+   }
+  },
+  "jhansi": {
+   "size_30": {
+    "unserved_kwh": 16.29397443612846,
+    "crit_outage_min": 4.2857142857142865,
+    "tier_crit_kwh": 0.48685769813713875,
+    "tier_ess_kwh": 5.4724938435605575,
+    "tier_comf_kwh": 10.334622894430762,
+    "batt_throughput_kwh": 21.904505760927318,
+    "pv_island_kwh": 3.214350989243358,
+    "energy_err": 4.3985978880387156e-15,
+    "cut_solar_kwh": 3.2134987494732297,
+    "cut_grid_kwh": 10.510273647570198,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 446.94775187945453
+   },
+   "size_45": {
+    "unserved_kwh": 13.28121361115775,
+    "crit_outage_min": 2.6190476190476186,
+    "tier_crit_kwh": 0.25918719404327034,
+    "tier_ess_kwh": 3.7224540073965673,
+    "tier_comf_kwh": 9.29957240971791,
+    "batt_throughput_kwh": 25.475062611677856,
+    "pv_island_kwh": 4.522272044386957,
+    "energy_err": 4.624167010502239e-15,
+    "cut_solar_kwh": 4.517326012772328,
+    "cut_grid_kwh": 12.21920720924181,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 327.2698255481219
+   },
+   "size_60": {
+    "unserved_kwh": 11.425806288087655,
+    "crit_outage_min": 0.47619047619047616,
+    "tier_crit_kwh": 0.033245449596341244,
+    "tier_ess_kwh": 2.9446369045075906,
+    "tier_comf_kwh": 8.447923933983724,
+    "batt_throughput_kwh": 26.927157794906506,
+    "pv_island_kwh": 5.643208497555072,
+    "energy_err": 4.06024420434343e-15,
+    "cut_solar_kwh": 5.681153214360169,
+    "cut_grid_kwh": 12.910787330724062,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 249.49115262951065
+   },
+   "size_90": {
+    "unserved_kwh": 8.13395317915199,
+    "crit_outage_min": 0.47619047619047616,
+    "tier_crit_kwh": 0.04851378571223628,
+    "tier_ess_kwh": 1.8054096238192925,
+    "tier_comf_kwh": 6.28002976962046,
+    "batt_throughput_kwh": 30.12827125340123,
+    "pv_island_kwh": 7.446045803706669,
+    "energy_err": 3.6654982400322625e-15,
+    "cut_solar_kwh": 7.450271242506435,
+    "cut_grid_kwh": 14.433522411513467,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 173.69389935391405
+   },
+   "size_120": {
+    "unserved_kwh": 5.8746678501506695,
+    "crit_outage_min": 0.23809523809523808,
+    "tier_crit_kwh": 0.012126649851784901,
+    "tier_ess_kwh": 1.306266375682716,
+    "tier_comf_kwh": 4.556274824616169,
+    "batt_throughput_kwh": 33.82216657608665,
+    "pv_island_kwh": 7.89063864837576,
+    "energy_err": 3.778282801264025e-15,
+    "cut_solar_kwh": 7.895015238058404,
+    "cut_grid_kwh": 16.248063744962813,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 122.41377487431892
+   },
+   "controller_30": {
+    "unserved_kwh": 16.29036669720152,
+    "crit_outage_min": 4.2857142857142865,
+    "tier_crit_kwh": 0.502639731615624,
+    "tier_ess_kwh": 5.451355797775002,
+    "tier_comf_kwh": 10.336371167810896,
+    "batt_throughput_kwh": 21.932712265040507,
+    "pv_island_kwh": 3.214350989243358,
+    "energy_err": 4.6805592911181194e-15,
+    "cut_solar_kwh": 3.2052567029351784,
+    "cut_grid_kwh": 10.522123433035189,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 448.4957591705071
+   },
+   "history_3x_too_short": {
+    "unserved_kwh": 16.16849153196763,
+    "crit_outage_min": 5.476190476190476,
+    "tier_crit_kwh": 0.6113030006289258,
+    "tier_ess_kwh": 5.485201931126052,
+    "tier_comf_kwh": 10.071986600212647,
+    "batt_throughput_kwh": 22.171750506886333,
+    "pv_island_kwh": 3.214350989243358,
+    "energy_err": 4.3985978880387156e-15,
+    "cut_solar_kwh": 3.2212891287203935,
+    "cut_grid_kwh": 10.62796617248387,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 462.18332634257064
+   },
+   "history_3x_too_long": {
+    "unserved_kwh": 18.22941983574652,
+    "crit_outage_min": 3.8095238095238093,
+    "tier_crit_kwh": 0.4490903698887496,
+    "tier_ess_kwh": 6.027999536021836,
+    "tier_comf_kwh": 11.752329929835932,
+    "batt_throughput_kwh": 17.935997250655955,
+    "pv_island_kwh": 3.214350989243358,
+    "energy_err": 4.0038519237275494e-15,
+    "cut_solar_kwh": 3.206811709690706,
+    "cut_grid_kwh": 8.581515287734662,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 484.7684858717249
+   },
+   "b0_0.75": {
+    "unserved_kwh": 22.513310124878917,
+    "crit_outage_min": 39.76190476190476,
+    "tier_crit_kwh": 2.8729663053040797,
+    "tier_ess_kwh": 9.672109598855121,
+    "tier_comf_kwh": 9.968234220719713,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 967.3528430606125
+   },
+   "demand_0.75": {
+    "unserved_kwh": 10.215838058088757,
+    "crit_outage_min": 3.3333333333333335,
+    "tier_crit_kwh": 0.2696994993755939,
+    "tier_ess_kwh": 3.060636790792815,
+    "tier_comf_kwh": 6.885501767920349,
+    "batt_throughput_kwh": 18.927457752403534,
+    "pv_island_kwh": 3.214350989243358,
+    "energy_err": 3.1015754338734532e-15,
+    "cut_solar_kwh": 3.555161384258062,
+    "cut_grid_kwh": 8.742310682532093,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 266.1629230568569
+   },
+   "rules_0.75": {
+    "unserved_kwh": 10.790621206049734,
+    "crit_outage_min": 2.619047619047619,
+    "tier_crit_kwh": 0.20614834274505076,
+    "tier_ess_kwh": 3.2466276325657777,
+    "tier_comf_kwh": 7.337845230738905,
+    "batt_throughput_kwh": 17.70989898988547,
+    "pv_island_kwh": 3.2143509892433575,
+    "energy_err": 3.2707522757210963e-15,
+    "cut_solar_kwh": 3.5585715266131865,
+    "cut_grid_kwh": 8.164117392215996,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 270.85503517547227
+   },
+   "b0_1.0": {
+    "unserved_kwh": 30.01774683317189,
+    "crit_outage_min": 39.76190476190476,
+    "tier_crit_kwh": 3.830621740405439,
+    "tier_ess_kwh": 12.896146131806828,
+    "tier_comf_kwh": 13.290978960959615,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1289.8037907474832
+   },
+   "demand_1.0": {
+    "unserved_kwh": 16.29397443612846,
+    "crit_outage_min": 4.2857142857142865,
+    "tier_crit_kwh": 0.48685769813713875,
+    "tier_ess_kwh": 5.4724938435605575,
+    "tier_comf_kwh": 10.334622894430762,
+    "batt_throughput_kwh": 21.904505760927318,
+    "pv_island_kwh": 3.214350989243358,
+    "energy_err": 4.3985978880387156e-15,
+    "cut_solar_kwh": 3.2134987494732297,
+    "cut_grid_kwh": 10.510273647570198,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 446.94775187945453
+   },
+   "rules_1.0": {
+    "unserved_kwh": 17.929834072827116,
+    "crit_outage_min": 3.0952380952380953,
+    "tier_crit_kwh": 0.3295246461429929,
+    "tier_ess_kwh": 5.820141605207569,
+    "tier_comf_kwh": 11.780167821476558,
+    "batt_throughput_kwh": 18.493088554745878,
+    "pv_island_kwh": 3.214350989243358,
+    "energy_err": 3.8346750818799056e-15,
+    "cut_solar_kwh": 3.214774206384027,
+    "cut_grid_kwh": 8.873138553960743,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 458.93687845190004
+   },
+   "b0_1.25": {
+    "unserved_kwh": 37.52218354146486,
+    "crit_outage_min": 39.76190476190476,
+    "tier_crit_kwh": 4.788277175506801,
+    "tier_ess_kwh": 16.120182664758538,
+    "tier_comf_kwh": 16.613723701199522,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1612.2547384343545
+   },
+   "demand_1.25": {
+    "unserved_kwh": 23.390432245241968,
+    "crit_outage_min": 5.238095238095238,
+    "tier_crit_kwh": 0.7541969899938952,
+    "tier_ess_kwh": 8.028321661032306,
+    "tier_comf_kwh": 14.60791359421577,
+    "batt_throughput_kwh": 22.992272135829737,
+    "pv_island_kwh": 3.2143509892433575,
+    "energy_err": 4.962520694197525e-15,
+    "cut_solar_kwh": 3.2143509892433575,
+    "cut_grid_kwh": 10.917400306979529,
+    "shift_kwh": 0.12871019541920725,
+    "other_dis_kwh": 0.03264665604224503,
+    "value_lost_rs": 653.3811188536131
+   },
+   "rules_1.25": {
+    "unserved_kwh": 25.675861453036344,
+    "crit_outage_min": 3.3333333333333335,
+    "tier_crit_kwh": 0.47695740557426247,
+    "tier_ess_kwh": 8.881074488165687,
+    "tier_comf_kwh": 16.31782955929639,
+    "batt_throughput_kwh": 18.271392270193648,
+    "pv_island_kwh": 3.2143509892433575,
+    "energy_err": 5.075305255429286e-15,
+    "cut_solar_kwh": 3.2143509892433575,
+    "cut_grid_kwh": 8.63197109918516,
+    "shift_kwh": 0.12655716966762698,
+    "other_dis_kwh": 0.04229874503086361,
+    "value_lost_rs": 671.5540337522127
+   }
+  },
+  "agra": {
+   "size_30": {
+    "unserved_kwh": 8.753565029131586,
+    "crit_outage_min": 3.095238095238095,
+    "tier_crit_kwh": 0.3251772709724154,
+    "tier_ess_kwh": 2.473221296247031,
+    "tier_comf_kwh": 5.955166461912139,
+    "batt_throughput_kwh": 7.464120022022245,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 3.721890520648144e-15,
+    "cut_solar_kwh": 0.6974983672552997,
+    "cut_grid_kwh": 3.6372085569235426,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 237.03293942442562
+   },
+   "size_45": {
+    "unserved_kwh": 7.691319558125122,
+    "crit_outage_min": 1.1904761904761905,
+    "tier_crit_kwh": 0.106879886033206,
+    "tier_ess_kwh": 2.0245102121103766,
+    "tier_comf_kwh": 5.559929459981538,
+    "batt_throughput_kwh": 9.061189491607246,
+    "pv_island_kwh": 0.9780244943075793,
+    "energy_err": 3.4399291175687386e-15,
+    "cut_solar_kwh": 0.9780244943075793,
+    "cut_grid_kwh": 4.418927900877727,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 180.41133328911903
+   },
+   "size_60": {
+    "unserved_kwh": 7.275405301371568,
+    "crit_outage_min": 0.23809523809523808,
+    "tier_crit_kwh": 0.003349072629837616,
+    "tier_ess_kwh": 1.8098279555886903,
+    "tier_comf_kwh": 5.462228273153039,
+    "batt_throughput_kwh": 9.515527941516625,
+    "pv_island_kwh": 1.1725197243670726,
+    "energy_err": 3.721890520648144e-15,
+    "cut_solar_kwh": 1.1725197243670726,
+    "cut_grid_kwh": 4.640346927571788,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 154.82890321531883
+   },
+   "size_90": {
+    "unserved_kwh": 6.019781439401787,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 1.1623167352132733,
+    "tier_comf_kwh": 4.857464704188513,
+    "batt_throughput_kwh": 11.805256323702475,
+    "pv_island_kwh": 1.3151519091507906,
+    "energy_err": 4.342205607422835e-15,
+    "cut_solar_kwh": 1.3151519091507906,
+    "cut_grid_kwh": 5.753338604757849,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 119.35463997135862
+   },
+   "size_120": {
+    "unserved_kwh": 4.934934874093646,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.8907714426343362,
+    "tier_comf_kwh": 4.0441634314593085,
+    "batt_throughput_kwh": 14.02053177450639,
+    "pv_island_kwh": 1.3205178453096307,
+    "energy_err": 3.778282801264025e-15,
+    "cut_solar_kwh": 1.3205178453096307,
+    "cut_grid_kwh": 6.832819233907151,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 96.29330917726307
+   },
+   "controller_30": {
+    "unserved_kwh": 8.82206300782607,
+    "crit_outage_min": 3.095238095238095,
+    "tier_crit_kwh": 0.3251772709724154,
+    "tier_ess_kwh": 2.5417192749415167,
+    "tier_comf_kwh": 5.955166461912139,
+    "batt_throughput_kwh": 7.325996577396414,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 3.1579677144893336e-15,
+    "cut_solar_kwh": 0.6974983672552997,
+    "cut_grid_kwh": 3.5687105782290565,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 239.77285857220505
+   },
+   "history_3x_too_short": {
+    "unserved_kwh": 8.611718351509984,
+    "crit_outage_min": 2.6190476190476186,
+    "tier_crit_kwh": 0.2573102462492646,
+    "tier_ess_kwh": 2.4842826737776815,
+    "tier_comf_kwh": 5.870125431483038,
+    "batt_throughput_kwh": 7.749655470773719,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 3.609105959416382e-15,
+    "cut_solar_kwh": 0.696643480561402,
+    "cut_grid_kwh": 3.779910121239041,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 226.0197253607425
+   },
+   "history_3x_too_long": {
+    "unserved_kwh": 9.55503819404861,
+    "crit_outage_min": 0.9523809523809523,
+    "tier_crit_kwh": 0.0811876348262436,
+    "tier_ess_kwh": 2.925911919379166,
+    "tier_comf_kwh": 6.547938639843197,
+    "batt_throughput_kwh": 5.827865821074779,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 3.609105959416382e-15,
+    "cut_solar_kwh": 0.6950724342046999,
+    "cut_grid_kwh": 2.8381613250571203,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 227.43370159675112
+   },
+   "b0_0.75": {
+    "unserved_kwh": 9.81620396498282,
+    "crit_outage_min": 14.047619047619047,
+    "tier_crit_kwh": 1.1131311750813448,
+    "tier_ess_kwh": 3.6685064009029023,
+    "tier_comf_kwh": 5.034566388998574,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 389.2284281332964
+   },
+   "demand_0.75": {
+    "unserved_kwh": 5.8792071113291255,
+    "crit_outage_min": 1.9047619047619047,
+    "tier_crit_kwh": 0.1339620815112081,
+    "tier_ess_kwh": 1.6207761138536183,
+    "tier_comf_kwh": 4.124468915964298,
+    "batt_throughput_kwh": 6.6442900024402975,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 2.3684757858670005e-15,
+    "cut_solar_kwh": 0.6979151991587424,
+    "cut_grid_kwh": 3.239081654494952,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 146.79239052029044
+   },
+   "rules_0.75": {
+    "unserved_kwh": 6.010814590079683,
+    "crit_outage_min": 0.9523809523809523,
+    "tier_crit_kwh": 0.05431456480730711,
+    "tier_ess_kwh": 1.7092443677656752,
+    "tier_comf_kwh": 4.247255657506701,
+    "batt_throughput_kwh": 6.378635168616913,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 2.650437188946405e-15,
+    "cut_solar_kwh": 0.6959299341995284,
+    "cut_grid_kwh": 3.1094594407036085,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 140.22579429432358
+   },
+   "b0_1.0": {
+    "unserved_kwh": 13.088271953310429,
+    "crit_outage_min": 14.047619047619047,
+    "tier_crit_kwh": 1.4841749001084599,
+    "tier_ess_kwh": 4.891341867870536,
+    "tier_comf_kwh": 6.712755185331431,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 518.9712375110619
+   },
+   "demand_1.0": {
+    "unserved_kwh": 8.753565029131586,
+    "crit_outage_min": 3.095238095238095,
+    "tier_crit_kwh": 0.3251772709724154,
+    "tier_ess_kwh": 2.473221296247031,
+    "tier_comf_kwh": 5.955166461912139,
+    "batt_throughput_kwh": 7.464120022022245,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 3.721890520648144e-15,
+    "cut_solar_kwh": 0.6974983672552997,
+    "cut_grid_kwh": 3.6372085569235426,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 237.03293942442562
+   },
+   "rules_1.0": {
+    "unserved_kwh": 9.180970339692959,
+    "crit_outage_min": 1.1904761904761905,
+    "tier_crit_kwh": 0.08853477935666763,
+    "tier_ess_kwh": 2.8077597179274925,
+    "tier_comf_kwh": 6.284675842408797,
+    "batt_throughput_kwh": 6.586126886835406,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 3.609105959416382e-15,
+    "cut_solar_kwh": 0.6965384228293731,
+    "cut_grid_kwh": 3.210763190788098,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 219.86074325673178
+   },
+   "b0_1.25": {
+    "unserved_kwh": 16.360339941638035,
+    "crit_outage_min": 14.047619047619047,
+    "tier_crit_kwh": 1.8552186251355747,
+    "tier_ess_kwh": 6.114177334838171,
+    "tier_comf_kwh": 8.390943981664288,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 648.7140468888274
+   },
+   "demand_1.25": {
+    "unserved_kwh": 12.063144824518282,
+    "crit_outage_min": 3.8095238095238093,
+    "tier_crit_kwh": 0.5137220210855671,
+    "tier_ess_kwh": 3.623511825496406,
+    "tier_comf_kwh": 7.925910977936313,
+    "batt_throughput_kwh": 8.200021901752784,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 4.3985978880387156e-15,
+    "cut_solar_kwh": 0.6959299341995284,
+    "cut_grid_kwh": 3.6012651829202205,
+    "shift_kwh": 0.00010739065989272598,
+    "other_dis_kwh": 0.404084691089199,
+    "value_lost_rs": 340.887440851736
+   },
+   "rules_1.25": {
+    "unserved_kwh": 12.619498205525154,
+    "crit_outage_min": 2.380952380952381,
+    "tier_crit_kwh": 0.2888676423851298,
+    "tier_ess_kwh": 4.030215299594344,
+    "tier_comf_kwh": 8.30041526354568,
+    "batt_throughput_kwh": 7.063864037860308,
+    "pv_island_kwh": 0.6959299341995284,
+    "energy_err": 4.511382449270477e-15,
+    "cut_solar_kwh": 0.6959299341995284,
+    "cut_grid_kwh": 3.044911801913351,
+    "shift_kwh": 8.816705134190772e-05,
+    "other_dis_kwh": 0.4041039146977498,
+    "value_lost_rs": 329.04498729472846
+   }
+  },
+  "hoshangabad": {
+   "size_30": {
+    "unserved_kwh": 8.974616747610806,
+    "crit_outage_min": 1.4285714285714286,
+    "tier_crit_kwh": 0.1198402126277515,
+    "tier_ess_kwh": 3.328604630804319,
+    "tier_comf_kwh": 5.526171904178736,
+    "batt_throughput_kwh": 15.172030234618035,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 4.511382449270477e-15,
+    "cut_solar_kwh": 3.925106607663622,
+    "cut_grid_kwh": 7.354252044735842,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 234.0127956890165
+   },
+   "size_45": {
+    "unserved_kwh": 5.673217121468203,
+    "crit_outage_min": 0.23809523809523808,
+    "tier_crit_kwh": 0.019758447887976264,
+    "tier_ess_kwh": 1.5622834059818496,
+    "tier_comf_kwh": 4.091175267598377,
+    "batt_throughput_kwh": 18.76404178265769,
+    "pv_island_kwh": 5.657739118560381,
+    "energy_err": 3.947459643111668e-15,
+    "cut_solar_kwh": 5.458043327081502,
+    "cut_grid_kwh": 9.122714951460564,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 126.82273243644609
+   },
+   "size_60": {
+    "unserved_kwh": 4.025424572349596,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.547915874174863,
+    "tier_comf_kwh": 3.477508698174733,
+    "batt_throughput_kwh": 18.714739747922422,
+    "pv_island_kwh": 7.221570412875311,
+    "energy_err": 4.11663648495931e-15,
+    "cut_solar_kwh": 7.1050250607607195,
+    "cut_grid_kwh": 9.123525766899954,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 74.07926543961551
+   },
+   "size_90": {
+    "unserved_kwh": 2.081354326994195,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.10507090439849309,
+    "tier_comf_kwh": 1.9762834225957018,
+    "batt_throughput_kwh": 18.217782896150137,
+    "pv_island_kwh": 9.581195739167978,
+    "energy_err": 4.11663648495931e-15,
+    "cut_solar_kwh": 9.318678525353398,
+    "cut_grid_kwh": 8.853942547662678,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 33.84708751487525
+   },
+   "size_120": {
+    "unserved_kwh": 1.1288337494458067,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.007515920783194611,
+    "tier_comf_kwh": 1.1213178286626122,
+    "batt_throughput_kwh": 18.918234700837793,
+    "pv_island_kwh": 10.186576428450913,
+    "energy_err": 4.511382449270477e-15,
+    "cut_solar_kwh": 9.905466188064135,
+    "cut_grid_kwh": 9.219675462500327,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 17.12040426126697
+   },
+   "controller_30": {
+    "unserved_kwh": 9.057242976833674,
+    "crit_outage_min": 1.4285714285714286,
+    "tier_crit_kwh": 0.13800088182965684,
+    "tier_ess_kwh": 3.364735725521107,
+    "tier_comf_kwh": 5.554506369482909,
+    "batt_throughput_kwh": 14.998655139102027,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 4.2294210461910725e-15,
+    "cut_solar_kwh": 3.925775524664789,
+    "cut_grid_kwh": 7.270956898511808,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 238.60715683753645
+   },
+   "history_3x_too_short": {
+    "unserved_kwh": 8.459212004858326,
+    "crit_outage_min": 1.1904761904761905,
+    "tier_crit_kwh": 0.109646795737159,
+    "tier_ess_kwh": 3.428661127534513,
+    "tier_comf_kwh": 4.920904081586654,
+    "batt_throughput_kwh": 16.23901587553592,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 4.3985978880387156e-15,
+    "cut_solar_kwh": 3.922240187322032,
+    "cut_grid_kwh": 7.8725232078299126,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 227.40702568575418
+   },
+   "history_3x_too_long": {
+    "unserved_kwh": 9.90210876113651,
+    "crit_outage_min": 0.7142857142857143,
+    "tier_crit_kwh": 0.06775788875334589,
+    "tier_ess_kwh": 3.0353546954904096,
+    "tier_comf_kwh": 6.7989961768927545,
+    "batt_throughput_kwh": 13.231571987878347,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 4.285813326806954e-15,
+    "cut_solar_kwh": 3.9357638120042586,
+    "cut_grid_kwh": 6.416102826869501,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 233.5628137860096
+   },
+   "b0_0.75": {
+    "unserved_kwh": 15.190481550007702,
+    "crit_outage_min": 34.52380952380952,
+    "tier_crit_kwh": 2.187639481823304,
+    "tier_ess_kwh": 7.307499702788279,
+    "tier_comf_kwh": 5.695342365396121,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 705.8760458659685
+   },
+   "demand_0.75": {
+    "unserved_kwh": 4.888489246293306,
+    "crit_outage_min": 0.47619047619047616,
+    "tier_crit_kwh": 0.026643494850378643,
+    "tier_ess_kwh": 1.4864158901156028,
+    "tier_comf_kwh": 3.3754298613273237,
+    "batt_throughput_kwh": 13.218432402106117,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 2.9323985920258105e-15,
+    "cut_solar_kwh": 3.950387295610246,
+    "cut_grid_kwh": 6.351605008104152,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 114.08460775209076
+   },
+   "rules_0.75": {
+    "unserved_kwh": 4.768456187614941,
+    "crit_outage_min": 0.7142857142857143,
+    "tier_crit_kwh": 0.048911905847500686,
+    "tier_ess_kwh": 1.3426879968218475,
+    "tier_comf_kwh": 3.3768562849455934,
+    "batt_throughput_kwh": 13.301913736211393,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 2.9323985920258105e-15,
+    "cut_solar_kwh": 4.032224442248721,
+    "cut_grid_kwh": 6.38980092014404,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 111.6971500241829
+   },
+   "b0_1.0": {
+    "unserved_kwh": 20.253975400010273,
+    "crit_outage_min": 34.52380952380952,
+    "tier_crit_kwh": 2.916852642431072,
+    "tier_ess_kwh": 9.743332937051036,
+    "tier_comf_kwh": 7.59378982052816,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 941.1680611546246
+   },
+   "demand_1.0": {
+    "unserved_kwh": 8.974616747610806,
+    "crit_outage_min": 1.4285714285714286,
+    "tier_crit_kwh": 0.1198402126277515,
+    "tier_ess_kwh": 3.328604630804319,
+    "tier_comf_kwh": 5.526171904178736,
+    "batt_throughput_kwh": 15.172030234618035,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 4.511382449270477e-15,
+    "cut_solar_kwh": 3.925106607663622,
+    "cut_grid_kwh": 7.354252044735842,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 234.0127956890165
+   },
+   "rules_1.0": {
+    "unserved_kwh": 9.579806001427922,
+    "crit_outage_min": 0.9523809523809523,
+    "tier_crit_kwh": 0.07431014615240994,
+    "tier_ess_kwh": 3.1710131008262796,
+    "tier_comf_kwh": 6.334482754449234,
+    "batt_throughput_kwh": 13.882145424637061,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 4.454990168654596e-15,
+    "cut_solar_kwh": 3.9333259903647013,
+    "cut_grid_kwh": 6.740843408217646,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 233.00428727265117
+   },
+   "b0_1.25": {
+    "unserved_kwh": 25.31746925001284,
+    "crit_outage_min": 34.52380952380952,
+    "tier_crit_kwh": 3.6460658030388395,
+    "tier_ess_kwh": 12.179166171313799,
+    "tier_comf_kwh": 9.4922372756602,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1176.460076443281
+   },
+   "demand_1.25": {
+    "unserved_kwh": 13.374654039181813,
+    "crit_outage_min": 2.3809523809523814,
+    "tier_crit_kwh": 0.190508903501219,
+    "tier_ess_kwh": 5.0204488074580205,
+    "tier_comf_kwh": 8.163696328222573,
+    "batt_throughput_kwh": 16.477869985127942,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 6.090366306515145e-15,
+    "cut_solar_kwh": 3.9705041686440063,
+    "cut_grid_kwh": 7.97231104218702,
+    "shift_kwh": 0.015768543933550497,
+    "other_dis_kwh": 0.048334951267805855,
+    "value_lost_rs": 351.8497327468423
+   },
+   "rules_1.25": {
+    "unserved_kwh": 14.603461123656583,
+    "crit_outage_min": 1.1904761904761905,
+    "tier_crit_kwh": 0.12171544434417875,
+    "tier_ess_kwh": 5.190132404071315,
+    "tier_comf_kwh": 9.29161327524109,
+    "batt_throughput_kwh": 13.96879872488058,
+    "pv_island_kwh": 3.9705041686440063,
+    "energy_err": 6.654289112673954e-15,
+    "cut_solar_kwh": 3.9705041686440063,
+    "cut_grid_kwh": 6.7435039577122495,
+    "shift_kwh": 0.012160671760617633,
+    "other_dis_kwh": 0.05194282344073872,
+    "value_lost_rs": 365.23681194309574
+   }
+  },
+  "udaipur": {
+   "size_30": {
+    "unserved_kwh": 10.47878707950784,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.271450257275379,
+    "tier_comf_kwh": 8.207336822232463,
+    "batt_throughput_kwh": 34.548846332236565,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 4.454990168654596e-15,
+    "cut_solar_kwh": 6.314837723634393,
+    "cut_grid_kwh": 16.54455618097161,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 213.96806262450212
+   },
+   "size_45": {
+    "unserved_kwh": 7.34621255574027,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.77167757434957,
+    "tier_comf_kwh": 6.574534981390702,
+    "batt_throughput_kwh": 35.89914373195826,
+    "pv_island_kwh": 8.698231197092948,
+    "energy_err": 5.131697536045168e-15,
+    "cut_solar_kwh": 8.899973944170325,
+    "cut_grid_kwh": 17.091994484203244,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 129.48512769484333
+   },
+   "size_60": {
+    "unserved_kwh": 6.345075382278383,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.38631931512594875,
+    "tier_comf_kwh": 5.958756067152434,
+    "batt_throughput_kwh": 33.02429772506832,
+    "pv_island_kwh": 10.990996466078633,
+    "energy_err": 4.511382449270477e-15,
+    "cut_solar_kwh": 11.098087101944879,
+    "cut_grid_kwh": 15.895018499890577,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 104.83411361232446
+   },
+   "size_90": {
+    "unserved_kwh": 3.804969817580875,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.0,
+    "tier_comf_kwh": 3.804969817580875,
+    "batt_throughput_kwh": 31.358178494764747,
+    "pv_island_kwh": 14.534210945966022,
+    "energy_err": 4.567774729886358e-15,
+    "cut_solar_kwh": 14.518936640684773,
+    "cut_grid_kwh": 15.014274525848196,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 57.07454726371312
+   },
+   "size_120": {
+    "unserved_kwh": 2.2802219157618104,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.0,
+    "tier_comf_kwh": 2.2802219157618104,
+    "batt_throughput_kwh": 31.993086304823603,
+    "pv_island_kwh": 15.733526948258007,
+    "energy_err": 4.342205607422835e-15,
+    "cut_solar_kwh": 15.63124473814081,
+    "cut_grid_kwh": 15.42671433021122,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 34.20332873642715
+   },
+   "controller_30": {
+    "unserved_kwh": 10.472909103317365,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.271450257275379,
+    "tier_comf_kwh": 8.201458846041987,
+    "batt_throughput_kwh": 34.5584774178499,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 5.470051219740453e-15,
+    "cut_solar_kwh": 6.11779557194934,
+    "cut_grid_kwh": 16.747476308847137,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 213.87989298164496
+   },
+   "history_3x_too_short": {
+    "unserved_kwh": 11.050415366263977,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.1925338404051047,
+    "tier_comf_kwh": 8.85788152585887,
+    "batt_throughput_kwh": 33.359350800470914,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 5.131697536045168e-15,
+    "cut_solar_kwh": 6.308873515494895,
+    "cut_grid_kwh": 15.978892102354969,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 220.56957650408725
+   },
+   "history_3x_too_long": {
+    "unserved_kwh": 14.088464752970808,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.177418607536904,
+    "tier_comf_kwh": 11.911046145433904,
+    "batt_throughput_kwh": 27.03998686075723,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 4.003851923727549e-15,
+    "cut_solar_kwh": 6.2449912360014785,
+    "cut_grid_kwh": 13.004724995141554,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 265.7624364829847
+   },
+   "b0_0.75": {
+    "unserved_kwh": 25.003635738085382,
+    "crit_outage_min": 51.666666666666664,
+    "tier_crit_kwh": 3.2631808294267106,
+    "tier_ess_kwh": 11.254201676034304,
+    "tier_comf_kwh": 10.486253232624367,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1096.9389899447442
+   },
+   "demand_0.75": {
+    "unserved_kwh": 5.345963420465036,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.7160690875918126,
+    "tier_comf_kwh": 4.629894332873224,
+    "batt_throughput_kwh": 28.040736473900488,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 4.11663648495931e-15,
+    "cut_solar_kwh": 7.336250997619299,
+    "cut_grid_kwh": 12.321421320001045,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 98.09117849677088
+   },
+   "rules_0.75": {
+    "unserved_kwh": 5.803436363556801,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 0.7285806731917818,
+    "tier_comf_kwh": 5.07485569036502,
+    "batt_throughput_kwh": 26.87819999836062,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 3.778282801264024e-15,
+    "cut_solar_kwh": 7.32659333042644,
+    "cut_grid_kwh": 11.873606044102141,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 105.26606228314657
+   },
+   "b0_1.0": {
+    "unserved_kwh": 33.33818098411385,
+    "crit_outage_min": 51.666666666666664,
+    "tier_crit_kwh": 4.350907772568949,
+    "tier_ess_kwh": 15.005602234712406,
+    "tier_comf_kwh": 13.981670976832486,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1462.5853199263258
+   },
+   "demand_1.0": {
+    "unserved_kwh": 10.47878707950784,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.271450257275379,
+    "tier_comf_kwh": 8.207336822232463,
+    "batt_throughput_kwh": 34.548846332236565,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 4.454990168654596e-15,
+    "cut_solar_kwh": 6.314837723634393,
+    "cut_grid_kwh": 16.54455618097161,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 213.96806262450212
+   },
+   "rules_1.0": {
+    "unserved_kwh": 13.256443434227167,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 2.5152704736547156,
+    "tier_comf_kwh": 10.74117296057245,
+    "batt_throughput_kwh": 28.724512666314315,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 4.567774729886358e-15,
+    "cut_solar_kwh": 6.265172555510366,
+    "cut_grid_kwh": 13.816564994376307,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 261.7284133547754
+   },
+   "b0_1.25": {
+    "unserved_kwh": 41.6727262301423,
+    "crit_outage_min": 51.666666666666664,
+    "tier_crit_kwh": 5.438634715711185,
+    "tier_ess_kwh": 18.7570027933905,
+    "tier_comf_kwh": 17.47708872104061,
+    "batt_throughput_kwh": 0.0,
+    "pv_island_kwh": 0.0,
+    "energy_err": 0.0,
+    "cut_solar_kwh": 0.0,
+    "cut_grid_kwh": 0.0,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 1828.231649907907
+   },
+   "demand_1.25": {
+    "unserved_kwh": 17.773134603609744,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 4.332484263957146,
+    "tier_comf_kwh": 13.4406503396526,
+    "batt_throughput_kwh": 36.51088948279575,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 6.541504551442193e-15,
+    "cut_solar_kwh": 6.112262764141401,
+    "cut_grid_kwh": 17.787328862391156,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 374.90912565307485
+   },
+   "rules_1.25": {
+    "unserved_kwh": 21.94742136714796,
+    "crit_outage_min": 0.0,
+    "tier_crit_kwh": 0.0,
+    "tier_ess_kwh": 5.198364456543664,
+    "tier_comf_kwh": 16.749056910604295,
+    "batt_throughput_kwh": 27.93313898127549,
+    "pv_island_kwh": 6.112262764141401,
+    "energy_err": 5.86479718405162e-15,
+    "cut_solar_kwh": 6.112262764141401,
+    "cut_grid_kwh": 13.613042098852942,
+    "shift_kwh": 0.0,
+    "other_dis_kwh": 0.0,
+    "value_lost_rs": 459.170431920811
+   }
+  }
+ },
+ "sizing": {
+  "saharsa": {
+   "name": "Baijnathpur, Saharsa",
+   "options": [
+    {
+     "battery_kwh": 30,
+     "annual_cost_rs": 395588.77541622054,
+     "capex_rs": 1614000,
+     "annual_benefit_rs": 2372719.0737453145,
+     "bcr": 5.997943372505571,
+     "net_benefit_rs": 1977130.298329094,
+     "unserved_kwh": 124.94399489340402,
+     "crit_outage_min": 45.71428571428571,
+     "pv_island_kwh": 28.037222890604312,
+     "cycles_yr": 904.1752786132497,
+     "at_cycle_life": {
+      "cycles_yr": 904.1752786132497,
+      "low": {
+       "life_y": 3.1227677625683428,
+       "annual_cost_rs": 632497.2282493667,
+       "bcr": 3.7513509431694336
+      },
+      "high": {
+       "life_y": 4.163690350091124,
+       "annual_cost_rs": 544716.915256554,
+       "bcr": 4.355875514950361
+      }
+     }
+    },
+    {
+     "battery_kwh": 45,
+     "annual_cost_rs": 495855.46160013863,
+     "capex_rs": 2139000,
+     "annual_benefit_rs": 2680507.391550734,
+     "bcr": 5.405824074016784,
+     "net_benefit_rs": 2184651.9299505954,
+     "unserved_kwh": 97.74629684909051,
+     "crit_outage_min": 35.476190476190474,
+     "pv_island_kwh": 37.46618441172042,
+     "cycles_yr": 781.1622163605688,
+     "at_cycle_life": {
+      "cycles_yr": 781.1622163605688,
+      "low": {
+       "life_y": 3.614523786006339,
+       "annual_cost_rs": 779431.9491380795,
+       "bcr": 3.4390524978029497
+      },
+      "high": {
+       "life_y": 4.819365048008452,
+       "annual_cost_rs": 666209.7929311948,
+       "bcr": 4.023518447180156
+      }
+     }
+    },
+    {
+     "battery_kwh": 60,
+     "annual_cost_rs": 596122.1477840567,
+     "capex_rs": 2664000,
+     "annual_benefit_rs": 2850313.289477731,
+     "bcr": 4.781424914462745,
+     "net_benefit_rs": 2254191.1416936745,
+     "unserved_kwh": 80.85244945968728,
+     "crit_outage_min": 30.0,
+     "pv_island_kwh": 44.44616049956894,
+     "cycles_yr": 658.6475668992501,
+     "at_cycle_life": {
+      "cycles_yr": 658.6475668992501,
+      "low": {
+       "life_y": 4.286859245616262,
+       "annual_cost_rs": 879324.0326058946,
+       "bcr": 3.2414823020710237
+      },
+      "high": {
+       "life_y": 5.715812327488349,
+       "annual_cost_rs": 752993.9622249473,
+       "bcr": 3.785306964554699
+      }
+     }
+    },
+    {
+     "battery_kwh": 90,
+     "annual_cost_rs": 796655.5201518929,
+     "capex_rs": 3714000,
+     "annual_benefit_rs": 3061182.1819458813,
+     "bcr": 3.8425418571909558,
+     "net_benefit_rs": 2264526.661793988,
+     "unserved_kwh": 59.99052325684266,
+     "crit_outage_min": 22.619047619047617,
+     "pv_island_kwh": 52.569164894334854,
+     "cycles_yr": 501.00575029710126,
+     "at_cycle_life": {
+      "cycles_yr": 501.00575029710126,
+      "low": {
+       "life_y": 5.635722564242677,
+       "annual_cost_rs": 1039975.9559087796,
+       "bcr": 2.943512457719157
+      },
+      "high": {
+       "life_y": 7.514296752323569,
+       "annual_cost_rs": 898539.6040077663,
+       "bcr": 3.4068416887714865
+      }
+     }
+    },
+    {
+     "battery_kwh": 120,
+     "annual_cost_rs": 997188.8925197291,
+     "capex_rs": 4764000,
+     "annual_benefit_rs": 3173909.287998931,
+     "bcr": 3.1828566401085703,
+     "net_benefit_rs": 2176720.395479202,
+     "unserved_kwh": 48.21462492935005,
+     "crit_outage_min": 18.80952380952381,
+     "pv_island_kwh": 54.42693969073613,
+     "cycles_yr": 413.0181401424993,
+     "at_cycle_life": {
+      "cycles_yr": 413.0181401424993,
+      "low": {
+       "life_y": 6.836332686962692,
+       "annual_cost_rs": 1188604.3187204066,
+       "bcr": 2.6702824800567835
+      },
+      "high": {
+       "life_y": 9.115110249283589,
+       "annual_cost_rs": 1036386.7116070056,
+       "bcr": 3.0624758620047485
+      }
+     }
+    }
+   ],
+   "best_kwh": 90,
+   "best_kwh_at_cycle_life": 90
+  },
+  "ghaziabad": {
+   "name": "Indirapuram, Ghaziabad",
+   "options": [
+    {
+     "battery_kwh": 30,
+     "annual_cost_rs": 395588.77541622054,
+     "capex_rs": 1614000,
+     "annual_benefit_rs": 404972.47642398404,
+     "bcr": 1.023720847483325,
+     "net_benefit_rs": 9383.701007763506,
+     "unserved_kwh": 26.213143402367734,
+     "crit_outage_min": 6.19047619047619,
+     "pv_island_kwh": 4.681088631558717,
+     "cycles_yr": 174.131176906237,
+     "at_cycle_life": {
+      "cycles_yr": 174.131176906237,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 1.023720847483325
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 1.023720847483325
+      }
+     }
+    },
+    {
+     "battery_kwh": 45,
+     "annual_cost_rs": 495855.46160013863,
+     "capex_rs": 2139000,
+     "annual_benefit_rs": 469862.37993011216,
+     "bcr": 0.9475793175976198,
+     "net_benefit_rs": -25993.08167002647,
+     "unserved_kwh": 21.530414227110665,
+     "crit_outage_min": 2.3809523809523814,
+     "pv_island_kwh": 6.526821147956199,
+     "cycles_yr": 143.02211856524977,
+     "at_cycle_life": {
+      "cycles_yr": 143.02211856524977,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.9475793175976198
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.9475793175976198
+      }
+     }
+    },
+    {
+     "battery_kwh": 60,
+     "annual_cost_rs": 596122.1477840567,
+     "capex_rs": 2664000,
+     "annual_benefit_rs": 501931.35305464163,
+     "bcr": 0.8419941364709446,
+     "net_benefit_rs": -94190.7947294151,
+     "unserved_kwh": 19.102804834047493,
+     "crit_outage_min": 1.4285714285714284,
+     "pv_island_kwh": 8.179663271079098,
+     "cycles_yr": 111.38311390567966,
+     "at_cycle_life": {
+      "cycles_yr": 111.38311390567966,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.8419941364709446
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.8419941364709446
+      }
+     }
+    },
+    {
+     "battery_kwh": 90,
+     "annual_cost_rs": 796655.5201518929,
+     "capex_rs": 3714000,
+     "annual_benefit_rs": 549804.536807886,
+     "bcr": 0.6901408738158978,
+     "net_benefit_rs": -246850.98334400693,
+     "unserved_kwh": 14.273258996985293,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 10.366457238355343,
+     "cycles_yr": 87.6934272276109,
+     "at_cycle_life": {
+      "cycles_yr": 87.6934272276109,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.6901408738158978
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.6901408738158978
+      }
+     }
+    },
+    {
+     "battery_kwh": 120,
+     "annual_cost_rs": 997188.8925197291,
+     "capex_rs": 4764000,
+     "annual_benefit_rs": 573635.8087989879,
+     "bcr": 0.5752529065476315,
+     "net_benefit_rs": -423553.0837207412,
+     "unserved_kwh": 11.142361759001203,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 11.098951198181428,
+     "cycles_yr": 73.95563578797739,
+     "at_cycle_life": {
+      "cycles_yr": 73.95563578797739,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.5752529065476315
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.5752529065476315
+      }
+     }
+    }
+   ],
+   "best_kwh": 30,
+   "best_kwh_at_cycle_life": 30
+  },
+  "jhansi": {
+   "name": "Jhar Pahar, Jhansi",
+   "options": [
+    {
+     "battery_kwh": 30,
+     "annual_cost_rs": 395588.77541622054,
+     "capex_rs": 1614000,
+     "annual_benefit_rs": 307642.4541868305,
+     "bcr": 0.7776824654924627,
+     "net_benefit_rs": -87946.32122939004,
+     "unserved_kwh": 16.29397443612846,
+     "crit_outage_min": 4.2857142857142865,
+     "pv_island_kwh": 3.214350989243358,
+     "cycles_yr": 156.7675412301661,
+     "at_cycle_life": {
+      "cycles_yr": 156.7675412301661,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 0.7776824654924627
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 0.7776824654924627
+      }
+     }
+    },
+    {
+     "battery_kwh": 45,
+     "annual_cost_rs": 495855.46160013863,
+     "capex_rs": 2139000,
+     "annual_benefit_rs": 351324.8972977669,
+     "bcr": 0.7085227944531097,
+     "net_benefit_rs": -144530.56430237176,
+     "unserved_kwh": 13.28121361115775,
+     "crit_outage_min": 2.6190476190476186,
+     "pv_island_kwh": 4.522272044386957,
+     "cycles_yr": 121.54768435637146,
+     "at_cycle_life": {
+      "cycles_yr": 121.54768435637146,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.7085227944531097
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.7085227944531097
+      }
+     }
+    },
+    {
+     "battery_kwh": 60,
+     "annual_cost_rs": 596122.1477840567,
+     "capex_rs": 2664000,
+     "annual_benefit_rs": 379714.11291305994,
+     "bcr": 0.6369736711252173,
+     "net_benefit_rs": -216408.03487099678,
+     "unserved_kwh": 11.425806288087655,
+     "crit_outage_min": 0.47619047619047616,
+     "pv_island_kwh": 5.643208497555072,
+     "cycles_yr": 96.35698622687133,
+     "at_cycle_life": {
+      "cycles_yr": 96.35698622687133,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.6369736711252173
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.6369736711252173
+      }
+     }
+    },
+    {
+     "battery_kwh": 90,
+     "annual_cost_rs": 796655.5201518929,
+     "capex_rs": 3714000,
+     "annual_benefit_rs": 407380.1103586527,
+     "bcr": 0.5113629417655705,
+     "net_benefit_rs": -389275.4097932402,
+     "unserved_kwh": 8.13395317915199,
+     "crit_outage_min": 0.47619047619047616,
+     "pv_island_kwh": 7.446045803706669,
+     "cycles_yr": 71.87463403589183,
+     "at_cycle_life": {
+      "cycles_yr": 71.87463403589183,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.5113629417655705
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.5113629417655705
+      }
+     }
+    },
+    {
+     "battery_kwh": 120,
+     "annual_cost_rs": 997188.8925197291,
+     "capex_rs": 4764000,
+     "annual_benefit_rs": 426097.3557937049,
+     "bcr": 0.42729853790993233,
+     "net_benefit_rs": -571091.5367260242,
+     "unserved_kwh": 5.8746678501506695,
+     "crit_outage_min": 0.23809523809523808,
+     "pv_island_kwh": 7.89063864837576,
+     "cycles_yr": 60.515150981723664,
+     "at_cycle_life": {
+      "cycles_yr": 60.515150981723664,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.42729853790993233
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.42729853790993233
+      }
+     }
+    }
+   ],
+   "best_kwh": null,
+   "best_kwh_at_cycle_life": null
+  },
+  "agra": {
+   "name": "Sikandra, Agra",
+   "options": [
+    {
+     "battery_kwh": 30,
+     "annual_cost_rs": 395588.77541622054,
+     "capex_rs": 1614000,
+     "annual_benefit_rs": 102907.47880162222,
+     "bcr": 0.26013750944613545,
+     "net_benefit_rs": -292681.2966145983,
+     "unserved_kwh": 8.753565029131586,
+     "crit_outage_min": 3.095238095238095,
+     "pv_island_kwh": 0.6959299341995284,
+     "cycles_yr": 53.419682510551354,
+     "at_cycle_life": {
+      "cycles_yr": 53.419682510551354,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 0.26013750944613545
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 0.26013750944613545
+      }
+     }
+    },
+    {
+     "battery_kwh": 45,
+     "annual_cost_rs": 495855.46160013863,
+     "capex_rs": 2139000,
+     "annual_benefit_rs": 123574.36504100912,
+     "bcr": 0.24921448811359542,
+     "net_benefit_rs": -372281.09655912954,
+     "unserved_kwh": 7.691319558125122,
+     "crit_outage_min": 1.1904761904761905,
+     "pv_island_kwh": 0.9780244943075793,
+     "cycles_yr": 43.23312633250516,
+     "at_cycle_life": {
+      "cycles_yr": 43.23312633250516,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.24921448811359542
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.24921448811359542
+      }
+     }
+    },
+    {
+     "battery_kwh": 60,
+     "annual_cost_rs": 596122.1477840567,
+     "capex_rs": 2664000,
+     "annual_benefit_rs": 132911.9520179462,
+     "bcr": 0.22296093596256233,
+     "net_benefit_rs": -463210.19576611056,
+     "unserved_kwh": 7.275405301371568,
+     "crit_outage_min": 0.23809523809523808,
+     "pv_island_kwh": 1.1725197243670726,
+     "cycles_yr": 34.05066371228988,
+     "at_cycle_life": {
+      "cycles_yr": 34.05066371228988,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.22296093596256233
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.22296093596256233
+      }
+     }
+    },
+    {
+     "battery_kwh": 90,
+     "annual_cost_rs": 796655.5201518929,
+     "capex_rs": 3714000,
+     "annual_benefit_rs": 145860.0581019917,
+     "bcr": 0.18309050074012106,
+     "net_benefit_rs": -650795.4620499013,
+     "unserved_kwh": 6.019781439401787,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 1.3151519091507906,
+     "cycles_yr": 28.162866393146423,
+     "at_cycle_life": {
+      "cycles_yr": 28.162866393146423,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.18309050074012106
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.18309050074012106
+      }
+     }
+    },
+    {
+     "battery_kwh": 120,
+     "annual_cost_rs": 997188.8925197291,
+     "capex_rs": 4764000,
+     "annual_benefit_rs": 154277.44384183656,
+     "bcr": 0.1547123569056243,
+     "net_benefit_rs": -842911.4486778926,
+     "unserved_kwh": 4.934934874093646,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 1.3205178453096307,
+     "cycles_yr": 25.08575538085702,
+     "at_cycle_life": {
+      "cycles_yr": 25.08575538085702,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.1547123569056243
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.1547123569056243
+      }
+     }
+    }
+   ],
+   "best_kwh": null,
+   "best_kwh_at_cycle_life": null
+  },
+  "hoshangabad": {
+   "name": "Nyas Colony, Hoshangabad",
+   "options": [
+    {
+     "battery_kwh": 30,
+     "annual_cost_rs": 395588.77541622054,
+     "capex_rs": 1614000,
+     "annual_benefit_rs": 258111.67189494698,
+     "bcr": 0.6524747109504652,
+     "net_benefit_rs": -137477.10352127356,
+     "unserved_kwh": 8.974616747610806,
+     "crit_outage_min": 1.4285714285714286,
+     "pv_island_kwh": 3.9705041686440063,
+     "cycles_yr": 108.58413795363887,
+     "at_cycle_life": {
+      "cycles_yr": 108.58413795363887,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 0.6524747109504652
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 0.6524747109504652
+      }
+     }
+    },
+    {
+     "battery_kwh": 45,
+     "annual_cost_rs": 495855.46160013863,
+     "capex_rs": 2139000,
+     "annual_benefit_rs": 297236.0449821352,
+     "bcr": 0.5994409016348164,
+     "net_benefit_rs": -198619.41661800345,
+     "unserved_kwh": 5.673217121468203,
+     "crit_outage_min": 0.23809523809523808,
+     "pv_island_kwh": 5.657739118560381,
+     "cycles_yr": 89.52778105451054,
+     "at_cycle_life": {
+      "cycles_yr": 89.52778105451054,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.5994409016348164
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.5994409016348164
+      }
+     }
+    },
+    {
+     "battery_kwh": 60,
+     "annual_cost_rs": 596122.1477840567,
+     "capex_rs": 2664000,
+     "annual_benefit_rs": 316487.4104359783,
+     "bcr": 0.5309103371053157,
+     "net_benefit_rs": -279634.7373480784,
+     "unserved_kwh": 4.025424572349596,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 7.221570412875311,
+     "cycles_yr": 66.96941184305574,
+     "at_cycle_life": {
+      "cycles_yr": 66.96941184305574,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.5309103371053157
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.5309103371053157
+      }
+     }
+    },
+    {
+     "battery_kwh": 90,
+     "annual_cost_rs": 796655.5201518929,
+     "capex_rs": 3714000,
+     "annual_benefit_rs": 331172.1553785085,
+     "bcr": 0.4157030824507011,
+     "net_benefit_rs": -465483.3647733844,
+     "unserved_kwh": 2.081354326994195,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 9.581195739167978,
+     "cycles_yr": 43.46072390258039,
+     "at_cycle_life": {
+      "cycles_yr": 43.46072390258039,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.4157030824507011
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.4157030824507011
+      }
+     }
+    },
+    {
+     "battery_kwh": 120,
+     "annual_cost_rs": 997188.8925197291,
+     "capex_rs": 4764000,
+     "annual_benefit_rs": 337277.3947660756,
+     "bcr": 0.3382281905626046,
+     "net_benefit_rs": -659911.4977536534,
+     "unserved_kwh": 1.1288337494458067,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 10.186576428450913,
+     "cycles_yr": 33.848802283361735,
+     "at_cycle_life": {
+      "cycles_yr": 33.848802283361735,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.3382281905626046
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.3382281905626046
+      }
+     }
+    }
+   ],
+   "best_kwh": null,
+   "best_kwh_at_cycle_life": null
+  },
+  "udaipur": {
+   "name": "Mavli, Udaipur",
+   "options": [
+    {
+     "battery_kwh": 30,
+     "annual_cost_rs": 395588.77541622054,
+     "capex_rs": 1614000,
+     "annual_benefit_rs": 455745.29891516565,
+     "bcr": 1.1520683276102845,
+     "net_benefit_rs": 60156.52349894511,
+     "unserved_kwh": 10.47878707950784,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 6.112262764141401,
+     "cycles_yr": 247.2613512013009,
+     "at_cycle_life": {
+      "cycles_yr": 247.2613512013009,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 1.1520683276102845
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 395588.77541622054,
+       "bcr": 1.1520683276102845
+      }
+     }
+    },
+    {
+     "battery_kwh": 45,
+     "annual_cost_rs": 495855.46160013863,
+     "capex_rs": 2139000,
+     "annual_benefit_rs": 486581.5701644911,
+     "bcr": 0.9812971880843654,
+     "net_benefit_rs": -9273.891435647558,
+     "unserved_kwh": 7.34621255574027,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 8.698231197092948,
+     "cycles_yr": 171.2834962374479,
+     "at_cycle_life": {
+      "cycles_yr": 171.2834962374479,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.9812971880843654
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 495855.46160013863,
+       "bcr": 0.9812971880843654
+      }
+     }
+    },
+    {
+     "battery_kwh": 60,
+     "annual_cost_rs": 596122.1477840567,
+     "capex_rs": 2664000,
+     "annual_benefit_rs": 495579.19030461047,
+     "bcr": 0.8313383291441344,
+     "net_benefit_rs": -100542.95747944625,
+     "unserved_kwh": 6.345075382278383,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 10.990996466078633,
+     "cycles_yr": 118.1751830357837,
+     "at_cycle_life": {
+      "cycles_yr": 118.1751830357837,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.8313383291441344
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 596122.1477840567,
+       "bcr": 0.8313383291441344
+      }
+     }
+    },
+    {
+     "battery_kwh": 90,
+     "annual_cost_rs": 796655.5201518929,
+     "capex_rs": 3714000,
+     "annual_benefit_rs": 513011.43202185363,
+     "bcr": 0.6439564140897953,
+     "net_benefit_rs": -283644.0881300393,
+     "unserved_kwh": 3.804969817580875,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 14.534210945966022,
+     "cycles_yr": 74.80872647443877,
+     "at_cycle_life": {
+      "cycles_yr": 74.80872647443877,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.6439564140897953
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 796655.5201518929,
+       "bcr": 0.6439564140897953
+      }
+     }
+    },
+    {
+     "battery_kwh": 120,
+     "annual_cost_rs": 997188.8925197291,
+     "capex_rs": 4764000,
+     "annual_benefit_rs": 521359.426784313,
+     "bcr": 0.5228291557349031,
+     "net_benefit_rs": -475829.4657354161,
+     "unserved_kwh": 2.2802219157618104,
+     "crit_outage_min": 0.0,
+     "pv_island_kwh": 15.733526948258007,
+     "cycles_yr": 57.24253186892458,
+     "at_cycle_life": {
+      "cycles_yr": 57.24253186892458,
+      "low": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.5228291557349031
+      },
+      "high": {
+       "life_y": 10.0,
+       "annual_cost_rs": 997188.8925197291,
+       "bcr": 0.5228291557349031
+      }
+     }
+    }
+   ],
+   "best_kwh": 30,
+   "best_kwh_at_cycle_life": 30
+  }
+ },
+ "bcr_30kwh_by_availability": {
+  "saharsa": {
+   "1.0": 5.997943372505571,
+   "0.95": 5.698046203880291,
+   "0.9": 5.398149035255013,
+   "0.8": 4.798354698004457
+  },
+  "ghaziabad": {
+   "1.0": 1.023720847483325,
+   "0.95": 0.9725348051091588,
+   "0.9": 0.9213487627349926,
+   "0.8": 0.8189766779866601
+  },
+  "jhansi": {
+   "1.0": 0.7776824654924627,
+   "0.95": 0.7387983422178396,
+   "0.9": 0.6999142189432164,
+   "0.8": 0.6221459723939702
+  },
+  "agra": {
+   "1.0": 0.26013750944613545,
+   "0.95": 0.24713063397382865,
+   "0.9": 0.2341237585015219,
+   "0.8": 0.20811000755690834
+  },
+  "hoshangabad": {
+   "1.0": 0.6524747109504652,
+   "0.95": 0.6198509754029419,
+   "0.9": 0.5872272398554186,
+   "0.8": 0.5219797687603722
+  },
+  "udaipur": {
+   "1.0": 1.1520683276102845,
+   "0.95": 1.0944649112297704,
+   "0.9": 1.036861494849256,
+   "0.8": 0.9216546620882278
+  }
+ },
+ "meta": {
+  "n_site_days": 378,
+  "grid_ef": {
+   "kg_per_kwh": 0.675,
+   "source": "Central Electricity Authority, CO2 Baseline Database for the Indian Power Sector, User Guide",
+   "version": "22.0",
+   "published": "August 2026",
+   "year": "FY 2025-26"
+  },
+  "diesel_kg_per_kwh": 0.7,
+  "lfp_cycle_life": {
+   "low": 3000,
+   "high": 4000
+  },
+  "rated_dod": 0.8,
+  "shift_ef": {
+   "low": [
+    0.68,
+    0.72
+   ],
+   "central": [
+    0.62,
+    0.8
+   ],
+   "high": [
+    0.55,
+    0.88
+   ]
+  },
+  "note": "Measured cuts and weather; modelled demand, solar, battery and network; assumed costs and value of lost load."
+ },
+ "bcr_30kwh_by_demand": {
+  "saharsa": {
+   "0.75": 5.004073428010502,
+   "1.0": 5.997943372505571,
+   "1.25": 6.712876111674138
+  },
+  "ghaziabad": {
+   "0.75": 0.8651847221420575,
+   "1.0": 1.023720847483325,
+   "1.25": 1.1566385473963468
+  },
+  "jhansi": {
+   "0.75": 0.6469706339167189,
+   "1.0": 0.7776824654924627,
+   "1.25": 0.8847290239181539
+  },
+  "agra": {
+   "0.75": 0.22368974861747,
+   "1.0": 0.26013750944613545,
+   "1.25": 0.28402401227214225
+  },
+  "hoshangabad": {
+   "0.75": 0.5460313546164093,
+   "1.0": 0.6524747109504652,
+   "1.25": 0.7608476128588829
+  },
+  "udaipur": {
+   "0.75": 0.9216122241964938,
+   "1.0": 1.1520683276102845,
+   "1.25": 1.3409448253300034
+  }
+ },
+ "replay_at_cycle_life": {
+  "saharsa": {
+   "cycles_yr": 910.0001105727366,
+   "low": {
+    "life_y": 3.102779196353757,
+    "bcr_by_kit_price_rs": {
+     "0": 4.04537516889634,
+     "100000": 3.89114500895533,
+     "200000": 3.7482430288659323,
+     "300000": 3.615465361145195,
+     "400000": 3.4917728854003016
+    }
+   },
+   "high": {
+    "life_y": 4.137038928471676,
+    "bcr_by_kit_price_rs": {
+     "0": 4.760597095825345,
+     "100000": 4.548440268566232,
+     "200000": 4.354386295399176,
+     "300000": 4.176212971773261,
+     "400000": 4.012047509453197
+    }
+   }
+  },
+  "ghaziabad": {
+   "cycles_yr": 174.8300952011418,
+   "low": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 1.163440339771544,
+     "100000": 1.0905863690633042,
+     "200000": 1.0263188668083525,
+     "300000": 0.9692043246787807,
+     "400000": 0.9181115110574123
+    }
+   },
+   "high": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 1.163440339771544,
+     "100000": 1.0905863690633042,
+     "200000": 1.0263188668083525,
+     "300000": 0.9692043246787807,
+     "400000": 0.9181115110574123
+    }
+   }
+  },
+  "jhansi": {
+   "cycles_yr": 156.96941130862325,
+   "low": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 0.8799657005309853,
+     "100000": 0.8248627501009453,
+     "200000": 0.7762541573696152,
+     "300000": 0.7330556912708517,
+     "400000": 0.6944117471050039
+    }
+   },
+   "high": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 0.8799657005309853,
+     "100000": 0.8248627501009453,
+     "200000": 0.7762541573696152,
+     "300000": 0.7330556912708517,
+     "400000": 0.6944117471050039
+    }
+   }
+  },
+  "agra": {
+   "cycles_yr": 52.431151975484134,
+   "low": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 0.29202740005884226,
+     "100000": 0.27374081077479867,
+     "200000": 0.257609453669307,
+     "300000": 0.24327351337783903,
+     "400000": 0.2304490469969767
+    }
+   },
+   "high": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 0.29202740005884226,
+     "100000": 0.27374081077479867,
+     "200000": 0.257609453669307,
+     "300000": 0.24327351337783903,
+     "400000": 0.2304490469969767
+    }
+   }
+  },
+  "hoshangabad": {
+   "cycles_yr": 107.34331619161254,
+   "low": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 0.7348432145289745,
+     "100000": 0.6888277514267107,
+     "200000": 0.6482356073069269,
+     "300000": 0.6121613606952901,
+     "400000": 0.5798905118022316
+    }
+   },
+   "high": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 0.7348432145289745,
+     "100000": 0.6888277514267107,
+     "200000": 0.6482356073069269,
+     "300000": 0.6121613606952901,
+     "400000": 0.5798905118022316
+    }
+   }
+  },
+  "udaipur": {
+   "cycles_yr": 247.33027955912183,
+   "low": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 1.3060827955232495,
+     "100000": 1.2242966355674487,
+     "200000": 1.1521496795637343,
+     "300000": 1.0880326653090373,
+     "400000": 1.0306756676491067
+    }
+   },
+   "high": {
+    "life_y": 10.0,
+    "bcr_by_kit_price_rs": {
+     "0": 1.3060827955232495,
+     "100000": 1.2242966355674487,
+     "200000": 1.1521496795637343,
+     "300000": 1.0880326653090373,
+     "400000": 1.0306756676491067
+    }
+   }
+  }
+ },
+ "crit_peak_kw": 9.730496278308376,
+ "priority_hold_h": 3.1066109508276023
+}

@@ -1,0 +1,28 @@
+{"title":"Outage simulator | SetuGrid","desc":"Cut the power at one of six Indian sites and watch the SetuGrid controller ration a shared battery, minute by minute.","crumb":"Outage simulator","h1":"Cut the power and see what happens","lead":"Choose a place, a time and how long the cut lasts. The controller is not told when power will return, just as in real life.","scripts":["lib.js","island.js","simulator.js"],"next":["evidence","Evidence: 378 days of real cuts"]}
+---
+<section class="sec tight"><div class="wrap simulator">
+<form class="panel" id="sim-form"><h2 class="h3">Your power cut</h2><noscript><p>The simulator needs JavaScript.</p></noscript>
+<label for="s-site">Place</label><select id="s-site"></select><p class="note" id="s-site-note"></p>
+<label for="s-start">Power fails at <output id="o-start"></output></label><input type="range" id="s-start" min="0" max="95" value="76">
+<label for="s-len">Power returns after <output id="o-len"></output></label><input type="range" id="s-len" min="1" max="96" value="8">
+<label for="s-kwh">Battery</label><select id="s-kwh"><option value="30">30 kWh</option><option value="45">45 kWh</option><option value="60">60 kWh</option><option value="90">90 kWh</option><option value="120">120 kWh</option></select>
+<label for="s-soc">Charge when the cut starts <output id="o-soc"></output></label><input type="range" id="s-soc" min="10" max="95" step="5" value="95">
+<label for="s-weight">Energy held back for critical services</label><select id="s-weight"><option value="1">Balanced</option><option value="1.5">More</option><option value="3">Most</option></select>
+<label class="check"><input type="checkbox" id="s-solar" checked> Rooftop solar keeps running</label>
+<label for="s-fault">What is working</label><select id="s-fault"><option value="setugrid">Everything</option><option value="rules">Planner lost: simple rules</option><option value="safe">Controller lost: safe defaults</option><option value="none">Battery or inverter lost</option></select>
+</form>
+<div class="sim-out"><p class="lead" id="verdict" aria-live="polite">Loading site data…</p><div class="kv lt" id="kpis"></div>
+<div class="panel"><div class="sim-head"><h3 id="now-h"></h3><button type="button" class="btn sec-b" id="play">Play the cut</button></div>
+<label for="s-step" class="small muted">Move through the cut</label><input type="range" id="s-step" min="0" value="0">
+<ol class="lanes" id="lanes" aria-label="Which lanes have power"></ol><p id="why"></p>
+<h3 style="margin-top:26px">Power needed and supplied</h3><div class="chartwrap" id="c-power"></div>
+<p class="legend"><span><i class="fill" style="background:#16385a;opacity:1"></i>Critical services</span><span><i class="fill" style="background:#0b7c77;opacity:1"></i>Everyday essentials</span><span><i class="fill" style="background:#d08a00;opacity:1"></i>Comfort and flexible use</span><span><i style="background:#b3261e"></i>Needed</span></p>
+<h3 style="margin-top:26px">Energy in the battery</h3><div class="chartwrap" id="c-soc"></div></div>
+</div></div></section>
+
+<section class="sec mist"><div class="wrap"><div class="head"><h2>The same cut, handled four ways</h2><p class="lead">Same place, battery and demand. Only the controller changes.</p></div><div class="scroll" id="compare"></div>
+<p class="note">Value of lost supply uses ₹150 a kWh for critical services, ₹40 for essentials and ₹15 for comfort. {{ASM}} The controller's own record of past cuts at this place is measured. {{REAL}} Demand, solar and battery behaviour are modelled. {{SIM}}</p></div></section>
+
+<section class="sec"><div class="wrap two"><div><h2>Would the battery pay for itself here?</h2><p class="muted" style="margin-top:16px">One cut cannot answer that. This uses 63 days of measured cuts at the place you chose.</p></div><div><div class="scroll" id="sizing"></div><p class="note" id="sizing-note"></p></div></div></section>
+
+<section class="sec dark"><div class="wrap two"><h2>What this simulator leaves out</h2><ul><li>Demand follows an average day, not a particular street on a particular evening.</li><li>The battery is assumed to have been charged to the level you set.</li><li>It does not model the switchover itself, or a fault inside the neighbourhood's own wires.</li><li>It says nothing about how real equipment would behave. None has been tested.</li></ul></div></section>

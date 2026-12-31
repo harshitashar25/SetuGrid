@@ -7,7 +7,7 @@ cannot be switched off by the optimiser.
 from __future__ import annotations
 import hashlib, json, os
 import numpy as np
-from .config import BatterySpec, Feeder, DT_H
+from .config import BatterySpec, Feeder, DT_H, VOLL
 from . import network
 
 
@@ -19,7 +19,7 @@ def new_action(source="optimiser"):
 
 # ------------------------------------------------------------------ rung 2: rule-based schedule
 def rule_based_action(feeder, bat, soc, hour, grid_up, net_kw, crit_kw, p_max, static_floor, lane_hist,
-                      loads, out_remaining_h):
+                      loads, out_remaining_h, pv_island_kw=0.0):
     """Time-of-day rules: charge 10:00-16:00, hold a static reserve, shave only above 80 % DT loading."""
     a = new_action("rules")
     eta = bat.eta_one_way
@@ -35,7 +35,7 @@ def rule_based_action(feeder, bat, soc, hour, grid_up, net_kw, crit_kw, p_max, s
         share = np.array(feeder.lane_share)
         e_rem = max(soc - bat.e_min, 0) * eta
         e_nc = max(e_rem - crit_kw * 1.0, 0.0)            # keep 1 h of critical energy back
-        allowed = min(p_max, crit_kw + e_nc / max(out_remaining_h, 0.25))
+        allowed = min(p_max, crit_kw + e_nc / max(out_remaining_h, 0.25)) + pv_island_kw
         budget = allowed - crit_kw
         if budget >= ess + comf + flex:
             pass
@@ -53,6 +53,86 @@ def rule_based_action(feeder, bat, soc, hour, grid_up, net_kw, crit_kw, p_max, s
                         break
                     a["shed"][l] = 1.0; a["curtail"][l] = 0.0
                     served -= share[l] * ess
+    return a
+
+
+# ------------------------------------------------------------------ island ration: spend stored energy by expected value
+def outage_survival(durations, elapsed, horizon=72, prior_weight=3.0):
+    """P(the cut is still on h slots from now | it has already lasted `elapsed` slots), h = 0..horizon-1.
+
+    durations: past cut lengths (slots) at this site. A small prior, 'a cut that lasted t lasts another t half the time',
+    keeps the estimate sensible when few or no past cuts were this long."""
+    el, h = max(int(elapsed), 1), np.arange(horizon)
+    dur = np.sort(np.asarray(durations, float))
+    at_risk = len(dur) - np.searchsorted(dur, el)
+    still_on = len(dur) - np.searchsorted(dur, el + h)
+    return (still_on + prior_weight * el / (el + h)) / (at_risk + prior_weight)
+
+
+def value_island_action(feeder, bat, soc, p_max, now, ahead, pv_now, pv_ahead, survival, lane_hist, values, crit_weight=1.0):
+    """Ration one 15-minute island step. Energy goes to a lower tier now only when that is worth more than keeping it for a
+    higher tier later, weighted by the chance that the cut lasts that long (a newsvendor rule per tier).
+
+    now: loads kW this slot; ahead: forecast loads kW [h >= 1]; survival: outage_survival()[1:]; values: Rs/kWh by tier,
+    where values['priority'] is the blended value of the priority lane. crit_weight > 1 keeps more back for that lane."""
+    a = new_action("optimiser")
+    share = np.array(feeder.lane_share)
+    v_crit, v_ess, v_comf = values["priority"] * crit_weight, values["essential"], values["comfort"]
+    keep = lambda need: float(np.maximum(need - pv_ahead, 0).sum() * DT_H)
+    keep_ess = keep(ahead["crit"] * (survival * v_crit >= v_ess))
+    keep_comf = keep(ahead["crit"] * (survival * v_crit >= v_comf) + ahead["ess"] * (survival * v_ess >= v_comf))
+    e_now = max(soc - bat.e_min, 0) * bat.eta_one_way + (pv_now - now["crit"]) * DT_H     # left after this slot's priority lane
+    p_now = p_max + pv_now - now["crit"]
+    room = max(min(p_now, (e_now - keep_ess) / DT_H), 0.0)
+    # essential load: the set of lanes that uses the room best; near-ties go to the lanes that have waited longest
+    sets = [np.array([(i >> l) & 1 for l in range(4)], float) for i in range(16)]
+    kw = np.array([(share * x).sum() * now["ess"] for x in sets])
+    best = kw[kw <= room + 1e-9].max()
+    on = max((x for x, k in zip(sets, kw) if best - 0.08 * now["ess"] - 1e-9 <= k <= room + 1e-9), key=lambda x: (float((x * lane_hist).sum()), float((x * share).sum())))
+    ess_kw, comf_kw = float((share * on).sum() * now["ess"]), float((share * on).sum() * now["comf"])
+    a["shed"] = 1.0 - on
+    room = max(min(p_now, (e_now - keep_comf) / DT_H) - ess_kw, 0.0)
+    a["curtail"] = on * (1.0 - min(room / max(comf_kw, 1e-9), 1.0))
+    a["flex_curtail"] = max(now["flex"] - max(room - comf_kw, 0.0), 0.0)
+    a["batt_kw"] = now["crit"] + ess_kw + min(room, comf_kw + now["flex"]) - pv_now
+    return a
+
+
+# ------------------------------------------------------------------ what one more kWh is worth right now
+def shortfall_price(un_crit, un_ess, un_comf, crit_fraction):
+    """Rs/kWh that one more kWh in this step would have saved: the value of the highest-valued demand left unmet, 0 when
+    nothing was. This is the dual of the one-step problem "serve the most valuable demand with the energy supplied", so it
+    holds shortfall alone, unlike the dual of the planning LP, which also carries the tariff, wear and reserve terms."""
+    blend = crit_fraction * VOLL["critical"] + (1 - crit_fraction) * VOLL["essential"]
+    return float(next((v for v, u in ((blend, un_crit), (VOLL["essential"], un_ess), (VOLL["comfort"], un_comf)) if u > 1e-6), 0.0))
+
+
+# ------------------------------------------------------------------ a utility's load limit or shed request
+def apply_demand_event(a, bat: BatterySpec, soc, p_max, loads, pv_kw, lane_share, lane_hist, limit_kw=None, shed_lanes=0, hold_h=1.0):
+    """Fit an action under an event while the grid is up. Returns a changed copy; the priority lane is never shed.
+
+    A shed request sheds at least that many ordinary lanes, those that have waited least first. A load limit is met by discharging
+    the battery down to the critical-hold floor, then by shedding lanes until the grid import fits. The optimiser does not plan
+    ahead for events: this is a constraint applied to each step as it happens."""
+    a = dict(a, shed=np.array(a["shed"], float))
+    order = np.argsort(lane_hist)                             # least shed so far goes first
+    for i in order[:shed_lanes]:
+        a["shed"][i] = 1.0
+    if limit_kw is None:
+        return a
+
+    def import_kw():
+        on = 1.0 - np.clip(a["shed"], 0, 1)
+        served = loads["crit"] + float((lane_share * on).sum()) * (loads["ess"] + loads["comf"]) + loads["flex"]
+        return served - pv_kw - a["batt_kw"]
+
+    floor = bat.e_min + loads["crit"] * hold_h / bat.eta_one_way
+    room = min(p_max, max(soc - floor, 0.0) * bat.eta_one_way / DT_H)
+    a["batt_kw"] = max(a["batt_kw"], min(a["batt_kw"] + max(import_kw() - limit_kw, 0.0), room))
+    for i in order:
+        if import_kw() <= limit_kw + 1e-9:
+            break
+        a["shed"][i] = 1.0
     return a
 
 
@@ -101,17 +181,19 @@ def battery_guard(a, bat: BatterySpec, soc, p_max, crit_kw, grid_up, hold_h=1.0,
     return a, reasons
 
 
-def island_dispatch(feeder, bat, soc, p_max, crit_kw, loads, shed, curtail, flex_curtail, lane_hist, hold_guard_h=0.5):
-    """Physical island supply: battery alone feeds critical + whatever else fits. Returns served power
+def island_dispatch(feeder, bat, soc, p_max, crit_kw, loads, shed, curtail, flex_curtail, lane_hist, hold_guard_h=0.5,
+                    pv_kw=0.0):
+    """pv_kw: rooftop PV allowed to run behind the open transfer switch (0 = PV trips off, the conventional case).
+    Physical island supply: battery (plus pv_kw) feeds critical + whatever else fits. Returns served power
     and the (possibly increased) shedding. Priority: flex -> comfort devices -> lanes (rotation) -> critical."""
     eta = bat.eta_one_way
     share = np.array(feeder.lane_share)
     ess, comf, flex = loads["ess"], loads["comf"], loads["flex"]
     shed = shed.copy(); curtail = curtail.copy(); flex_curtail = float(flex_curtail)
     e_avail = max(soc - bat.e_min, 0) * eta
-    p_av = min(p_max, e_avail / DT_H)
+    p_av = min(p_max, e_avail / DT_H) + pv_kw
     # protect >= hold_guard_h of critical energy beyond this step
-    p_noncrit_cap = min(p_av, max(e_avail - crit_kw * hold_guard_h, 0) / DT_H)
+    p_noncrit_cap = min(p_av, max(e_avail - crit_kw * hold_guard_h, 0) / DT_H + pv_kw)
     p_noncrit_cap = max(p_noncrit_cap, crit_kw)    # never plan below critical demand itself
     reasons = []
 
@@ -141,12 +223,14 @@ def island_dispatch(feeder, bat, soc, p_max, crit_kw, loads, shed, curtail, flex
 
 
 # ------------------------------------------------------------------ plan check (LinDistFlow + DT)
-def check_action(feeder, loads, pv_kw, a, grid_up, bat_kw, shed, curtail, flex_curtail):
+def check_action(feeder, loads, pv_kw, a, grid_up, bat_kw, shed, curtail, flex_curtail,
+                 pv_island_kw=0.0, q_inj_kvar=0.0):
     share = np.array(feeder.lane_share)
     fx = max(loads["flex"] - flex_curtail - a["flex_out"] + a["flex_in"], 0)
     lane = share * (loads["ess"] * (1 - shed) + loads["comf"] * np.clip(1 - shed - curtail, 0, 1) + fx)
-    pv_l = share * (pv_kw if grid_up else 0.0)
-    flow = network.lindistflow(feeder, lane, pv_l, bus_load_kw=loads["crit"], bus_inj_kw=bat_kw, islanded=not grid_up)
+    pv_l = share * (pv_kw if grid_up else pv_island_kw)
+    flow = network.lindistflow(feeder, lane, pv_l, bus_load_kw=loads["crit"], bus_inj_kw=bat_kw, islanded=not grid_up,
+                               bus_q_inj_kvar=q_inj_kvar)
     return flow, network.check_limits(feeder, flow)
 
 

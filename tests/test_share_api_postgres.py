@@ -7,6 +7,36 @@ from zoneinfo import ZoneInfo
 
 @unittest.skipUnless(os.environ.get("SETUSHARE_DB_TESTS") == "1", "requires the PostgreSQL app container")
 class SetuSharePostgresApiTests(unittest.TestCase):
+    def test_epoch_under_way_keeps_its_solar_setting(self):
+        import psycopg
+
+        from live import settings, worker
+        from live.db import J
+
+        origin = datetime(2098, 1, 1, tzinfo=settings.IST)
+        with psycopg.connect(settings.DATABASE_URL) as conn:
+            def cfg():
+                return worker.controller_cfg(conn, "RN-1", 30, origin)
+            self.assertEqual(cfg()["island_pv_max_kw"], 9.375)                      # new epoch: current setting
+            self.assertEqual(cfg()["island_policy"], "value")
+            for executed, expected, ration in (({"batt_kw": 0}, False, False), ({"island_pv_kw": 0.0}, True, False), ({"island_pv_kw": 0.0, "policy": "plan"}, True, True)):
+                with conn.transaction(force_rollback=True):
+                    conn.execute("insert into mv_ledger(dt_id,battery_kwh,chain,seq,ts,payload,record,prev_hash,hash) "
+                                 "values ('RN-1',30,'live',99999999,%s,'{}',%s,'x','y')", (origin, J({"executed": executed})))
+                    self.assertEqual("island_pv" in cfg(), expected)
+                    self.assertEqual("island_policy" in cfg(), ration)              # and the rationing rule it started with
+
+    def test_bundle_day_start_carries_the_indian_calendar_date(self):
+        """The console reads the date from the first ten characters, so a UTC timestamp would show the day before."""
+        import psycopg
+
+        from live import bundle, settings
+
+        with psycopg.connect(settings.DATABASE_URL) as conn:
+            conn.execute("set time zone 'UTC'")
+            start = bundle.day_bundle(conn, "RN-1")["day_start"]
+        self.assertEqual(start[10:], "T00:00:00+05:30")
+
     def test_settlement_is_idempotent_period_unique_and_append_only(self):
         import psycopg
         from fastapi import HTTPException
@@ -76,7 +106,7 @@ class SetuSharePostgresApiTests(unittest.TestCase):
                     replay = api.settle_share("RN-1", community_value, user)
                     self.assertEqual(first, replay)
                     self.assertEqual(first["credits_total_rs"], 2.0)
-                    self.assertEqual(first["allocations"]["hybrid_nash_shapley"]["distributed_value_rs"], 30.0)
+                    self.assertAlmostEqual(first["allocations"]["hybrid_nash_shapley"]["distributed_value_rs"], 30.0, places=6)
                     self.assertEqual(first["allocations"]["virtual_net_metering"]["unallocated_value_rs"], 0.0)
                     with self.assertRaises(HTTPException) as period_conflict:
                         api.settle_share(

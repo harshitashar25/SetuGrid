@@ -1,0 +1,34 @@
+{"title":"SetuGrid | Neighbourhood power that keeps essentials on","desc":"SetuGrid is a shared neighbourhood battery and control system that keeps clinics, water pumps and streetlights powered through grid cuts.","next":["problem","The problem: what a power cut really costs a neighbourhood"]}
+---
+<section class="hero"><div class="wrap"><div class="copy"><h1>When the grid goes dark, the essentials stay on</h1>
+<p class="lead">SetuGrid is a shared battery and control system for one neighbourhood transformer. It keeps the clinic, water pump and streetlights running through a cut, and shares what is left fairly between homes.</p>
+<div class="btns"><a class="btn pri" href="{{root}}solution/">See the solution</a><a class="btn light" href="{{root}}simulator/">Cut the power yourself</a></div>
+<div class="switch"><div class="seg" id="grid-switch" role="group" aria-label="Show the neighbourhood with the grid"><button type="button" data-v="on" aria-pressed="true">Grid on</button><button type="button" data-v="cut" aria-pressed="false">Grid fails</button></div>
+<p id="grid-say" aria-live="polite">Grid on. The battery charges and every lane is supplied.</p></div></div></div>
+<div class="stage">{{scene}}</div></section>
+
+<section class="sec"><div class="wrap two mid"><div><h2>The power often fails while the sun is shining</h2>
+<p class="lead" style="margin-top:16px">At {{w_name}}, supply was off for {{w_min}} minutes on an average day in 2017-18, spread over about {{w_cuts}} cuts.</p>
+<p class="muted">{{w_solar}}% of that lost time fell between 9 am and 4 pm. Ordinary rooftop solar shuts down in a cut, so those panels sat idle just when they were needed.</p><p><a class="go" href="{{root}}problem/">Understand the problem</a></p></div>
+<figure style="margin:0">{{hourbars}}<figcaption class="note">Minutes without supply in each hour of an average day. {{REAL}} Prayas ESMI, 2017-18.</figcaption></figure></div></section>
+
+<section class="sec mist"><div class="wrap"><div class="head"><h2>Predict the gap, hold the energy, share it fairly</h2></div>
+<ol class="tri"><li><h3>Predict</h3><p>Each day, SetuGrid estimates how much energy the neighbourhood could be short of, and how likely that is.</p></li>
+<li><h3>Hold</h3><p>The shared battery keeps enough charge for that risk. During a cut it also keeps part of the rooftop solar running.</p></li>
+<li><h3>Share</h3><p>Critical services come first. If energy runs short, ordinary lanes take turns, so no street is always the one that waits.</p></li></ol>
+<p style="margin-top:40px"><a class="go" href="{{root}}how-it-works/">Follow the system through a real cut</a></p></div></section>
+
+<section class="sec"><div class="wrap"><div class="head"><h2>Built around the people behind the transformer</h2></div>
+<div class="who"><a href="{{root}}impact/#clinic"><img src="{{crop 700 214 260 220}}" alt="" loading="lazy"><div><b>Health centres</b><span>Lights, equipment and vaccine storage on the lane that is never cut in turn</span></div></a>
+<a href="{{root}}impact/#water"><img src="{{crop 900 222 190 210}}" alt="" loading="lazy"><div><b>Water supply</b><span>Pumping moved to hours with power</span></div></a>
+<a href="{{root}}impact/#homes"><img src="{{crop 1180 262 260 170}}" alt="" loading="lazy"><div><b>Homes and shops</b><span>Turns shared evenly between lanes</span></div></a>
+<a href="{{root}}impact/#discom"><img src="{{crop 30 170 420 270}}" alt="" loading="lazy"><div><b>Electricity companies</b><span>Which transformer to fix first, and why</span></div></a>
+<a href="{{root}}impact/#operator"><img src="{{crop 480 290 260 170}}" alt="" loading="lazy"><div><b>Local operators</b><span>A record anyone can check</span></div></a></div></div></section>
+
+<section class="sec dark"><div class="wrap"><div class="head"><h2>Tested against {{days}} days of real Indian power cuts</h2><p class="lead">We replayed measured cuts, with the weather of the same days, from six sites through a modelled neighbourhood with a 30 kWh battery.</p></div>
+<div class="kv"><div><b>{{unserved}}</b><span>less energy left unserved than with no battery</span></div><div><b>{{crit0}} to {{crit1}}</b><span>minutes a day without power for critical services</span></div><div><b>{{n_deploy}} of six</b><span>sites where the benefits beat the costs on cautious assumptions</span></div></div>
+<p class="muted small" style="margin-top:34px">Cuts are measured. Weather is NASA's satellite-based estimate for the same place and day. The neighbourhood, battery and results are simulated.</p><p style="margin-top:18px"><a class="go" href="{{root}}evidence/">Read the evidence, including what did not work</a></p></div></section>
+
+<section class="sec"><div class="wrap two mid"><div><h2>See it running, not described</h2><p class="lead" style="margin-top:16px">The console follows three simulated neighbourhoods around the clock. Watch forecasts, battery decisions and the ledger update as each reading arrives.</p>
+<div class="btns"><a class="btn pri" href="{{root}}console/?demo=1">Open the live demo</a><a class="btn sec-b" href="{{root}}platform/">Tour the console</a></div></div>
+<a href="{{root}}platform/"><img class="shot" src="{{root}}assets/shots/operations.jpg" alt="The operations view of the SetuGrid console" loading="lazy" width="1280" height="800"></a></div></section>

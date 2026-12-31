@@ -30,7 +30,8 @@ def load_dts(conn):
         row = dict(name=name, kva=kva, n_households=hh, n_shops=shops, pv_kwp=pv)
         out[dt_id] = dict(dt_id=dt_id, feeder=feeder_from_row(row), scenario=scn, battery_kwh=bat, blurb=blurb,
                           seed=cfg["seed"], forced=tuple(cfg["forced"]) if cfg.get("forced") else None,
-                          start_slot=cfg.get("start_slot", 0))
+                          start_slot=cfg.get("start_slot", 0), live=cfg.get("live"),
+                          epoch_days=1 if cfg.get("live") else settings.EPOCH_DAYS)     # live: an epoch is one real day (live/live_feed.py)
     return out
 
 
@@ -41,6 +42,9 @@ def epoch_seed(dt, epoch):
 def build_epoch_data(dt, epoch, n_warm=settings.N_WARM, epoch_days=settings.EPOCH_DAYS):
     """Deterministic synthetic dataset for (dt, epoch). The first playable day of every epoch is the PRD walkthrough
     day for feeders with a forced DISCOM curtailment (same construction as setugrid.demo.demo_data)."""
+    if dt.get("live"):
+        from . import live_feed
+        return live_feed.build(dt, epoch)
     sc = SCENARIOS[dt["scenario"]]
     data = datagen.build_scenario_days(sc, epoch_seed(dt, epoch), n_warm + epoch_days, dt["feeder"])
     if dt["forced"]:

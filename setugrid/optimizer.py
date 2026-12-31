@@ -59,6 +59,10 @@ class PlanInput:
     lane_hist: np.ndarray = None
     flex_backlog: float = 0.0
     flex_alpha: float = 0.6
+    island_pv_kw: float = 0.0          # most rooftop PV that may run in island periods (0 = PV trips off)
+    wear_rs: float = None              # Rs per kWh moved in or out of the battery (None = LAMBDA['wear'])
+    seg_width: np.ndarray = None       # [J] kWh in each charge segment above e_min (stored_value); with seg_value it replaces
+    seg_value: np.ndarray = None       # [K, J] expected Rs saved per kWh held in that segment at the end of each period
 
 
 @dataclass
@@ -121,8 +125,15 @@ def solve_plan(pi: PlanInput) -> PlanOutput:
     rows.append(base2 + k); cols.append(ci("c")); vals.append(-eta * dt)
     rows.append(base2 + k); cols.append(ci("d")); vals.append(dt / eta)
     rhs_soc = np.zeros(K); rhs_soc[0] = pi.soc0
-    A_eq = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(2 * K, NTOT)).tocsr()
-    b_eq = np.r_[rhs_bal, rhs_soc]
+    # stored-energy segments: sum_j seg[t, j] - e[t] = -e_min (K equality rows, only when a value is given)
+    J = 0 if pi.seg_value is None else len(pi.seg_width)
+    ntot, neq = NTOT + K * J, 2 * K + (K if J else 0)
+    if J:
+        base3 = base2 + K
+        rows.append(base3 + k); cols.append(ci("e")); vals.append(-np.ones(K))
+        rows.append(np.repeat(base3 + k, J)); cols.append(NTOT + np.arange(K * J)); vals.append(np.ones(K * J))
+    A_eq = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(neq, ntot)).tocsr()
+    b_eq = np.r_[rhs_bal, rhs_soc, np.full(K if J else 0, -bt.e_min)]
 
     # inequality blocks
     rows, cols, vals, rhs = [], [], [], []
@@ -152,23 +163,24 @@ def solve_plan(pi: PlanInput) -> PlanOutput:
     rows.append(np.full(K, r0)); cols.append(ci("fo")); vals.append(dt)
     rows.append(np.array([r0])); cols.append(np.array([IB])); vals.append(np.array([-1.0]))
     rhs.append(np.array([-pi.flex_backlog])); r0 += 1
-    A_ub = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(r0, NTOT)).tocsr()
+    A_ub = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(r0, ntot)).tocsr()
     b_ub = np.concatenate(rhs)
 
     # ---- bounds & costs ---------------------------------------------------------------
-    lb = np.zeros(NTOT); ub = np.full(NTOT, np.inf)
+    lb = np.zeros(ntot); ub = np.full(ntot, np.inf)
     def setb(name, lo, hi):
         lb[ci(name)] = lo; ub[ci(name)] = hi
     setb("c", 0, pmax); setb("d", 0, pmax); setb("e", bt.e_min, bt.e_max)
-    setb("g", 0, np.maximum(pi.avail * fd.dt_rating_kw, 0)); setb("p", 0, pi.pv * pi.avail)
+    setb("g", 0, np.maximum(pi.avail * fd.dt_rating_kw, 0)); setb("p", 0, pi.pv * pi.avail + np.minimum(pi.pv, pi.island_pv_kw) * (1 - pi.avail))
     setb("uc", 0, pi.crit); setb("uf", 0, pi.flex)
     a = pi.flex_alpha
     setb("fo", 0, a * pi.flex); setb("fi", 0, a * pi.flex_in_mask * max(pi.flex.max(), 1e-3))
     for l in range(4):
         setb(f"s{l}", 0, 1); setb(f"r{l}", 0, 1)
     ub[IZ] = np.inf
-    cost = np.zeros(NTOT)
-    cost[ci("c")] = LAMBDA["wear"] * dt; cost[ci("d")] = LAMBDA["wear"] * dt
+    cost = np.zeros(ntot)
+    wear = LAMBDA["wear"] if pi.wear_rs is None else pi.wear_rs
+    cost[ci("c")] = wear * dt; cost[ci("d")] = wear * dt
     cost[ci("g")] = pi.price * dt
     cost[ci("o80")] = LAMBDA["peak80"] * dt; cost[ci("o90")] = LAMBDA["peak90"] * dt
     cost[ci("uc")] = W_OPT["critical"] * dt
@@ -180,6 +192,10 @@ def solve_plan(pi: PlanInput) -> PlanOutput:
     cost[ci("rs")] = LAMBDA["reserve"] * dt; cost[ci("hs")] = LAMBDA["hard_floor"] * dt
     cost[ci("e")] = -LAMBDA["hold_bonus"] * dt          # value of stored energy: recharge promptly, keep it
     cost[IZ] = LAMBDA["fair"]; cost[IB] = LAMBDA["backlog"]
+    if J:                                                 # the segment values replace the flat bonus for holding charge
+        cost[ci("e")] = 0.0
+        ub[NTOT:] = np.tile(pi.seg_width, K)
+        cost[NTOT:] = -np.asarray(pi.seg_value, float).ravel()
 
     res = linprog(cost, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=np.c_[lb, ub], method="highs")
     ms = (time.perf_counter() - t0) * 1e3
@@ -189,7 +205,7 @@ def solve_plan(pi: PlanInput) -> PlanOutput:
     shadow_price_status = "unavailable_dual"
     try:
         marginals = np.asarray(res.eqlin.marginals, dtype=float)
-        if marginals.shape == (2 * K,) and np.all(np.isfinite(marginals[:K])):
+        if marginals.shape == (neq,) and np.all(np.isfinite(marginals[:K])):
             normalized = marginals[:K] / DT_K
             if np.all(np.isfinite(normalized)):
                 shadow_price = normalized

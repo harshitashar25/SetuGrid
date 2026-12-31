@@ -11,6 +11,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - {key: ROLE, value: all}
+      - {key: ENV, value: prod}              # refuses to start on missing or demo secrets
       - {key: DATABASE_URL, fromDatabase: {name: setugrid-db, property: connectionString}}
       - {key: REDIS_URL, fromService: {type: keyvalue, name: setugrid-redis, property: connectionString}}
       - {key: JWT_SECRET, generateValue: true}

@@ -15,9 +15,10 @@ from __future__ import annotations
 import csv, io, json, os, sys
 from datetime import datetime, timedelta
 
-from . import db, settings
+from . import db, settings, seed_example, worker, passwords
 from .db import J
 from setugrid import export
+from setugrid.config import RN1
 from setugrid.control import Ledger
 
 ROOT = os.path.dirname(db.HERE)
@@ -41,6 +42,11 @@ def slot_time(day0, i):
 
 def migrate(conn, log=print):
     db.apply_schema(conn)
+    # accounts: re-hashed on every run, so a changed PW_* takes effect at the next deploy
+    for username, a in settings.ACCOUNTS.items():
+        conn.execute("insert into users(username,role,dts,name,pw_hash) values (%s,%s,%s,%s,%s) on conflict (username) do update "
+                     "set role=excluded.role,dts=excluded.dts,name=excluded.name,pw_hash=excluded.pw_hash",
+                     (username, a["role"], db.J(a["dts"]), a["name"], passwords.hash_password(os.environ.get(a["env"]) or a["demo"])))
     D = load_bundle()
     res = json.load(open(os.path.join(ROOT, "results.json")))
     ev = json.load(open(os.path.join(ROOT, "out", "evaluation.json")))
@@ -58,14 +64,22 @@ def migrate(conn, log=print):
                  blurb=excluded.blurb, feeder=excluded.feeder, config=excluded.config""",
             (dt["id"], f.name, f.dt_kva, f.n_households, f.n_shops, f.pv_kwp, dt["scenario"], cfg["battery_kwh"], dt["blurb"],
              J(f.to_dict()), J(cfg)))
-    n["dts"] = len(export.DTS)
+    f = RN1                                    # same modelled neighbourhood as the replay, on the real clock (live/live_feed.py)
+    conn.execute("insert into dts (dt_id,name,kva,n_households,n_shops,pv_kwp,scenario,battery_kwh,blurb,feeder,config,is_simulated) "
+                 "values ('LIVE-1',%s,%s,%s,%s,%s,'LIVE',30,%s,%s,%s,true) on conflict (dt_id) do update set blurb=excluded.blurb, feeder=excluded.feeder, config=excluded.config",
+                 (f.name, f.dt_kva, f.n_households, f.n_shops, f.pv_kwp, "Live weather at Saharsa, cuts recorded there on the same date in 2017-18, modelled demand.",
+                  J(f.to_dict()), J(dict(seed=4000, live=dict(site="saharsa")))))
+    n["dts"] = len(export.DTS) + 1
 
     # ---- static results blobs, served by /api/results
     for k in STATIC_KEYS:
         conn.execute("insert into static_results(key,value) values (%s,%s) on conflict (key) do update set value=excluded.value", (k, J(D[k])))
     conn.execute("insert into static_results(key,value) values ('results_json_sections',%s) on conflict (key) do update set value=excluded.value",
                  (J(list(res.keys())),))
-    n["static_results"] = len(STATIC_KEYS) + 1
+    for k in ("replay", "ac_validation"):                  # real-outage replay (setugrid.replay) and AC power-flow check
+        with open(os.path.join(ROOT, "out", f"{k}.json")) as fh:
+            conn.execute("insert into static_results(key,value) values (%s,%s) on conflict (key) do update set value=excluded.value", (k, J(json.load(fh))))
+    n["static_results"] = len(STATIC_KEYS) + 3
 
     # ---- battery sweep + economics per size (what the Economics tab reads)
     for b, v in D["sizes"].items():
@@ -166,6 +180,13 @@ def migrate(conn, log=print):
     else:
         n["ledger_rows_rn1_demo"] = f"skipped (already loaded={have > 0}, jsonl chain ok={ok})"
     n["ledger_jsonl_chain_verified"] = ok
+
+    # ---- one settled example sharing day per demo feeder, made by the real sharing functions (see seed_example)
+    for dt in export.DTS:
+        size = LIVE_DT_CONFIG[dt["id"]]["battery_kwh"]
+        cfg = worker.controller_cfg(conn, dt["id"], size, settings.BATCH_DEMO_DAY - timedelta(days=30))
+        done = seed_example.seed(conn, dt, cfg)
+        n[f"example_credits_rs_{dt['id']}"] = "already seeded" if done is None else round(done["credits_total_rs"], 2)
     conn.commit()
     for k, v in n.items():
         log(f"  {k:32s} {v}")

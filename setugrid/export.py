@@ -9,7 +9,7 @@ import numpy as np
 
 from .config import (RN1, Feeder, CriticalNode, SCENARIOS, BATTERY_SIZES, BatterySpec, VOLL, VOLL_CONSERVATIVE,
                      DT_H, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1, asdict_scn)
-from . import demo, sim, control, forecast as F, datagen, economics
+from . import demo, sim, control, forecast as F, datagen, economics, sustainability as SU
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out")
@@ -75,7 +75,13 @@ def _compact_row(x):
                 eb=x["executed"]["batt_kw"], el=x["executed"]["shed_lanes"], ec=x["executed"]["comfort_curtail"],
                 ef=round(x["executed"]["flex_out_kw"] - x["executed"]["flex_in_kw"], 2),
                 load=x["measured"]["load_kw"], dt=x["measured"]["dt_kw"], soc=x["measured"]["soc_kwh"],
-                v=x["measured"]["v_min_pu"], crit=int(x["measured"]["critical_served"]), res=x["reserve_kwh"], h=x["hash"][:8], ph=x["prev"][:8])
+                v=x["measured"]["v_min_pu"], crit=int(x["measured"]["critical_served"]), res=x["reserve_kwh"], h=x["hash"][:8], ph=x["prev"][:8],
+                **({"ipv": x["executed"]["island_pv_kw"]} if "island_pv_kw" in x["executed"] else {}))
+
+
+def _health(day_totals, steps, kwh):
+    bat = BatterySpec(kwh)
+    return SU.battery_health(day_totals, steps, kwh, bat.usable, bat.eta_one_way ** 2)
 
 
 def build_demo_bundle():
@@ -113,7 +119,9 @@ def build_demo_bundle():
                     n_steps_optimiser=m["n_opt"], n_steps_fallback=m["n_rules"] + m["n_safe"], n_guard_overrides=m["n_override"],
                     soc_at_1730=tr["soc"][W0], reserve_at_1730=tr["reserve"][W0],
                     lanes_shed_steps=[int(v) for v in shed.sum(0)], lane_share=list(f.lane_share),
-                    critical_protected=bool(m["crit_outage_min"] <= 0.01)),
+                    critical_protected=bool(m["crit_outage_min"] <= 0.01),
+                    **{k: m[k] for k in SU.ACCOUNT_KEYS}),
+                health=_health([m], N, b),
                 ledger=[_compact_row(x) for x in led.rows])
             if b == BATTERY_SIZES[0]:
                 entry["without"] = dict(load=r_arr(load, 1), served=r_arr(load * up, 1), unserved=r_arr(load * (1 - up), 1), up=[int(x) for x in up],

@@ -1,4 +1,5 @@
--- SetuGrid live schema. Every time-series table is keyed by dt_id. ALL DATA IS SIMULATED.
+-- SetuGrid live schema. Every time-series table is keyed by dt_id. All data is simulated, except the live
+-- weather in live_days and readings.live and the recorded cuts used with it (see live/live_feed.py).
 CREATE TABLE IF NOT EXISTS dts (
     dt_id        text PRIMARY KEY,
     name         text NOT NULL,
@@ -28,6 +29,16 @@ CREATE TABLE IF NOT EXISTS readings (
     slot        int,
     source      text NOT NULL DEFAULT 'simulator',
     PRIMARY KEY (dt_id, ts)
+);
+-- Live-weather neighbourhood only: the weather behind the reading, where it came from, and the exact values the controller used.
+ALTER TABLE readings ADD COLUMN IF NOT EXISTS live jsonb;
+CREATE TABLE IF NOT EXISTS live_days (
+    dt_id    text NOT NULL REFERENCES dts(dt_id),
+    epoch    int NOT NULL,
+    origin   timestamptz NOT NULL,
+    weather  jsonb NOT NULL,                  -- past days and the day's forecast as known when first fetched
+    source   text NOT NULL,
+    PRIMARY KEY (dt_id, epoch)
 );
 CREATE INDEX IF NOT EXISTS readings_epoch_idx ON readings (dt_id, epoch, ts);
 
@@ -169,6 +180,17 @@ CREATE TABLE IF NOT EXISTS share_settlements (
     UNIQUE (dt_id, idempotency_key)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS share_settlements_period_idx ON share_settlements (dt_id, settlement_period);
+-- What was fed into a control step from outside the model (the equipment's SoC or fault, a utility event) and what the equipment
+-- did with the command. A replay reads the same values back, so the ledger reproduces exactly. No rows in the default setup.
+CREATE TABLE IF NOT EXISTS step_inputs (
+  dt_id text NOT NULL, ts timestamptz NOT NULL, soc_kwh double precision, fault text, limit_kw double precision, shed_lanes int,
+  requested_kw double precision, applied_kw double precision, status text, reason text, PRIMARY KEY (dt_id, ts));
+CREATE TABLE IF NOT EXISTS dr_events (
+  event_id text PRIMARY KEY, dt_id text NOT NULL, start_ts timestamptz NOT NULL, duration_min int NOT NULL,
+  load_limit_kw double precision, shed_lanes int, received_by text NOT NULL, received_at timestamptz NOT NULL DEFAULT now());
+
+-- 'live': settled from the running application. 'synthetic_seed': the made-up example day, kept out of live totals.
+ALTER TABLE share_settlements ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'live';
 
 CREATE TABLE IF NOT EXISTS share_credit_journal (
     id                       bigserial PRIMARY KEY,
@@ -317,3 +339,17 @@ CREATE TABLE IF NOT EXISTS run_results (
     run_set text NOT NULL, config text NOT NULL, scenario text NOT NULL, metrics jsonb NOT NULL,
     PRIMARY KEY (run_set, config, scenario));
 CREATE TABLE IF NOT EXISTS run_comparisons (run_set text NOT NULL, name text NOT NULL, data jsonb NOT NULL, PRIMARY KEY (run_set, name));
+
+-- Accounts (seeded by live.migrate_static from PW_*; only scrypt hashes are kept) and the append-only record of who did what.
+CREATE TABLE IF NOT EXISTS users (
+  username text PRIMARY KEY, role text NOT NULL, dts jsonb NOT NULL, name text NOT NULL, pw_hash text NOT NULL);
+CREATE TABLE IF NOT EXISTS audit_log (
+  id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), username text NOT NULL, role text NOT NULL, action text NOT NULL,
+  payload_hash text NOT NULL);
+CREATE OR REPLACE FUNCTION audit_log_block() RETURNS trigger AS $$
+BEGIN RAISE EXCEPTION 'audit_log is append-only (% blocked)', TG_OP; END; $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS audit_log_no_change ON audit_log;
+CREATE TRIGGER audit_log_no_change BEFORE UPDATE OR DELETE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_log_block();
+DROP TRIGGER IF EXISTS audit_log_no_truncate ON audit_log;
+CREATE TRIGGER audit_log_no_truncate BEFORE TRUNCATE ON audit_log FOR EACH STATEMENT EXECUTE FUNCTION audit_log_block();
+

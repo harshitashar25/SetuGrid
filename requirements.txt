@@ -1,7 +1,7 @@
 # Science
 numpy
 scipy
-lightgbm
+lightgbm     # on macOS also needs OpenMP (brew install libomp); without it the app falls back to a simpler forecaster
 matplotlib   # only used by the batch phase scripts (phase1-3), not by the live services
 # Live services
 fastapi>=0.110

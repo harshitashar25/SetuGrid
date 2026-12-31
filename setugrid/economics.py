@@ -8,7 +8,10 @@ ASSUMPTIONS = dict(
     switchgear_rs=300_000,             # priority-lane switchgear (ATS)
     gateway_rs=25_000,                 # edge-gateway kit
     plugs_rs=24_000,                   # smart plugs on pumps / chargers (Tier 1)
+    islanding_kit_rs=200_000,          # solar islanding: loss-of-mains relay, second isolation point, earthing, engineering and tests. No quote yet
+    capacitor_rs=15_000,               # 15 kvar LT capacitor installed (units listed online at about Rs 2,500-16,000, Dec 2026)
     cost_of_capital=0.12,
+    cycle_life=6000,                   # full cycles to end of life for LFP (typical supplier claim, ASM); used to price wear
     battery_life_y=10, electronics_life_y=7,
     om_frac=0.01,                      # ESCO/vendor SLA, 1 % of capex per year
     insurance_frac=0.004,              # 0.4 % per year
@@ -23,10 +26,15 @@ def crf(rate, years):
     return rate * (1 + rate) ** years / ((1 + rate) ** years - 1)
 
 
-def cost_model(battery_kwh: float, a=ASSUMPTIONS) -> dict:
+def wear_rs_per_kwh(a=ASSUMPTIONS):
+    """Battery price spread over every kWh it can move in and out before it wears out."""
+    return a["battery_rs_per_kwh"] / (2 * 0.85 * a["cycle_life"])
+
+
+def cost_model(battery_kwh: float, a=ASSUMPTIONS, extra_hw_rs: float = 0.0) -> dict:
     n = a["n_connections"]
     has_batt = battery_kwh > 0
-    hw = a["gateway_rs"] + a["plugs_rs"] + (a["switchgear_rs"] if has_batt else 0)
+    hw = a["gateway_rs"] + a["plugs_rs"] + (a["switchgear_rs"] if has_batt else 0) + extra_hw_rs
     batt = battery_kwh * a["battery_rs_per_kwh"]
     capex = batt + hw
     ann_batt = batt * crf(a["cost_of_capital"], a["battery_life_y"])

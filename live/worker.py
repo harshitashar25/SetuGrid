@@ -9,6 +9,7 @@ stream `readings:<dt_id>` written by the (simulated) telemetry service and, for 
   * DECIDE     18 h LP, re-solved every step; fallback ladder optimiser -> rules -> safe defaults;
   * CHECK      LinDistFlow + DT loading; battery protection is the final override;
   * ACT        the physical response (SoC, island dispatch, grid import) is SIMULATED here - there is no real actuator;
+  * SOLAR      a capped share of rooftop solar keeps running during a cut (settings.ISLAND_PV; the batch results do not use it);
   * REPORT     rows to optimizer_decisions / battery_state / gap_at_risk / mv_ledger, plus a WebSocket event.
 The DT's installed battery (dts.battery_kwh) and the other sizes of the sweep run side by side as "shadow" configs on
 the same measured stream, so the console's battery selector keeps working live. All five write to the same tables.
@@ -19,24 +20,43 @@ restarted worker replays the epoch deterministically up to the current reading w
 Run:  python -m live.worker
 """
 from __future__ import annotations
-import json, signal, sys, time, traceback
+import json, secrets, signal, sys, time, traceback
 from datetime import timedelta
 import numpy as np
 import redis
-from . import settings, db, common, bundle, setushare
+from . import settings, db, common, bundle, live_feed, setushare, sharing, settlement, audit
+from .adapters import signing
+from .adapters.base import ActuatorError
 from .db import J
-from .ledger import PgLedger
+from .ledger import PgLedger, LedgerDiverged
 from setugrid import sim, export
-from setugrid.config import BATTERY_SIZES, SCENARIOS, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1
+from setugrid.economics import wear_rs_per_kwh
+from setugrid.config import BatterySpec, BATTERY_SIZES, SCENARIOS, SLOTS_PER_DAY as N, EVENING_START as W0, EVENING_END as W1
 
 DM_KEYS = ["unserved_kwh", "tier_crit_kwh", "tier_ess_kwh", "tier_comf_kwh", "crit_outage_min", "hrs_above_80", "hrs_above_90", "peak_kw",
-           "served_kwh", "load_kwh", "batt_throughput_kwh", "n_opt", "n_rules", "n_safe", "n_override", "n_viol", "vmin", "flex_out_kwh"]
+           "served_kwh", "load_kwh", "batt_throughput_kwh", "n_opt", "n_rules", "n_safe", "n_override", "n_viol", "vmin", "flex_out_kwh",
+           "pv_island_kwh", "cut_solar_kwh", "cut_grid_kwh", "shift_kwh", "other_dis_kwh"]
 SIZES = list(BATTERY_SIZES)
 STOP = False
 
 
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def controller_cfg(conn, dt_id, size, origin):
+    """Controller options for one battery size in the epoch starting at origin.
+
+    The ledger refuses a replay that differs from what it stored, so an epoch that already has rows keeps the settings it
+    started with (solar in cuts, rationing rule); the current settings apply from the next epoch."""
+    row = conn.execute("select record->'executed' ? 'island_pv_kw', record->'executed' ? 'policy' from mv_ledger where dt_id=%s and battery_kwh=%s and chain='live' and ts>=%s "
+                       "order by seq limit 1", (dt_id, size, origin)).fetchone()
+    cfg = dict(kind="SG", battery_kwh=size)
+    if settings.ISLAND_PV if row is None else row[0]:
+        cfg.update(island_pv=True, island_pv_max_kw=BatterySpec(size).island_pv_max_kw)
+    if row is None or row[1]:
+        cfg.update(island_policy="value", wear_rs=wear_rs_per_kwh())
+    return cfg
 
 
 class SizeEngine:
@@ -51,7 +71,7 @@ class SizeEngine:
         self.ledger.preload_known(origin)
         n_warm = settings.N_WARM
         self.gen = sim.simulate_iter(
-            data, n_warm, settings.EPOCH_DAYS, dict(kind="SG", battery_kwh=size), kn, seed=common.epoch_seed(dt, epoch), feeder=dt["feeder"],
+            data, n_warm, dt["epoch_days"], controller_cfg(conn, dt["dt_id"], size, origin), kn, seed=common.epoch_seed(dt, epoch), feeder=dt["feeder"],
             ledger=self.ledger, trace=False, observe=lambda g: self.reading if g >= n_warm * N else None,
             fc_cache=caches["fc"], bank_cache=caches["bank"], want_gar=primary)
         self.g = (n_warm - 1) * N                       # next global step the generator will execute
@@ -66,6 +86,22 @@ class SizeEngine:
         return rec
 
 
+ACTUATOR_KEY = settings.ACTUATOR_KEY.encode() or secrets.token_bytes(32)    # signer and checker share this process
+
+
+def make_actuator(dt):
+    """The equipment behind this feeder's installed battery, or None when it lives inside the simulator."""
+    if settings.ACTUATOR == "sim":
+        return None
+    if settings.ACTUATOR != "modbus":
+        raise SystemExit(f"ACTUATOR must be 'sim' or 'modbus', not {settings.ACTUATOR!r}")
+    if dt["dt_id"] != settings.MODBUS_DT:
+        return None
+    from .adapters.modbus_bess import ModbusBess                  # optional dependency
+    bat = BatterySpec(dt["battery_kwh"])
+    return ModbusBess(settings.MODBUS_HOST, settings.MODBUS_PORT, bat.cap_kwh, bat.p_max, bat.eta_one_way, key=ACTUATOR_KEY, feeder=dt["dt_id"])
+
+
 class DtRunner:
     def __init__(self, dt, kn):
         self.dt, self.kn = dt, kn
@@ -76,8 +112,10 @@ class DtRunner:
         self.share_daily_usage = {}
         self.day_load, self.day_pv, self.day_up = [], [], []   # for B0 running totals
         self.day_idx = None
+        self.abandoned = None                                  # epoch whose stored ledger this code cannot reproduce
         self.expected = None                                    # next (day, slot) expected from the stream
         self.acc = {}                                           # per-size running accumulators for the day summary
+        self.actuator = make_actuator(dt)
 
     # -- epoch / replay -----------------------------------------------------------------------------------------
     def ensure_epoch(self, conn, msg):
@@ -88,6 +126,8 @@ class DtRunner:
             return
         t0 = time.time()
         data = common.build_epoch_data(self.dt, ep)
+        if self.dt["live"]:                                    # learned per day from its date, so a restart on any day learns the same
+            self.kn = live_feed.knowledge(self.dt, origin.astimezone(settings.IST).date())
         self.data, self.epoch, self.origin = data, ep, origin
         caches = dict(fc={}, bank={})
         self.engines = {s: SizeEngine(conn, self.dt, ep, origin, data, self.kn, s, caches, primary=(s == self.dt["battery_kwh"])) for s in SIZES}
@@ -104,17 +144,21 @@ class DtRunner:
             self.issue_forecast(conn, 0, origin - timedelta(hours=12), publish=False)          # day-ahead for the first playable day
         for k in range(target):                                                                    # replay from the dataset (no stream)
             d, s = divmod(k, N)
-            self.process(conn, self._replay_msg(d, s), publish=False)
+            self.process(conn, self._replay_msg(d, s, conn), publish=False)
 
-    def _replay_msg(self, d, s):
-        rd = common.reading_from_data(self.dt, self.data, d, s)
+    def _replay_msg(self, d, s, conn):
         ts = db.slot_ts(self.origin, d, s)
+        if self.dt["live"]:                                    # what was really received, not what was forecast
+            comps, volts, up, info = conn.execute("select components,voltage_pu,grid_up,live from readings where dt_id=%s and ts=%s", (self.dt["dt_id"], ts)).fetchone()
+            rd = dict(load_kw=sum(comps[c] for c in ("crit", "ess", "comf", "flex")), solar_kw=info["solar_kw"], voltage_pu=volts, grid_up=up, tamb=info["temp_c"], components=comps, live=info)
+        else:
+            rd = common.reading_from_data(self.dt, self.data, d, s)
         return dict(dt_id=self.dt["dt_id"], epoch=self.epoch, day=d, slot=s, ts=ts.isoformat(), origin=self.origin.isoformat(),
                     clock=f"{s // 4:02d}:{(s % 4) * 15:02d}", backfill=True, **rd)
 
     # -- forecasts ----------------------------------------------------------------------------------------------
     def issue_forecast(self, conn, target_d, issued_ts, publish=True, r=None):
-        if target_d >= settings.EPOCH_DAYS:
+        if target_d >= self.dt["epoch_days"]:
             return
         dt = self.dt
         f = export._day_forecast(self.data, self.kn, settings.N_WARM + target_d, dt["feeder"], None, rng_seed=1000 * self.epoch + target_d)
@@ -122,13 +166,16 @@ class DtRunner:
         tday = (self.origin + timedelta(days=target_d)).astimezone(settings.IST).date()
         conn.execute(
             "insert into forecasts(dt_id,issued_ts,target_day,bands,regime_kc_hat,prob_any_gap,curtailment) values (%s,%s,%s,%s,%s,%s,%s) "
-            "on conflict (dt_id,target_day) do nothing",
+            # a run started after a restart may land on a date the previous run had already forecast: the newest forecast wins
+            "on conflict (dt_id,target_day) do update set issued_ts=excluded.issued_ts,bands=excluded.bands,regime_kc_hat=excluded.regime_kc_hat,"
+            "prob_any_gap=excluded.prob_any_gap,curtailment=excluded.curtailment",
             (dt["dt_id"], issued_ts, tday, J(dict(load=f["load"], solar=f["solar"], gar_hourly=f["gar_hourly"], n_samples=f["n_samples"], forecast_trust=f.get("forecast_trust"))),
              f["regime_kc_hat"], f["prob_any_gap"], J(f["curtailment"])))
         g = f["gar_window_gross_kwh"]
         conn.execute(
             "insert into gap_at_risk(dt_id,ts,kind,likely_kwh,p80_kwh,p90_kwh,net_of_battery,prob_any_gap,n_samples) values (%s,%s,'day_ahead',%s,%s,%s,%s,%s,%s) "
-            "on conflict (dt_id,ts,kind) do nothing",
+            "on conflict (dt_id,ts,kind) do update set likely_kwh=excluded.likely_kwh,p80_kwh=excluded.p80_kwh,p90_kwh=excluded.p90_kwh,"
+            "net_of_battery=excluded.net_of_battery,prob_any_gap=excluded.prob_any_gap,n_samples=excluded.n_samples",
             (dt["dt_id"], issued_ts, g["likely"], g["p80"], g["p90"], J(f["gar_window_net_of_battery_kwh"]), f["prob_any_gap"], f["n_samples"]))
         budget_kwh = setushare.forecast_household_budget_kwh(
             f["load"]["q50"], slot_hours=settings.SLOT_MIN / 60
@@ -140,35 +187,7 @@ class DtRunner:
         )
         summary = allocation["summary"]
         self.share_entitlements[tday] = allocation
-        with conn.transaction():
-            db.executemany(conn,
-                "insert into share_households(dt_id,household_id,archetype,cohort,need_score,need_weight,profile_seed,holdout,is_synthetic) "
-                "values (%s,%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,household_id) do update set "
-                "archetype=excluded.archetype,cohort=excluded.cohort,need_score=excluded.need_score,need_weight=excluded.need_weight,"
-                "profile_seed=excluded.profile_seed,holdout=excluded.holdout",
-                [(dt["dt_id"], p["household_id"], p["archetype"], p["cohort"], p["need_score"], p["need_weight"], p["profile_seed"], p["holdout"])
-                 for p in self.share_households],
-            )
-            conn.execute(
-                "insert into share_entitlement_days(dt_id,target_day,household_count,available_budget_kwh,eligible_forecast_gap_kwh,routed_released_kwh,"
-                "essential_allocated_kwh,comfort_allocated_kwh,unallocated_budget_kwh,assumptions,calculation_version,is_synthetic) "
-                "values (%s,%s,%s,%s,%s,0,%s,%s,%s,%s,%s,true) "
-                "on conflict (dt_id,target_day) do update set household_count=excluded.household_count,available_budget_kwh=excluded.available_budget_kwh,"
-                "eligible_forecast_gap_kwh=excluded.eligible_forecast_gap_kwh,routed_released_kwh=0,"
-                "essential_allocated_kwh=excluded.essential_allocated_kwh,comfort_allocated_kwh=excluded.comfort_allocated_kwh,"
-                "unallocated_budget_kwh=excluded.unallocated_budget_kwh,assumptions=excluded.assumptions,calculation_version=excluded.calculation_version",
-                (dt["dt_id"], tday, summary["household_count"], summary["available_budget_kwh"], summary["eligible_forecast_gap_kwh"],
-                 summary["essential_allocated_kwh"], summary["comfort_allocated_kwh"], summary["unallocated_budget_kwh"],
-                 J(summary["assumptions"]), summary["calculation_version"]),
-            )
-            db.executemany(conn,
-                "insert into share_entitlements(dt_id,target_day,household_id,essential_floor_kwh,essential_kwh,comfort_kwh,calculation_version,is_synthetic) "
-                "values (%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,target_day,household_id) do update set "
-                "essential_floor_kwh=excluded.essential_floor_kwh,essential_kwh=excluded.essential_kwh,comfort_kwh=excluded.comfort_kwh,"
-                "calculation_version=excluded.calculation_version",
-                [(dt["dt_id"], tday, e["household_id"], e["essential_floor_kwh"], e["essential_kwh"], e["comfort_kwh"], e["calculation_version"])
-                 for e in allocation["entitlements"]],
-            )
+        sharing.save_entitlements(conn, dt["dt_id"], self.share_households, tday, allocation)
         if publish and r is not None:
             r.publish(common.EVENTS.format(dt=dt["dt_id"]), db.dumps(dict(type="forecast", dt_id=dt["dt_id"], epoch=self.epoch, target_day=target_d,
                       target_date=str(tday), issued_ts=issued_ts.isoformat(), forecast=f)))
@@ -183,13 +202,16 @@ class DtRunner:
             self.acc = {sz: dict(peak=0.0, lanes=[0, 0, 0, 0], soc1730=None, res1730=None, steps=0) for sz in SIZES}
         self.day_load.append(msg["load_kw"]); self.day_pv.append(msg["solar_kw"]); self.day_up.append(msg["grid_up"])
         reading = dict(loads=msg["components"], pv=msg["solar_kw"], up=msg["grid_up"], tamb=msg["tamb"])
+        act = self.actuator if not msg.get("backfill") else None                  # history is never sent to equipment
+        reading.update(self._step_inputs(conn, ts, msg["grid_up"], act))
         sizes_out, gar_row = {}, None
         primary_rec = None
         wo = common.b0_summary(self.dt['feeder'], self.day_load, self.day_pv, self.day_up)
         fdict = self.dt['feeder'].to_dict()
         with conn.transaction():
             for size, eng in self.engines.items():
-                rec = eng.step(reading, ts)
+                # the equipment holds the installed battery only: the what-if sizes keep their own modelled charge
+                rec = eng.step(reading if eng.primary else {k: v for k, v in reading.items() if k not in ("soc_kwh", "actuator_fault")}, ts)
                 if eng.primary:
                     primary_rec = rec
                 assert rec["live"] and rec["d"] * 0 + rec["g"] == (settings.N_WARM + d) * N + s, "controller out of step with the stream"
@@ -232,25 +254,77 @@ class DtRunner:
                     source=rec["source"], fallback=rec["fallback"], overrides=rec["overrides"], solve_ms=round(rec["solve_ms"], 1), day_metrics=dm,
                     shadow_price_rs_per_kwh=rec["shadow_price_rs_per_kwh"], shadow_price_status=rec["shadow_price_status"],
                     ledger=export._compact_row(led))
+            if act is not None and primary_rec is not None:
+                self._actuate(conn, ts, act, primary_rec["executed_batt_kw"], not msg["grid_up"], reading)
             if primary_rec is not None:
                 current_day = (self.origin + timedelta(days=d)).astimezone(settings.IST).date()
                 self._record_share_usage(conn, current_day, ts, primary_rec)
                 if s == N - 1:
                     self._route_released_comfort(conn, current_day)
             # forecast for tomorrow is issued at 12:00 (slot 48) of each live day
-            if s == 48 and msg["day"] + 1 < settings.EPOCH_DAYS:
+            if s == 48 and msg["day"] + 1 < self.dt["epoch_days"]:
                 self.issue_forecast(conn, msg["day"] + 1, ts, publish=publish, r=r)
         self.expected = (d, s + 1) if s + 1 < N else (d + 1, 0)
+        if s == N - 1 and settings.AUTO_SETTLE and not self.dt["live"]:
+            self._auto_settle(conn, (self.origin + timedelta(days=d)).astimezone(settings.IST).date())
         if publish and r is not None:
             ev = dict(type="step", dt_id=self.dt["dt_id"], epoch=self.epoch, day=d, slot=s, ts=msg["ts"], clock=msg["clock"], primary=self.dt["battery_kwh"],
-                      reading=dict(load_kw=msg["load_kw"], solar_kw=msg["solar_kw"], voltage_pu=msg["voltage_pu"], grid_up=msg["grid_up"]),
+                      reading=dict(load_kw=msg["load_kw"], solar_kw=msg["solar_kw"], voltage_pu=msg["voltage_pu"], grid_up=msg["grid_up"], live=msg.get("live")),
                       sizes=sizes_out, without=wo, gar=gar_row)
             payload = db.dumps(ev)
             r.set(common.LATEST.format(dt=self.dt["dt_id"]), payload)
             r.publish(common.EVENTS.format(dt=self.dt["dt_id"]), payload)
         return sizes_out
 
+    def _step_inputs(self, conn, ts, grid_up, act):
+        """What the controllers must be told besides the meter reading. Stored before use, so a replay is told the same."""
+        dt_id = self.dt["dt_id"]
+        row = conn.execute("select soc_kwh,fault,limit_kw,shed_lanes from step_inputs where dt_id=%s and ts=%s", (dt_id, ts)).fetchone()
+        if row is None:
+            soc = fault = None
+            if act is not None:
+                try:
+                    state = act.read_state()
+                    soc, fault = state["soc"] * self.dt["battery_kwh"], state["fault"]
+                except ActuatorError as e:
+                    fault = f"unreachable ({e})"
+            limit_kw, shed = conn.execute(
+                "select min(load_limit_kw),max(shed_lanes) from dr_events where dt_id=%s and start_ts <= %s "
+                "and start_ts + duration_min * interval '1 minute' > %s", (dt_id, ts, ts)).fetchone()
+            row = (soc, fault, limit_kw, shed)
+            if any(v is not None for v in row):
+                conn.execute("insert into step_inputs(dt_id,ts,soc_kwh,fault,limit_kw,shed_lanes) values (%s,%s,%s,%s,%s,%s) on conflict do nothing",
+                             (dt_id, ts, *row))
+        out = dict(zip(("soc_kwh", "actuator_fault", "limit_kw", "shed_lanes"), row))
+        return {k: v for k, v in out.items() if v is not None}
+
+    def _actuate(self, conn, ts, act, batt_kw, island, reading):
+        result = act.write_setpoint(**signing.command(ACTUATOR_KEY, self.dt["dt_id"], batt_kw, island))
+        if result["status"] != "accepted":
+            log(f"[{self.dt['dt_id']}] actuator {result['status']}: asked {batt_kw:+.1f} kW, {result['reason']}")
+        with conn.transaction():
+            conn.execute("insert into step_inputs(dt_id,ts,requested_kw,applied_kw,status,reason) values (%s,%s,%s,%s,%s,%s) "
+                         "on conflict (dt_id,ts) do update set requested_kw=excluded.requested_kw,applied_kw=excluded.applied_kw,"
+                         "status=excluded.status,reason=excluded.reason",
+                         (self.dt["dt_id"], ts, float(batt_kw), result["applied_kw"], result["status"], result["reason"]))
+            if result["status"] != "accepted":                   # the equipment did something other than what was asked
+                audit.record(conn, "system", "system", "actuator_override", dict(dt_id=self.dt["dt_id"], ts=ts, **result))
+
+    def _auto_settle(self, conn, ended_day):
+        """The energy released the day before was routed into the day that has just ended, so that release can be priced now.
+        Safe to repeat (same key, one per feeder and day); a failure is logged and never stops the control loop."""
+        period = ended_day - timedelta(days=1)
+        try:
+            out = settlement.settle(conn, self.dt["dt_id"], period, f"auto-{self.dt['dt_id']}-{period.isoformat()}", [], "system", "system")
+            log(f"[{self.dt['dt_id']}] settled {period}: Rs {out['credits_total_rs']:.2f} of simulated credits ({out['status']})")
+        except settlement.SettlementError as e:
+            if e.status not in (404, 409):                    # nothing released that day, or already settled by someone
+                log(f"[{self.dt['dt_id']}] automatic settlement of {period} failed: {e.detail}")
+        except Exception:
+            log(f"[{self.dt['dt_id']}] automatic settlement of {period} failed:\n{traceback.format_exc()}")
+
     def _record_share_usage(self, conn, target_day, ts, rec):
+        """What homes wanted to use, not what got through: a home whose lane was off has not chosen to share anything."""
         allocation = self.share_entitlements.get(target_day)
         if allocation is None:
             return
@@ -262,13 +336,7 @@ class DtRunner:
             comfort_kwh=max(0.0, float(loads["comf"])) * settings.SLOT_MIN / 60,
             flex_kwh=max(0.0, float(loads["flex"])) * settings.SLOT_MIN / 60,
         )
-        db.executemany(conn,
-            "insert into share_usage(dt_id,ts,target_day,household_id,essential_kwh,comfort_kwh,flex_kwh,is_synthetic) "
-            "values (%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,ts,household_id) do update set "
-            "essential_kwh=excluded.essential_kwh,comfort_kwh=excluded.comfort_kwh,flex_kwh=excluded.flex_kwh,is_synthetic=true",
-            [(self.dt["dt_id"], ts, target_day, row["household_id"], row["essential_kwh"], row["comfort_kwh"], row["flex_kwh"])
-             for row in usage],
-        )
+        sharing.save_usage(conn, self.dt["dt_id"], ts, target_day, usage)
         daily = self.share_daily_usage.setdefault(target_day, {})
         for row in usage:
             totals = daily.setdefault(row["household_id"], {"comfort_kwh": 0.0})
@@ -286,29 +354,7 @@ class DtRunner:
             target_day=target_day if target else None,
         )
         route["source_day"] = source_day.isoformat()
-        conn.execute(
-            "insert into share_release_days(dt_id,source_day,target_day,eligible_gap_kwh,released_kwh,routed_kwh,unrouted_kwh,"
-            "physical_supply_added_kwh,calculation_version,is_synthetic) values (%s,%s,%s,%s,%s,%s,%s,0,%s,true) "
-            "on conflict (dt_id,source_day) do update set target_day=excluded.target_day,eligible_gap_kwh=excluded.eligible_gap_kwh,"
-            "released_kwh=excluded.released_kwh,routed_kwh=excluded.routed_kwh,unrouted_kwh=excluded.unrouted_kwh,"
-            "physical_supply_added_kwh=0,calculation_version=excluded.calculation_version,is_synthetic=true",
-            (self.dt["dt_id"], source_day, target_day if target else None, route["eligible_gap_kwh"], route["released_kwh"],
-             route["routed_kwh"], route["unrouted_kwh"], route["calculation_version"]),
-        )
-        db.executemany(conn,
-            "insert into share_released_energy(dt_id,source_day,target_day,household_id,released_kwh,routed_kwh,calculation_version,is_synthetic) "
-            "values (%s,%s,%s,%s,%s,%s,%s,true) on conflict (dt_id,source_day,household_id) do update set "
-            "target_day=excluded.target_day,released_kwh=excluded.released_kwh,routed_kwh=excluded.routed_kwh,"
-            "calculation_version=excluded.calculation_version,is_synthetic=true",
-            [(self.dt["dt_id"], source_day, target_day if target else None, row["household_id"], row["released_kwh"],
-              row["routed_kwh"], route["calculation_version"])
-             for row in route["households"]],
-        )
-        if target:
-            conn.execute(
-                "update share_entitlement_days set routed_released_kwh=%s where dt_id=%s and target_day=%s",
-                (route["routed_kwh"], self.dt["dt_id"], target_day),
-            )
+        sharing.save_route(conn, self.dt["dt_id"], source_day, target_day if target else None, route)
 
 
 def _parse(iso):
@@ -318,6 +364,7 @@ def _parse(iso):
 
 def main():
     global STOP
+    settings.check_production()
     db.wait_for_db()
     r = redis.Redis.from_url(settings.REDIS_URL, decode_responses=True)
     conn = db.connect(autocommit=True)
@@ -328,7 +375,7 @@ def main():
     runners = {}
     for i in ids:
         t0 = time.time()
-        kn = sim.make_knowledge(SCENARIOS[dts[i]["scenario"]], 9100, dts[i]["feeder"])      # P0 shadow-mode learning, as in the batch demo
+        kn = None if dts[i]["live"] else sim.make_knowledge(SCENARIOS[dts[i]["scenario"]], 9100, dts[i]["feeder"])      # P0 shadow-mode learning, as in the batch demo
         runners[i] = DtRunner(dts[i], kn)
         log(f"[{i}] risk model + residual library ready ({time.time() - t0:.1f}s)")
         try:
@@ -352,6 +399,8 @@ def main():
             for mid, fields in entries:
                 msg = json.loads(fields["d"])
                 run = runners[dt_id]
+                if msg["epoch"] == run.abandoned:
+                    r.xack(key, "worker", mid); continue
                 try:
                     run.ensure_epoch(conn, msg)
                     t0 = time.time()
@@ -361,6 +410,9 @@ def main():
                         f"{p['source']:9s} batt={p['batt_kw']:+6.1f}kW soc={p['soc']:5.1f}kWh shed={''.join(map(str, p['shed']))} V={p['vmin']:.3f} "
                         f"{'CRIT-UNSERVED ' if p['crit_un'] > 0.01 else ''}solve={p['solve_ms']:.0f}ms  [{len(SIZES)} cfgs in {(time.time() - t0) * 1000:.0f}ms]  ledger {p['ledger']['h']}"
                         f"{' (backfill)' if msg['backfill'] else ''}")
+                except LedgerDiverged as e:                                       # replaying again would fail the same way
+                    log(f"[{dt_id}] {e}. Leaving epoch {msg['epoch']} as recorded; the controller resumes with the next epoch (restart telemetry to start one now)")
+                    run.abandoned = msg["epoch"]; run.epoch = None; run.expected = None
                 except Exception:                                                  # noqa: BLE001
                     log(f"[{dt_id}] ERROR processing {msg.get('ts')} - dropping controllers, will replay on next reading")
                     traceback.print_exc()

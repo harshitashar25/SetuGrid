@@ -20,15 +20,30 @@ def _arr(n=N):
     return [None] * n
 
 
+def _ist(ts):
+    """The same instant in Indian time. PostgreSQL returns timestamptz values aware, in whatever zone the session uses; the only
+    naive times in this project are the simulator's Indian wall-clock times (see migrate_static), so a naive one is read as IST."""
+    return ts.replace(tzinfo=settings.IST) if ts.tzinfo is None else ts.astimezone(settings.IST)
+
+
 def current_window(conn, dt_id):
     """Start of the DT's current simulated day and where we are in it. Falls back to the migrated batch demo day when
     the simulator has not produced anything yet (so a freshly deployed console still has something truthful to show)."""
     r = conn.execute("select ts, epoch, day_idx, slot from readings where dt_id=%s and source='simulator' order by ts desc limit 1", (dt_id,)).fetchone()
     if r:
         ts, epoch, day_idx, slot = r
-        return ts - timedelta(minutes=settings.SLOT_MIN * slot), dict(live=True, epoch=epoch, day=day_idx, slot=slot, ts=ts.isoformat(),
+        return ts - timedelta(minutes=settings.SLOT_MIN * slot), dict(live=True, epoch=epoch, day=day_idx, slot=slot, ts=_ist(ts).isoformat(),
                                                                      clock=f"{slot // 4:02d}:{(slot % 4) * 15:02d}", source="simulator")
     return settings.BATCH_DEMO_DAY, dict(live=False, epoch=-2, day=0, slot=N - 1, ts=None, clock="23:45", source="batch_demo")
+
+
+def _health(conn, dt_id, size):
+    """Battery account over every day on record: the last running total of each day (Indian time)."""
+    day = "(ts at time zone 'Asia/Kolkata')::date"
+    totals = [r[0] for r in conn.execute(f"select distinct on ({day}) day_metrics from battery_state where dt_id=%s and battery_kwh=%s and day_metrics is not null and ts >= %s "
+                                         f"order by {day}, ts desc", (dt_id, size, settings.BATCH_DEMO_DAY)).fetchall()]
+    steps = conn.execute("select count(*) from battery_state where dt_id=%s and battery_kwh=%s and ts >= %s", (dt_id, size, settings.BATCH_DEMO_DAY)).fetchone()[0]
+    return export._health(totals, steps, size)
 
 
 def dt_row(conn, dt_id):
@@ -115,14 +130,18 @@ def day_bundle(conn, dt_id):
             tr["source"][slot] = source; tr["vmin"][slot] = vm; tr["dt_load"][slot] = dl; tr["reserve"][slot] = res
             if dm:
                 last_dm = dm
-        sizes[str(size)] = dict(trace=tr, summary=_summary(tr, last_dm, wsum, feeder, share), ledger=_compact_ledger(conn, dt_id, size, day_start, live))
+        sizes[str(size)] = dict(trace=tr, summary=_summary(tr, last_dm, wsum, feeder, share), health=_health(conn, dt_id, size),
+                                ledger=_compact_ledger(conn, dt_id, size, day_start, live))
     entry = dict(id=dt_id, blurb=dt["blurb"], feeder=feeder, scenario=dt["scenario"], scenario_name=_scn_name(dt["scenario"]), installed_battery_kwh=dt["battery_kwh"],
-                 sizes=sizes, without=wo, forecast=_forecast(conn, dt_id, day_start, full), clock=clock, day_start=day_start.isoformat(), data_source=src,
+                 sizes=sizes, without=wo, forecast=_forecast(conn, dt_id, day_start, full), clock=clock, day_start=day_start.astimezone(settings.IST).isoformat(), data_source=src,
                  crit_evening_kw=None)
     cr = conn.execute("select components->'crit' from readings where dt_id=%s and source=%s and ts>=%s and ts<%s and slot>=%s and slot<%s",
                       (dt_id, src, day_start, end, W0, W1)).fetchall()
     vals = [float(x[0]) for x in cr if x[0] is not None]
     entry["crit_evening_kw"] = float(np.mean(vals)) if vals else (feeder["critical_nodes"] and sum(n["night_kw"] for n in feeder["critical_nodes"]))
+    if dt["config"].get("live"):
+        r = conn.execute("select live from readings where dt_id=%s and live is not null order by ts desc limit 1", (dt_id,)).fetchone()
+        entry["live"] = r and r[0]
     entry["gar_remaining"] = _gar_remaining(conn, dt_id, day_start, end)
     return entry
 
@@ -137,6 +156,8 @@ def _gar_remaining(conn, dt_id, day_start, end):
 
 def _scn_name(k):
     from setugrid.config import SCENARIOS
+    if k == "LIVE":
+        return "Live weather, Saharsa"
     return SCENARIOS[k].name
 
 

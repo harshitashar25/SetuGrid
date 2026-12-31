@@ -10,7 +10,7 @@ COPY setugrid ./setugrid
 COPY live ./live
 COPY dashboard ./dashboard
 COPY data ./data
-COPY out/evaluation.json out/mv_ledger_demo_30kwh.jsonl ./out/
+COPY out/evaluation.json out/replay.json out/ac_validation.json out/mv_ledger_demo_30kwh.jsonl ./out/
 COPY results.json ./
 RUN useradd -r -u 10001 app && chown -R app /app
 USER app

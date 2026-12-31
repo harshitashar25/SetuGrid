@@ -11,7 +11,7 @@ from scipy.stats import norm
 
 try:
     import lightgbm as lgb
-except ImportError:  # pragma: no cover - fallback only if lightgbm is absent
+except (ImportError, OSError):  # OSError: installed but its OpenMP library is missing (clean macOS)
     lgb = None
 
 from .config import (
@@ -964,6 +964,12 @@ class RiskModel:
                 curtail_p=len(curt) / nd,
                 curtail_dur=np.array([e["dur"] for e in curt]) if len(curt) >= 4 else all_cur_dur)
         return m
+
+    def durations(self):
+        """Lengths (slots) of all past cuts seen in training, announced or not."""
+        p = self.params["all"]
+        n = lambda k: int(round(p[k] * p["n_days"]))
+        return np.concatenate([p["trip_dur"] if n("trip_rate") else [], p["curtail_dur"] if n("curtail_p") else []])
 
     def rates(self, regime):
         p = self.params.get(regime) if self.params.get(regime, {}).get("n_days", 0) >= 5 else self.params["all"]

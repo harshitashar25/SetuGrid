@@ -11,6 +11,10 @@ from .db import J
 GENESIS = "0" * 16
 
 
+class LedgerDiverged(RuntimeError):
+    """A replayed step does not match the stored record, e.g. because the controller code changed since it was written."""
+
+
 def canon(rec: dict) -> str:
     return json.dumps(rec, sort_keys=True, default=_jd)
 
@@ -59,7 +63,7 @@ class PgLedger:
         if ts in self._known:                                   # replay of an already-stored step
             seq, h0, prev0 = self._known[ts]
             if h0 != h or prev0 != rec["prev"]:
-                raise RuntimeError(f"ledger replay diverged at {self.dt_id}/{self.kwh} ts={ts}: stored {h0} != recomputed {h}")
+                raise LedgerDiverged(f"ledger replay diverged at {self.dt_id}/{self.kwh} ts={ts}: stored {h0} != recomputed {h}")
             self.prev, self.next_seq = h, seq + 1
         else:
             self.conn.execute(

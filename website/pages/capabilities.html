@@ -1,0 +1,24 @@
+{"title":"Capabilities | SetuGrid","desc":"What SetuGrid's software does today, what is simulated, and what is still a design.","crumb":"Capabilities","crumbs":[["solution","Solution"]],"h1":"What SetuGrid can do today","lead":"Each capability below is marked by how far it has come: running in software, running against simulated equipment, or designed but not built.","next":["impact","Where it helps: who gains, and how"]}
+---
+<section class="sec"><div class="wrap">
+<p class="small" style="margin-bottom:46px"><span class="st">Running in software</span> &nbsp; &nbsp; <span class="st sim">Running on simulated equipment</span> &nbsp; &nbsp; <span class="st plan">Designed, not built</span></p>
+<div class="cap"><div class="side"><h2>See it coming</h2><p class="muted" style="margin-top:12px">Know the risk before the evening arrives.</p></div><dl>
+<dt>Demand and solar forecasts <span class="st">Software</span></dt><dd>Day-ahead ranges, corrected for demand that cuts have hidden from the meter.</dd>
+<dt>Gap-at-Risk <span class="st">Software</span></dt><dd>One figure for how much energy could be missing, at the confidence level you choose. It updates through the day.</dd>
+<dt>Site ranking for the DISCOM <span class="st">Software</span></dt><dd>Uses past cuts, voltage and costs to sort sites into Deploy, Pilot or Monitor, with specific next actions.</dd></dl></div>
+<div class="cap"><div class="side"><h2>Keep power flowing</h2><p class="muted" style="margin-top:12px">Protect what matters when supply fails.</p></div><dl>
+<dt>Priority lane protection <span class="st sim">Simulated</span></dt><dd>Critical services move to the battery and are never cut in turn.</dd>
+<dt>Solar through a cut <span class="st sim">Simulated</span></dt><dd>Up to 9.4 kW of rooftop solar stays on with a 30 kWh battery, within its charging limit.</dd>
+<dt>Rationing by risk <span class="st sim">Simulated</span></dt><dd>In a cut, keeps energy for critical services in proportion to the chance that power stays off. <a href="{{root}}simulator/">Try it</a>.</dd>
+<dt>Battery planning <span class="st">Software</span></dt><dd>A new 18-hour plan every 15 minutes, checked against network and battery limits.</dd>
+<dt>Three-level fallback <span class="st">Software</span></dt><dd>Falls back to rules, then safe defaults, if the optimiser fails.</dd></dl></div>
+<div class="cap"><div class="side"><h2>Share it fairly</h2><p class="muted" style="margin-top:12px">Make scarcity even, and visible.</p></div><dl>
+<dt>Lane rotation <span class="st sim">Simulated</span></dt><dd>Ordinary lanes take turns, with a fairness term in the plan.</dd>
+<dt>Need-based allowances <span class="st sim">Simulated</span></dt><dd>An essential minimum for each home first, then comfort use from what remains. Hardship is flagged for help, not treated as misuse.</dd>
+<dt>Sharing credits <span class="st sim">Simulated</span></dt><dd>Homes that use less than their allowance can earn credits in a ledger. Homes' habits are made up, so the amounts are only an illustration. No real payments are connected.</dd>
+<dt>Household messages <span class="st plan">Designed</span></dt><dd>Short WhatsApp or SMS notices in Hindi and English. The layout exists, but no messages are sent and users have not tested it.</dd></dl></div>
+<div class="cap"><div class="side"><h2>Prove what happened</h2><p class="muted" style="margin-top:12px">Give every party the same record.</p></div><dl>
+<dt>Tamper-evident ledger <span class="st">Software</span></dt><dd>Planned and actual behaviour for every step, chained so that changes can be detected.</dd>
+<dt>Live console <span class="st">Software</span></dt><dd>Separate access for the DISCOM, the community operator and public viewers.</dd>
+<dt>Metering and switching hardware <span class="st plan">Designed</span></dt><dd>Transformer meter, transfer switch and battery inverter. None is connected yet.</dd></dl></div>
+<p style="margin-top:20px"><a class="go" href="{{root}}platform/">See these in the console</a></p></div></section>

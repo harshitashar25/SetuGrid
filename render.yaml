@@ -17,8 +17,8 @@ services:
       - {key: JWT_SECRET, generateValue: true}
       - {key: PW_DISCOM, sync: false}        # set these in the dashboard: the repo defaults are public demo passwords
       - {key: PW_COMMUNITY, sync: false}
-      - {key: TICK_SECONDS, value: "5"}
-      - {key: OFFPEAK_TICK_SECONDS, value: "1"}
+      - {key: TICK_SECONDS, value: "20"}             # the free plan's 0.1 CPU cannot keep up with a faster demo clock
+      - {key: OFFPEAK_TICK_SECONDS, value: "20"}
   - type: keyvalue
     name: setugrid-redis
     plan: free

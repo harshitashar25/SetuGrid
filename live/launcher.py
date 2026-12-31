@@ -10,6 +10,7 @@ so ROLE=all is a packaging convenience for free hosting tiers, not a different a
 """
 import os
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -26,6 +27,17 @@ CMDS = {
             # X-Forwarded-For is believed only from these addresses (comma separated), never from anyone
             "--forwarded-allow-ips", os.environ.get("TRUSTED_PROXY") or "127.0.0.1"],
 }
+
+
+def wait_for_port(proc, port, timeout=600):
+    """Block until the API accepts connections, so hosts that scan for an open port see it before the heavy workers start."""
+    end = time.time() + timeout
+    while time.time() < end and proc.poll() is None:
+        try:
+            socket.create_connection(("127.0.0.1", port), 1).close()
+            return
+        except OSError:
+            time.sleep(1)
 
 
 def main():
@@ -48,14 +60,16 @@ def main():
     signal.signal(signal.SIGINT, stop)
     started = {}
     while not stopping:
-        for name in ("worker", "telemetry", "api"):            # worker first so it is ready to consume the stream
+        for name in ("api", "worker", "telemetry"):            # api opens the port; worker before telemetry, to consume the stream
             p = procs.get(name)
             if p is None or p.poll() is not None:
                 if p is not None:
                     print(f"[launcher] {name} exited with {p.returncode}; restarting", flush=True)
                     time.sleep(max(0, 3 - (time.time() - started[name])))
                 procs[name] = subprocess.Popen(CMDS[name]); started[name] = time.time()
-                if name == "worker" and p is None:
+                if name == "api" and p is None:
+                    wait_for_port(procs[name], int(PORT))
+                elif name == "worker" and p is None:
                     time.sleep(2)
         time.sleep(2)
     for p in procs.values():
